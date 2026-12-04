@@ -3,7 +3,7 @@ import { translations, type Dict, type Lang } from './translations'
 
 export type I18n = { lang: Lang; t: Dict; setLang: (lang: Lang) => void }
 
-export const I18nContext = createContext<I18n>({ lang: 'uk', t: translations.uk, setLang: () => {} })
+export const I18nContext = createContext<I18n>({ lang: 'it', t: translations.it, setLang: () => {} })
 
 /** Поточна мова, словник і функція зміни мови */
 export const useI18n = () => useContext(I18nContext)

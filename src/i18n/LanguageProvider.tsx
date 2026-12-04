@@ -4,7 +4,7 @@ import { translations, type Lang } from './translations'
 
 const STORAGE_KEY = 'irenbeauty-lang'
 
-/* Мова за замовчуванням: збережений вибір → мова браузера → українська */
+/* Мова за замовчуванням: збережений вибір → італійська (основна мова сайту), незалежно від мови браузера */
 function detectLang(): Lang {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
@@ -12,10 +12,7 @@ function detectLang(): Lang {
   } catch {
     /* localStorage може бути недоступний (приватний режим) */
   }
-  const browser = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase()
-  if (browser.startsWith('it')) return 'it'
-  if (browser.startsWith('en')) return 'en'
-  return 'uk'
+  return 'it'
 }
 
 export default function LanguageProvider({ children }: { children: ReactNode }) {

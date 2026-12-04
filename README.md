@@ -67,7 +67,7 @@ The section background is a segment of `eyebrow_tatoo.mp4` played by `LoopVideo`
 All text lives in `src/i18n/translations.ts`: the `Dict` type plus three dictionaries. Edit all three languages together; the type will not let you skip a key. The same file exports `CONTACTS` (phone, Instagram, Telegram, WhatsApp).
 
 - Components read text through `useI18n()` (`src/i18n/context.ts`); `fill()` substitutes `{n}` placeholders.
-- `LanguageProvider` remembers the language in `localStorage` (`irenbeauty-lang`), falls back to the browser language, and sets `<html lang>`, the page title and the meta description.
+- `LanguageProvider` remembers the language in `localStorage` (`irenbeauty-lang`), defaults to Italian, the primary language of the site, whatever the browser language is, and sets `<html lang>`, the page title and the meta description.
 - Multi-line strings use `\n` for a line break and `\n\n` for a paragraph break.
 - In running text the specialist is referred to as "the artist" (UK: «майстер», IT: «la specialista»). The name Iryna stays in the signature, photo alt texts, the "About" menu item, reviews and the meta description.
 
