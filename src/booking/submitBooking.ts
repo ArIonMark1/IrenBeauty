@@ -1,20 +1,32 @@
-/* Заявка з форми запису — у форматі, який отримає майстриня */
+import type { Lang } from '../i18n/translations'
+
+/*
+  Адреса Cloudflare Worker із папки worker/, який пересилає заявку в Telegram майстрині.
+  Адреса публічна; токен бота й chat_id зберігаються як секрети Worker, а не тут.
+*/
+const BOOKING_URL = ''
+
+/* Заявка з форми запису */
 export type BookingRequest = {
   name: string
   phone: string
   /* Назва послуги українською (однаково незалежно від мови сайту) або порожньо */
   service: string
   message: string
+  /* Мова, якою клієнтка заповнювала форму: майстриня знає, якою мовою відповідати */
+  lang: Lang
+  /* Приховане поле-пастка для ботів; людина лишає його порожнім */
+  website: string
 }
 
-/*
-  TODO: підключити базу даних / бота.
-  Тут заявка має зберігатися в БД і пересилатися майстрині в Telegram або WhatsApp
-  у форматі «ім'я, телефон, послуга, повідомлення», наприклад:
-    await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-  Поки сервера немає, функція лише імітує успішне надсилання — заявки НІКУДИ не надходять.
-*/
+/* Кидає помилку, якщо заявка не дійшла: тоді форма показує formError, а не «Дякуємо!» */
 export async function submitBooking(data: BookingRequest): Promise<void> {
-  void data
-  await new Promise((resolve) => setTimeout(resolve, 600))
+  if (!BOOKING_URL) throw new Error('BOOKING_URL is not set')
+  const res = await fetch(BOOKING_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!res.ok) throw new Error(`Booking failed: ${res.status}`)
 }

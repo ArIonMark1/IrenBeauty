@@ -1,0 +1,15 @@
+{
+  // Worker, що пересилає заявки з форми запису в Telegram (див. worker/README.md)
+  "name": "irenbeauty-booking",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    // Звідки дозволено надсилати форму: продакшн на GitHub Pages і локальний dev-сервер
+    "ALLOWED_ORIGINS": "https://arionmark1.github.io,http://localhost:5173"
+  },
+  "secrets": {
+    "required": ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"]
+  },
+  "observability": { "enabled": true }
+}

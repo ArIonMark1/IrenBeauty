@@ -9,12 +9,13 @@ type Status = 'idle' | 'sending' | 'success' | 'error'
 
 /* «Запишіться на консультацію» — текст ліворуч, форма запису праворуч */
 export default function Contact() {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const c = t.contact
   const { service, setService } = useBooking()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
+  const [website, setWebsite] = useState('')
   const [status, setStatus] = useState<Status>('idle')
 
   /* Після правки поля прибираємо повідомлення про попереднє надсилання */
@@ -32,6 +33,8 @@ export default function Contact() {
         /* майстриня отримує назву послуги українською, незалежно від мови сайту */
         service: service === null ? '' : translations.uk.services.items[service].title,
         message: message.trim(),
+        lang,
+        website,
       })
       setStatus('success')
       setName('')
@@ -111,6 +114,19 @@ export default function Contact() {
             placeholder={c.formMessagePlaceholder}
             value={message}
             onChange={(e) => { setMessage(e.target.value); touched() }}
+          />
+        </div>
+        {/* Пастка для ботів: людина цього поля не бачить, бот заповнює — і Worker тихо відкидає заявку */}
+        <div className="form-trap" aria-hidden="true">
+          <label htmlFor="booking-website">Website</label>
+          <input
+            id="booking-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
           />
         </div>
         <div className="form-actions field-wide">

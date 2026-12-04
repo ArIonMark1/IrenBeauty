@@ -389,6 +389,7 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .form-status{font-size:15px;line-height:1.5;color:#4a5a3f}
 .form-status:empty{display:none}
 .form-status.is-error{color:#a5483c}
+.form-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 
 /* ---------- Футер ---------- */
 .site-footer{position:relative;overflow:hidden;background:var(--cocoa);color:color-mix(in oklab,var(--on-dark) 72%,transparent)}

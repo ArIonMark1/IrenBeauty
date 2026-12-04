@@ -34,7 +34,12 @@ npx eslint src/components/Hero.tsx   # лінт окремих файлів
   - Чорні смуги плеєра Instagram прибирає `--zoom` у `.reel-frame`.
   - У коментарях SVG не можна писати `--`: XML вважає це помилкою, і картинка не завантажиться.
 - Фонове відео (hero і «Процедури на відео») грає `components/LoopVideo.tsx`: два накладені `<video>` по черзі з перехресним згасанням (`fade`, має збігатися з `transition` у CSS), опційно уривками (`segments`, сталий масив поза компонентом) і з `rate`. Грає, лише коли блок видно; при `prefers-reduced-motion` лишається перший кадр.
-- Форма запису: `booking/BookingProvider` тримає вибрану послугу, `booking/submitBooking.ts` зараз **заглушка**, заявки нікуди не надходять (`service` завжди українською). Сайт уже опублікований (на прохання власника), тож форма показує «Дякуємо!», але заявки губляться: підключити сервер у першу чергу.
+- Форма запису: `booking/BookingProvider` тримає вибрану послугу. `booking/submitBooking.ts` шле JSON (`name`, `phone`, `service` завжди українською, `lang` — мова сайту, `website` — пастка для ботів) на Cloudflare Worker із папки `worker/` (адреса в `BOOKING_URL`), а Worker пересилає заявку текстом у Telegram майстрині через бота.
+  - Токен бота й chat_id — секрети Worker (`npx wrangler secret put`), у репозиторії їх немає. Налаштування з нуля, зміна отримувача й логи — у `worker/README.md`.
+  - Push у `main` Worker **не** оновлює: після змін у `worker/` треба `npx wrangler deploy` з цієї папки. Дозволені сайти — `ALLOWED_ORIGINS` у `worker/wrangler.jsonc` (GitHub Pages і `http://localhost:5173`); інший порт dev-сервера Worker відхилить.
+  - Worker відповідає 200 лише тоді, коли Telegram прийняв повідомлення. Будь-яка інша відповідь, мережева помилка чи таймаут (15 с) — `throw`, і форма показує `contact.formError`, а не «Дякуємо!».
+  - Поле `website` (`.form-trap`) сховане від людей і скрінрідерів; якщо його заповнено, Worker відповідає 200 і нічого не шле.
+  - `worker/index.js` написаний на JS, тож `tsc -b` і ESLint (лише `*.ts`/`*.tsx`) його не перевіряють; синтаксис — `node --check worker/index.js`.
 - Фавікон: `public/favicon.svg`, підключений у `index.html`.
 - Шрифти локальні (Fontsource, імпорти окремих накреслень у `src/main.tsx`). Google Fonts не повертати: Privacy Policy обіцяє, що шрифти вантажаться з самого сайту.
 - Privacy Policy: маршрут `#privacy` (`src/route.ts`, `useSyncExternalStore` на `hashchange`), `App.tsx` рендерить `components/PrivacyPage.tsx` замість лендінгу; посилання — у `.footer-bar`. Тексти в `privacy` у перекладах. Якщо сайт почне збирати нові дані (аналітика, cookies, інші вбудовані сервіси) або зміниться шлях заявок, оновити ці тексти.
