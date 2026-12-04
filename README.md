@@ -1,190 +1,127 @@
-# IrenBeauty — лендінг б'юті-майстрині
+# IrenBeauty
 
-Односторінковий сайт Ірини, б'юті-майстрині з Portogruaro (Італія). На сайті є перманентний макіяж, догляд за шкірою, мікронідлінг і візаж. Сайт працює трьома мовами: українською, англійською та італійською.
+One-page landing site for Iryna, a beauty specialist in Portogruaro, Italy. It presents permanent makeup, skin care, microneedling and makeup services, and lets visitors book a consultation. The site is available in three languages: Ukrainian (`uk`), English (`en`) and Italian (`it`).
 
-> Цей файл — «пам'ять» проєкту. Проєкт не під git, тому історія змін записана нижче.
-> Перед тим як продовжувати роботу, прочитайте розділи **«Що лишилось зробити»** та **«Технічні нотатки»**.
+Live site: https://arionmark1.github.io/IrenBeauty/
 
----
+## Stack
 
-## Запуск
+- **Vite 8**, **React 19** with the **React Compiler** (`babel-plugin-react-compiler`), **TypeScript 6**.
+- **ESLint** with `eslint-plugin-react-hooks` v7 (strict render-purity rules) and `react-refresh`.
+- No UI library and no slider library: every slider and effect is written by hand.
+- Fonts are self-hosted through Fontsource (Cormorant Garamond, Jost, Great Vibes, Pinyon Script). Nothing is loaded from Google Fonts, and the Privacy Policy says so.
+- Styling lives almost entirely in `src/App.css` (split into commented sections). Design tokens, base styles and the reduced-motion rules are in `src/index.css`. Tailwind is installed but barely used.
+- The booking form posts to a small Cloudflare Worker (`worker/`) that forwards each request to Telegram.
+
+## Getting started
 
 ```bash
-npm install        # встановити залежності
-npm run dev        # dev-сервер: http://localhost:5173
-npm run build      # перевірка типів (tsc) + збірка в dist/
+npm install        # install dependencies
+npm run dev        # dev server at http://localhost:5173
+npm run build      # type check (tsc -b) + production build into dist/
 npm run lint       # ESLint
-npm run preview    # переглянути зібраний dist/
+npm run preview    # serve the built dist/
 ```
 
-## Стек
+There are no automated tests. Changes are checked in the browser (dev server), with `npx tsc -b` and with ESLint.
 
-- **Vite 8**, **React 19** з **React Compiler** (`babel-plugin-react-compiler`), **TypeScript 6**.
-- **ESLint**: `eslint-plugin-react-hooks` v7 (суворі правила чистоти рендеру) і `react-refresh`.
-- Без UI-бібліотек і без бібліотек слайдерів: усе написано вручну.
-- Усі стилі зібрані в одному файлі `src/App.css`, розбитому на секції. Базові стилі й шрифти лежать у `src/index.css`. Tailwind підключений, але майже не використовується.
+## Deployment
 
-## Структура сторінки
+Every push to `main` builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`.
 
-Блоки сторінки зверху вниз (`src/App.tsx`):
+- The production build uses `base: '/IrenBeauty/'` (see `vite.config.ts`), so import assets through Vite instead of using absolute `/...` paths.
+- If a run fails with "No artifacts named github-pages were found" right after a successful upload, it is a transient GitHub issue. Use **Re-run jobs** on the run page.
+- Pushing to `main` does **not** update the Cloudflare Worker; see [Booking form](#booking-form).
 
-| Блок | Файл | Якір | Що робить |
-|---|---|---|---|
-| Фон | `src/Backdrop.tsx` | — | Фіксоване фото рожевого оніксу з кремовою вуаллю, шовк, тінь листя, золоті іскорки |
-| Шапка | `src/components/Header.tsx` | — | Логотип (`Brand`), меню, перемикач мов, кнопка «Записатися», бургер на мобільному |
-| Hero | `src/components/Hero.tsx` | `#home` | Заголовок, CTA, напрями, фото майстрині в арці (`master.jpg`), штамп «Beauty with a soul» |
-| Більше, ніж процедури | `src/components/Highlights.tsx` | — | Темна панель з текстурою + 3 переваги з іконками |
-| Про мене | `src/components/About.tsx` | `#about` | Фото `master2.jpg`, текст, підпис, теги |
-| Результати, які говорять | `src/components/Results.tsx` | `#services` | Фото послуги ліворуч + темна панель зі списком 4 послуг; автопрогортання, наведення, клік → форма |
-| Трохи процесу в русі | `src/components/Portfolio.tsx` | `#portfolio` | Слайдшоу Reels: вбудовані плеєри Instagram, 3 / 2 / 1 на сторінку |
-| Відгуки | `src/components/Reviews.tsx` | `#reviews` | Слайдшоу відгуків + фото майстрині |
-| Запишіться на консультацію | `src/components/Contact.tsx` | `#contact`, форма `#booking` | Форма запису: ім'я, телефон, послуга, повідомлення |
-| Футер | `src/components/Footer.tsx` | — | Логотип + «Твоя краса. Твій ритм.», список послуг (клік → форма), контакти, копірайт |
+## Page structure
 
-Допоміжні модулі:
+`src/App.tsx` renders the page from these blocks (`src/components/`), wrapped in `LanguageProvider` and `BookingProvider`:
 
-- `src/components/Slider.tsx` — універсальне слайдшоу, яке використовують відгуки й Reels. Має стрілки, крапки з прогресом, клавіші ← →, свайп і автопрогортання. Автопрогортання стає на паузу при наведенні, фокусі, прихованій вкладці, а при `prefers-reduced-motion` вимкнене.
-- `src/components/LanguageSwitcher.tsx` — перемикач UA / EN / IT.
-- `src/i18n/`:
-  - `translations.ts` — усі тексти, тип `Dict` і константа `CONTACTS`;
-  - `context.ts` — `useI18n()` і `fill()`;
-  - `LanguageProvider.tsx` — провайдер мови. Він запам'ятовує мову в `localStorage` під ключем `irenbeauty-lang`, ставить `<html lang>`, `title` і `meta description`.
-- `src/booking/`:
-  - `context.ts` — `useBooking()`, тобто вибрана послуга для форми;
-  - `BookingProvider.tsx` — провайдер;
-  - `submitBooking.ts` — надсилання заявки. **Поки це заглушка**, див. TODO.
+| Block | File | Notes |
+|---|---|---|
+| Header | `Header.tsx` | Logo, navigation, UA / EN / IT switcher (`LanguageSwitcher.tsx`), booking button, burger menu on small screens |
+| Hero | `Hero.tsx` | Headline, short description, call-to-action buttons, service names as plain text, portrait in an arch frame. Looping muted video behind it (`LoopVideo.tsx`). Up to 980px wide the portrait goes on top and the text is centred below it |
+| Highlights | `Highlights.tsx` | Short list of what makes the approach different |
+| Results | `Results.tsx` | Services list with photos; clicking an item opens its description and a button that leads to the form with that service preselected |
+| About | `About.tsx` | Photo, text and signature |
+| Process | `Process.tsx` | How a visit works |
+| Portfolio | `Portfolio.tsx` | "Procedures on video": a hand-made 3D coverflow of Instagram Reels (details below) |
+| Reviews | `Reviews.tsx` | Fade slider (`Slider.tsx`) with reviews and a photo |
+| Contact | `Contact.tsx` | Booking form: name, phone, service, message |
+| Footer | `Footer.tsx` | Logo, services, contacts, link to the Privacy Policy |
 
-## Як змінювати типові речі
+Other pieces:
 
-| Що | Де |
+- `components/PrivacyPage.tsx`: the Privacy Policy, shown at `#privacy` instead of the landing page. Routing is in `src/route.ts` (`useSyncExternalStore` on `hashchange`).
+- `components/Accent.tsx`: builds section headings (plain lead text plus a calligraphic accent).
+- One shared `IntersectionObserver` in `App.tsx` adds `.is-visible` to every element with `data-reveal`.
+
+### Portfolio coverflow
+
+`Portfolio.tsx` computes each card's position in `placement()` and passes it to CSS through `--x`, `--z` and `--rot`; the `.cf-*` rules in `App.css` draw the 3D transform. Navigation works by dragging (pointer events), clicking the transparent `.cf-hit` layer, the round arrows, the progress segments and the left / right arrow keys. The coverflow does not loop, so the arrow is disabled on the first and last card. Instagram iframes load only for the centre card and its neighbours.
+
+The section background is a segment of `eyebrow_tatoo.mp4` played by `LoopVideo` with a cross-fade, tinted in black and white under a wine-coloured veil. Decoration (gold leaves, glass bubbles, gold dust on a canvas in `components/reels/GoldDust.tsx`) sits in `.reels-decor`. The gold colour variables are defined only on `.portfolio`.
+
+## Content and translations
+
+All text lives in `src/i18n/translations.ts`: the `Dict` type plus three dictionaries. Edit all three languages together; the type will not let you skip a key. The same file exports `CONTACTS` (phone, Instagram, Telegram, WhatsApp).
+
+- Components read text through `useI18n()` (`src/i18n/context.ts`); `fill()` substitutes `{n}` placeholders.
+- `LanguageProvider` remembers the language in `localStorage` (`irenbeauty-lang`), falls back to the browser language, and sets `<html lang>`, the page title and the meta description.
+- Multi-line strings use `\n` for a line break and `\n\n` for a paragraph break.
+- In running text the specialist is referred to as "the artist" (UK: «майстер», IT: «la specialista»). The name Iryna stays in the signature, photo alt texts, the "About" menu item, reviews and the meta description.
+
+| To change | Where |
 |---|---|
-| Будь-який текст сайту | `src/i18n/translations.ts`. Правити в усіх трьох мовах (`uk`, `en`, `it`); тип `Dict` не дасть пропустити ключ |
-| Телефон, Instagram, Telegram, WhatsApp, адреса | `CONTACTS` у кінці `translations.ts` |
-| Відгуки | `reviews.items` у `translations.ts`. **Зараз тестові**, позначені `TODO` |
-| Послуги (назва, опис, тривалість) | `services.items` у `translations.ts`. Список використовують блок «Результати», форма і футер |
-| Фото послуг | масив `photos` у `Results.tsx`, у тому ж порядку, що й `services.items`; `position` задає, яку частину кадру показати |
-| Reels з Instagram | масив `reelIds` у `Portfolio.tsx` + підписи в `portfolio.reels` (той самий порядок) |
-| Фото майстрині | `src/assets/master.jpg` (hero, відгуки), `src/assets/master2.jpg` («Про мене») |
+| Any text | `src/i18n/translations.ts` (all three languages) |
+| Phone and social links | `CONTACTS` in `translations.ts` |
+| Reviews | `reviews.items` in `translations.ts` |
+| Services (name, description) | `services.items` in `translations.ts`; used by Results, the form and the footer |
+| Service photos | `photos` array in `Results.tsx`, in the same order as `services.items` |
+| Instagram Reels | `reelIds` in `Portfolio.tsx` plus captions in `portfolio.reels`, in the same order |
+| Portraits | `src/assets/master.jpg` (hero, reviews), `src/assets/master2.jpg` (About) |
 
-Нові великі фото краще стиснути до ~1200px завширшки з якістю JPG ~82. Так було зроблено для `master2.jpg`: оригінал важив 3,9 МБ, стиснена версія — 149 КБ.
+Compress new photos to about 1200px wide before adding them.
 
-## Дизайн-система
+## Booking form
 
-- **Палітра:**
-  - крем `#f8f6f2`;
-  - пісок `rgba(238,232,225,…)`;
-  - темний шоколад `#342c27` / `#2a231f`;
-  - акценти `#9b755e`, `#b48c74`, `#d6b49b` (на темному фоні).
-- **Шрифти:**
-  - заголовки — MonteCarlo (`--font-heading`);
-  - абзаци — Lora (`--font-text`);
-  - меню й мітки — DM Sans.
-- **Контраст тексту:**
-  - абзаци `#4a423c` (≥ 7:1 на світлому);
-  - мітки `#66503f`;
-  - другорядне `#5c5149`.
-- **Контейнер.** Змінна `--gutter` = `max(7.2vw, (100vw − 1280px) / 2)`. На великих екранах (2K і більше) контент тримається в колонці 1280px, а фони секцій ідуть на всю ширину. На ≤ 640px `--gutter` дорівнює 6vw.
-- **Відступи між блоками — тільки `padding`**, на прохання замовниці. `margin` лишився лише для скидання (`margin:0`) і центрування (`margin:auto`).
-- **Брейкпоінти:** 1180px, 980px (планшет), 640px (телефон).
-- **Анімації:**
-  - поява блоків `[data-reveal]` через IntersectionObserver;
-  - м'які переходи слайдів (opacity + scale + blur);
-  - ken-burns на фото.
+`src/booking/BookingProvider.tsx` keeps the selected service. `src/booking/submitBooking.ts` sends JSON to the Cloudflare Worker whose address is `BOOKING_URL`:
 
----
+```
+{ name, phone, service, message, lang, website }
+```
 
-## Історія змін
+- `service` is always sent in Ukrainian, whatever language the site is in, so the specialist always receives the same wording.
+- `lang` is the language the visitor used; `website` is a hidden honeypot field (`.form-trap`) that humans leave empty. If it is filled in, the Worker answers 200 and sends nothing.
+- The Worker answers 200 only when Telegram accepted the message. Any other response, a network error or a 15-second timeout makes `submitBooking` throw, and the form shows an error instead of "Thank you!".
+- The bot token and chat id are Worker secrets and are not in the repository. Setup from scratch, changing the recipient and reading logs are described in [`worker/README.md`](worker/README.md).
+- Allowed origins are listed in `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` (GitHub Pages and `http://localhost:5173`). A dev server on another port will be rejected.
+- `worker/index.js` is plain JavaScript, so `tsc` and ESLint do not check it. Check the syntax with `node --check worker/index.js`.
 
-### Етап 1. Старт і фон
-- Проєкт створено з шаблону Vite + React + TS.
-- Спершу зробили легкий «Вау»-фон. Потім його замінили на фото рожевого оніксу від замовниці: фіксований шар із кремовою вуаллю, окремі версії для горизонтальних і вертикальних екранів (`onyx-landscape.jpg`, `onyx-portrait.jpg`).
-- Додано декор `Backdrop.tsx`: шовк, тінь пальмового листя, золоті іскорки.
+## Design notes
 
-### Етап 2. Повний редизайн за референсом
-- **Структура за макетом замовниці в поточних кольорах:**
-  - Hero з фото майстрині в арці;
-  - «Більше, ніж процедури»;
-  - картки послуг з фото з `img_beauty/`;
-  - «Знайомство» перейменоване на «Про мене».
-- **Слайдшоу:**
-  - портфоліо з м'якими переходами, градієнтними тінями й підписами;
-  - відгуки з тестовими даними.
-- **Мови:** UA / EN / IT з автовизначенням мови браузера.
-- **Контакти:** Instagram, Telegram-канал, телефон, WhatsApp, без міста.
+- **Palette and tokens:** defined in `src/index.css` (`--primary`, `--bg`, `--on-dark`, fonts and so on).
+- **Typography:** Cormorant Garamond for headings, Jost for body text, Pinyon Script / Great Vibes for calligraphic accents.
+- **Spacing between blocks uses `padding` only.** `margin` is kept for resets and centring (a request from the client).
+- **Container:** `--gutter` keeps the content in a 1280px column on very wide screens while section backgrounds run full width.
+- **Breakpoints:** 1180px, 980px (tablet and below, one-column Hero with the portrait first) and 640px (phone).
+- **No gradient fills** on the Portfolio background; the client considers them cheap. The only gradient is the metallic shine on the gold leaves.
+- **Motion:** `prefers-reduced-motion` is respected; background videos show their first frame only.
 
-### Етап 3. Контакти, Reels, мітки
-- **Контакти:**
-  - прибрано круглу кнопку зі стрілкою й кнопки-«пігулки»;
-  - додано адресу **Portogruaro** з посиланням на Google Maps і WhatsApp;
-  - значки — темні кола, при наведенні чи фокусі стають світлими й контурними;
-  - телефон має `href="tel: +39 392 114 5460"`, саме так, як просила замовниця.
-- **«Трохи процесу в русі».** Блок став слайдшоу з вбудованих плеєрів Instagram: видно перший кадр і кнопку Play. Плеєри вантажаться лише для поточної та сусідніх сторінок. Нумерацію прибрано.
-- **Мітки.** Прибрано всі мітки з нумерацією над заголовками, «З INSTAGRAM» і «(01)» у hero.
+## Pitfalls
 
-### Етап 4. Розміри й кадрування
-- **«Що кажуть клієнтки».** Фото скадроване на обличчя. На планшеті й телефоні воно тепер видно смугою над відгуками.
-- **Reels:**
-  - картки не вищі за 420px на ПК;
-  - у заголовку margin замінено на padding;
-  - білі рамки прибрано: їх давав скролбар усередині iframe, рішення — `scrolling="no"` і чорний фон рамки;
-  - підписи 30px.
-- **Портфоліо.** Фото вдвічі менші.
-- **«Про мене».** Нове фото `master2` (стиснене з `img_beauty/master2.png`).
-- **Послуги.** Картки менші, без нумерації.
-- **Кнопка «Записатися на консультацію».** Компактніша, стрілка коротша. Діє для всіх кнопок-«пігулок».
+- **React Compiler and `eslint-plugin-react-hooks` v7:** do not call impure functions during render and do not call `setState` in an effect on mount (read `matchMedia` state with `useSyncExternalStore`).
+- **`react-refresh`** requires component files to export only components, which is why the contexts sit in separate `.ts` files (`i18n/context.ts`, `booking/context.ts`).
+- **List keys are indexes**, so switching the language does not remount elements.
+- **Images are imported through Vite**, even from outside `src` (`../../img_beauty/*.jpg`).
+- **Instagram player:** `--crop-top` in `.reel-frame` hides the player header and `--zoom` removes its black bars. If Instagram changes the player, adjust these values. `scrolling="no"` on the iframe removes white bars.
+- **SVG comments must not contain `--`**: XML treats it as an error and the image will not load. Every leaf must stay inside its `viewBox` or the tip gets clipped.
+- **Do not bring Google Fonts back.** The Privacy Policy promises fonts are served from the site itself. Update the `privacy` texts in the translations if the site starts collecting new data (analytics, cookies, embedded services) or the booking route changes.
 
-### Етап 5. Контейнер 2K, нові блоки, форма, футер
-- **Контейнер 1280px** (`--gutter`). На 2K штамп «Beauty with a soul» більше не з'їжджає з фото на світлий фон.
-- **Відступи.** Усі margin між блоками замінено на padding.
-- **«Більше, ніж процедури».** Відступи тексту 150px зверху й знизу; на телефоні 90px.
-- **«Результати, які говорять» перероблено:**
-  - фото ліворуч, праворуч темна панель зі списком 4 послуг;
-  - автопрогортання синхронно змінює фото й активний пункт;
-  - наведення на пункт показує його фото;
-  - стрілок немає;
-  - клік веде до форми з уже вибраною послугою.
-- **Блок «Твоя краса. Твій ритм.» видалено.** Його вислів тепер у футері, а послуги — в «Результатах», формі й футері.
-- **Меню** йде в порядку сторінки: Про мене → Послуги → Портфоліо → Відгуки → Контакти.
-- **Форма запису** в «Запишіться на консультацію»:
-  - валідація полів;
-  - стан «Надсилаємо…» під час надсилання;
-  - подяка після успіху.
-- **Новий футер:**
-  - логотип і «Твоя краса. Твій ритм.»;
-  - послуги (клік підставляє послугу у форму);
-  - контакти, перенесені з блоку консультації;
-  - копірайт.
+## TODO
 
----
-
-## Що лишилось зробити (TODO)
-
-1. **⚠ Форма запису нікуди не надсилає заявки.** Функція `submitBooking()` у `src/booking/submitBooking.ts` лише імітує успіх.
-   - **План:** база даних, яка зберігає заявки й пересилає їх майстрині в Telegram або WhatsApp у форматі «ім'я, телефон, послуга, повідомлення».
-   - **Що вже готово:** функція отримує `{ name, phone, service, message }`, а `service` завжди приходить українською.
-   - **Що лишилось:** дописати запит до сервера в цій функції.
-   - **Не публікувати сайт із формою, доки це не зроблено.**
-2. **Відгуки** — замінити тестові на реальні (`reviews.items` у трьох мовах).
-3. **Reels 1 і 4** ведуть на одне відео (`DcLvyG_ovYh`), так було в початковому списку. Уточнити, чи має бути інше.
-4. **Safari** не тестувався. Перевірено лише в Chrome на ширинах 2560, 1440, 900 і 375px.
-5. **Невикористані файли.** Їх можна видалити, якщо вони не потрібні:
-   - `src/assets/hero.png`;
-   - `src/assets/before-after-pores.jpg`, `src/assets/before-after-brows.jpg`;
-   - `src/assets/react.svg`, `src/assets/vite.svg`;
-   - `img_beauty/visaj1.jpg`;
-   - `img_beauty/IMG-20261129-WA0005.jpg` (той самий кадр, що й `master.jpg`);
-   - `img_beauty/master2.png` (оригінал, на сайті використовується стиснений `src/assets/master2.jpg`).
-
-## Технічні нотатки
-
-- **Плеєр Instagram:**
-  - iframe обрізається рамкою `.reel-frame`, змінна `--crop-top` у `App.css` ховає шапку плеєра;
-  - якщо Instagram змінить вигляд плеєра й кадр почне обрізатися, достатньо підправити `--crop-top`;
-  - `scrolling="no"` на iframe прибирає білі смуги.
-- **React Compiler і react-hooks v7:**
-  - не можна викликати нечисті функції під час рендеру, тому `new Date()` винесено на рівень модуля (`const YEAR` у `Footer.tsx`);
-  - не можна викликати setState всередині ефекту під час монтування, тому кількість Reels на сторінку береться через `useSyncExternalStore` + `matchMedia`.
-- **react-refresh** вимагає, щоб файли компонентів експортували лише компоненти. Тому контексти лежать в окремих `.ts`: `i18n/context.ts`, `booking/context.ts`.
-- **Ключі списків** — за індексом, щоб перемикання мови не перемонтовувало елементи й не скидало анімацію появи.
-- **Імпорт фото.** Фото імпортуються через Vite навіть з-поза `src`: `../../img_beauty/*.jpg`.
-- **Якорі.** Секції мають `scroll-margin-top`, щоб липка шапка не закривала заголовок при переході за якорем.
+1. **Booking:** deploy the Worker and set `BOOKING_URL` in `src/booking/submitBooking.ts`. Until then the form shows an error on every submit.
+2. **Reviews:** replace the test reviews with real ones (`reviews.items` in all three languages).
+3. **Reels 1 and 4** point to the same video (`DcLvyG_ovYh`). Confirm whether one should be different.
+4. **Safari** has not been tested.
+5. **Unused files** that can be deleted: `src/assets/before-after-pores.jpg`, `src/assets/before-after-brows.jpg`, `img_beauty/visaj1.jpg`, `img_beauty/IMG-20261129-WA0005.jpg` (same shot as `master.jpg`) and `img_beauty/master2.png` (the original of `master2.jpg`).
