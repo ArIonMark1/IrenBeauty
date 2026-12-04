@@ -198,10 +198,6 @@
 
 Заголовки колонок: Послуги; Контакти
 
-## Липка панель запису
-
-Швидкий запис: **Записатися**, WhatsApp
-
 ## Слайдер (службові підписи)
 
 Попередній слайд; Наступний слайд; Перейти до слайду {n}; {n} з {total}; слайдшоу
@@ -402,10 +398,6 @@ Prefer to message right away?
 
 Заголовки колонок: Treatments; Contact
 
-## Липка панель запису
-
-Quick booking: **Book now**, WhatsApp
-
 ## Слайдер (службові підписи)
 
 Previous slide; Next slide; Go to slide {n}; {n} of {total}; carousel
@@ -605,10 +597,6 @@ Preferisci scrivere subito?
 Кнопка: **Prenota una consulenza**
 
 Заголовки колонок: Trattamenti; Contatti
-
-## Липка панель запису
-
-Prenotazione rapida: **Prenota**, WhatsApp
 
 ## Слайдер (службові підписи)
 

@@ -11,7 +11,6 @@ import Portfolio from './components/Portfolio'
 import Reviews from './components/Reviews'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-import StickyCta from './components/StickyCta'
 import PrivacyPage from './components/PrivacyPage'
 import { useRoute } from './route'
 import './App.css'
@@ -64,7 +63,6 @@ function App() {
               <Reviews />
               <Contact />
               <Footer />
-              <StickyCta />
             </>
           )}
         </main>

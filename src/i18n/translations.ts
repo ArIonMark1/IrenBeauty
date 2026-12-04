@@ -53,7 +53,6 @@ export interface Dict {
     formSuccess: string; formError: string; made: string
   }
   footer: { services: string; contacts: string; ctaTitle: string; ctaTitleEm: string; cta: string; privacy: string }
-  sticky: { label: string; book: string; whatsapp: string }
   /* Сторінка #privacy. Якщо сайт почне збирати нові дані (аналітика, cookies, вбудовані сервіси), оновити ці тексти */
   privacy: { title: string; titleEm: string; updated: string; paragraphs: string[]; back: string }
 }
@@ -178,7 +177,6 @@ const uk: Dict = {
     made: 'Зроблено з любов’ю до краси.',
   },
   footer: { services: 'Послуги', contacts: 'Контакти', ctaTitle: 'Знайдіть час', ctaTitleEm: 'для себе', cta: 'Записатися на консультацію', privacy: 'Політика конфіденційності' },
-  sticky: { label: 'Швидкий запис', book: 'Записатися', whatsapp: 'WhatsApp' },
   privacy: {
     title: 'Політика', titleEm: 'конфіденційності',
     updated: 'Оновлено: 4 грудня 2026',
@@ -310,7 +308,6 @@ const en: Dict = {
     made: 'Made with love for beauty.',
   },
   footer: { services: 'Treatments', contacts: 'Contact', ctaTitle: 'Take a moment', ctaTitleEm: 'for yourself', cta: 'Book a consultation', privacy: 'Privacy Policy' },
-  sticky: { label: 'Quick booking', book: 'Book now', whatsapp: 'WhatsApp' },
   privacy: {
     title: 'Privacy', titleEm: 'Policy',
     updated: 'Updated: 4 December 2026',
@@ -442,7 +439,6 @@ const it: Dict = {
     made: 'Fatto con amore per la bellezza.',
   },
   footer: { services: 'Trattamenti', contacts: 'Contatti', ctaTitle: 'Prenditi un momento', ctaTitleEm: 'per te', cta: 'Prenota una consulenza', privacy: 'Informativa sulla privacy' },
-  sticky: { label: 'Prenotazione rapida', book: 'Prenota', whatsapp: 'WhatsApp' },
   privacy: {
     title: 'Informativa sulla', titleEm: 'privacy',
     updated: 'Aggiornata il 4 dicembre 2026',

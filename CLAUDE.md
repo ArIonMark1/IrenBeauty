@@ -18,7 +18,7 @@ npx eslint src/components/Hero.tsx   # лінт окремих файлів
 
 ## Архітектура
 
-- `src/App.tsx` збирає сторінку з блоків із `src/components/` (Header, Hero, Highlights, Results, About, Process, Portfolio, Reviews, Contact, Footer, StickyCta) під `LanguageProvider` і `BookingProvider`. Один спільний `IntersectionObserver` додає `.is-visible` усім елементам із `data-reveal`.
+- `src/App.tsx` збирає сторінку з блоків із `src/components/` (Header, Hero, Highlights, Results, About, Process, Portfolio, Reviews, Contact, Footer) під `LanguageProvider` і `BookingProvider`. Один спільний `IntersectionObserver` додає `.is-visible` усім елементам із `data-reveal`.
 - **Усі тексти** лежать в `src/i18n/translations.ts`: тип `Dict` + три словники. Правити треба в усіх трьох мовах одночасно, тип не дасть пропустити ключ. Там само `CONTACTS` (телефон, Instagram, Telegram, WhatsApp). Нові поля в `Dict` додаються в тип і в усі три словники. Компоненти беруть текст через `useI18n()`; `fill()` підставляє `{n}`-шаблони.
 - Мова: `LanguageProvider` читає `localStorage` (`irenbeauty-lang`), інакше мову браузера, і ставить `<html lang>`, `title` та `meta description`.
 - Багаторядкові тексти кодуються як `\n` (рядок) і `\n\n` (абзац); `Hero.tsx` розбиває `hero.text` на `<p>` і `<br />`.

@@ -21,7 +21,9 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
 /*
   «Результати, які говорять»: ліворуч фото, праворуч темна панель зі списком послуг.
   Фото й активний пункт змінюються самі (синхронно); наведення/фокус на пункт показує його фото.
-  Клік по пункту — перехід до форми запису з уже вибраною послугою.
+  Клік (дотик) по пункту лише розкриває його опис; до форми запису з уже вибраною послугою веде
+  кнопка «Записатися» всередині розкритого пункту. Після першого кліку автозміна зупиняється,
+  щоб не закрити опис, який людина читає.
 */
 export default function Results() {
   const { t } = useI18n()
@@ -34,6 +36,7 @@ export default function Results() {
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [hidden, setHidden] = useState(false)
+  const [pinned, setPinned] = useState(false)
   const [autoplay] = useState(() => !reducedMotion())
   const swipeStart = useRef<number | null>(null)
 
@@ -43,7 +46,7 @@ export default function Results() {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
-  const paused = !autoplay || hovered || focused || hidden
+  const paused = !autoplay || hovered || focused || hidden || pinned
   useEffect(() => {
     if (paused || count < 2) return
     const id = window.setTimeout(() => setActive((a) => (a + 1) % count), INTERVAL)
@@ -56,7 +59,10 @@ export default function Results() {
     if (swipeStart.current === null) return
     const dx = e.clientX - swipeStart.current
     swipeStart.current = null
-    if (Math.abs(dx) > 45) setActive((a) => (a + (dx < 0 ? 1 : -1) + count) % count)
+    if (Math.abs(dx) > 45) {
+      setPinned(true)
+      setActive((a) => (a + (dx < 0 ? 1 : -1) + count) % count)
+    }
   }
 
   return (
@@ -97,28 +103,30 @@ export default function Results() {
               const isActive = i === active
               return (
                 <li key={i} className={isActive ? 'is-active' : undefined}>
-                  <a
+                  <button
+                    type="button"
                     className="results-item"
-                    href="#booking"
-                    aria-current={isActive ? 'true' : undefined}
+                    aria-expanded={isActive}
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
-                    onClick={() => setService(i)}
+                    onClick={() => { setPinned(true); setActive(i) }}
                   >
                     <span className="results-name">{item.title}</span>
-                    <span className="results-detail">
-                      <span className="results-detail-inner">
-                        <span className="results-text">{item.text}</span>
-                        <span className="results-meta">
-                          <span>{item.time}</span>
-                          <span className="results-book">{t.services.book}<span className="pill-arrow" aria-hidden="true">→</span></span>
-                        </span>
-                      </span>
-                    </span>
-                    {isActive && !paused && (
-                      <span className="results-progress" key={active} style={{ animationDuration: `${INTERVAL}ms` }} aria-hidden="true" />
-                    )}
-                  </a>
+                  </button>
+                  <div className="results-detail" inert={!isActive}>
+                    <div className="results-detail-inner">
+                      <p className="results-text">{item.text}</p>
+                      <div className="results-meta">
+                        <span>{item.time}</span>
+                        <a className="results-book" href="#booking" onClick={() => setService(i)}>
+                          {t.services.book}<span className="pill-arrow" aria-hidden="true">→</span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                  {isActive && !paused && (
+                    <span className="results-progress" key={active} style={{ animationDuration: `${INTERVAL}ms` }} aria-hidden="true" />
+                  )}
                 </li>
               )
             })}

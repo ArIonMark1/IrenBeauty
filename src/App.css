@@ -160,9 +160,9 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .results-shot.is-active .results-frame img{animation:ken-burns 9s ease-out both}
 @keyframes ken-burns{from{transform:scale(1.07)}to{transform:scale(1)}}
 .results-panel{position:relative;z-index:1;padding:40px 6% 40px 12%}
-.results-list li{border-bottom:1px solid var(--border)}
+.results-list li{position:relative;border-bottom:1px solid var(--border)}
 .results-list li:first-child{border-top:1px solid var(--border)}
-.results-item{position:relative;display:block;padding:14px 0;outline:none}
+.results-item{display:block;width:100%;padding:14px 0 12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;outline:none}
 .results-name{display:flex;align-items:center;font:400 clamp(26px,2.4vw,36px)/1.1 var(--font-display);color:color-mix(in oklab,var(--fg) 55%,transparent);transition:color .3s}
 .results-name:before{content:'';flex:none;width:0;height:1px;background:var(--primary);transition:width .4s ease,margin-right .4s ease}
 .is-active .results-name{color:var(--fg)}
@@ -171,11 +171,12 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .results-detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
 .is-active .results-detail{grid-template-rows:1fr}
 .results-detail-inner{overflow:hidden;display:flex;flex-direction:column;gap:12px;padding-left:44px}
-.results-text{padding-top:10px;font-size:15px;line-height:1.6;color:var(--muted-fg);max-width:420px}
-.results-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:14px;color:var(--muted-fg)}
+.results-text{margin:0;font-size:15px;line-height:1.6;color:var(--muted-fg);max-width:420px}
+.results-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-bottom:14px;font-size:14px;color:var(--muted-fg)}
 .results-book{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border-radius:999px;background:var(--primary-strong);color:var(--primary-fg);font-weight:500;box-shadow:var(--shadow);transition:background .25s}
-.results-item:hover .results-book,.results-item:focus-visible .results-book{background:var(--primary)}
-.results-item:hover .pill-arrow{transform:translateX(4px)}
+.results-book:hover,.results-book:focus-visible{background:var(--primary)}
+.results-book:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.results-book:hover .pill-arrow{transform:translateX(4px)}
 .results-progress{position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--primary);animation:dot-progress linear forwards}
 
 /* ---------- Привіт, я Ірина ---------- */
@@ -438,7 +439,6 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .lift:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
 
 /* ---------- Панель швидкого запису (лише ≤ 980px) ---------- */
-.sticky-cta{display:none}
 
 /* ==========================================================================
    Адаптив
@@ -482,9 +482,6 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
   .contact{grid-template-columns:1fr;gap:40px}
   .process-head{display:block}
   .process-head .section-lead{padding-top:16px}
-  .sticky-cta{display:flex;gap:10px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:10px 5% calc(10px + env(safe-area-inset-bottom));background:color-mix(in oklab,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border)}
-  .sticky-cta .pill{flex:1}
-  .site-footer{padding-bottom:72px}
 }
 
 @media(max-width:640px){
