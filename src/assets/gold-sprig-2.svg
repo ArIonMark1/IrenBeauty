@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 420">
+  <!-- Gold sprig for the video reels section. Colours match the section tokens:
+       gold-light #f3e3b4, gold #deb464, gold-deep #a07634 (no double hyphen allowed inside XML comments).
+       Metallic sheen: a gradient across each leaf, light edge on top and shadow below.
+       Every leaf stays inside the viewBox, so no tip is cut off. -->
+  <defs>
+    <linearGradient id="lit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e3b4"/>
+      <stop offset=".42" stop-color="#deb464"/>
+      <stop offset="1" stop-color="#7c5722"/>
+    </linearGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#deb464"/>
+      <stop offset=".5" stop-color="#a07634"/>
+      <stop offset="1" stop-color="#5f421a"/>
+    </linearGradient>
+    <path id="leaf" d="M0 0C26-17 72-21 116 0C72 21 26 17 0 0Z"/>
+    <path id="leaf2" d="M0 0C24-20 74-27 116-9C80 13 30 17 0 0Z"/>
+    <path id="vleaf" d="M6 0Q58-2 110 0" fill="none" stroke="#f3e3b4" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+    <path id="vleaf2" d="M6 0Q60-5 110-8" fill="none" stroke="#f3e3b4" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+  </defs>
+
+  <g fill="none" stroke="#a07634" stroke-linecap="round">
+    <path d="M160,416C165.6,382.4 164.6,348.3 161.8,310.5" stroke-width="4"/>
+    <path d="M161.8,310.5C159.7,283.4 156.8,254.5 154.7,222.5" stroke-width="3.4"/>
+    <path d="M154.7,222.5C153,196.8 151.8,169.2 152.1,139" stroke-width="2.7"/>
+    <path d="M152.1,139C152.2,123.9 152.7,108.2 153.6,91.7" stroke-width="2"/>
+  </g>
+
+  <g>
+    <g transform="translate(163 390.5) rotate(-137.8) scale(0.89)"><use xlink:href="#leaf" fill="url(#shade)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(163.9 374.3) rotate(-30.4) scale(0.88)"><use xlink:href="#leaf2" fill="url(#shade)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(163.9 352.4) rotate(-142.7) scale(1.23)"><use xlink:href="#leaf" fill="url(#shade)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(163.8 346.3) rotate(-63) scale(0.35)"><use xlink:href="#leaf" fill="url(#lit)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(163.3 335.7) rotate(-33.7) scale(1.00)"><use xlink:href="#leaf2" fill="url(#shade)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(162.5 321.3) rotate(-153.4) scale(0.78)"><use xlink:href="#leaf" fill="url(#lit)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(162.1 314.9) rotate(-59.6) scale(0.41)"><use xlink:href="#leaf" fill="url(#shade)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(161.5 307.1) rotate(-35.2) scale(0.74)"><use xlink:href="#leaf2" fill="url(#shade)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(159.5 283) rotate(-155.8) scale(0.82 -0.82)"><use xlink:href="#leaf2" fill="url(#shade)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(158.9 276.1) rotate(-58.2) scale(0.42)"><use xlink:href="#leaf" fill="url(#lit)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(158.1 266.4) rotate(-33.8) scale(0.76)"><use xlink:href="#leaf" fill="url(#lit)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(156.5 247.4) rotate(-145.1) scale(0.71)"><use xlink:href="#leaf" fill="url(#shade)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(154.7 223.1) rotate(-26.8) scale(0.69)"><use xlink:href="#leaf2" fill="url(#shade)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(154.2 215.3) rotate(-125.3) scale(0.38)"><use xlink:href="#leaf" fill="url(#lit)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(153.9 209.3) rotate(-151.6) scale(0.55 -0.55)"><use xlink:href="#leaf2" fill="url(#shade)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(152.7 184.9) rotate(-30.7) scale(0.50)"><use xlink:href="#leaf" fill="url(#shade)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(152.5 176.5) rotate(-129.1) scale(0.36)"><use xlink:href="#leaf" fill="url(#lit)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(152.2 165.3) rotate(-160.3) scale(0.69)"><use xlink:href="#leaf" fill="url(#shade)"/><use xlink:href="#vleaf"/></g>
+    <g transform="translate(152.2 131.7) rotate(-34.4) scale(0.59)"><use xlink:href="#leaf2" fill="url(#lit)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(152.5 116.3) rotate(-145.1) scale(0.42 -0.42)"><use xlink:href="#leaf2" fill="url(#shade)"/><use xlink:href="#vleaf2"/></g>
+    <g transform="translate(153.6 91.7) rotate(-82.7) scale(0.50)"><use xlink:href="#leaf2" fill="url(#lit)"/><use xlink:href="#vleaf2"/></g>
+  </g>
+</svg>

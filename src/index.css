@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap');
+@import "tailwindcss";
+
+/* Стиль «Iren Beauty Lovable»: теплий пудровий atelier.
+   Заголовки Cormorant Garamond, текст Jost, слова-акценти Pinyon Script
+   (у Pinyon немає кирилиці, тож українські акценти беруться з Great Vibes). */
+:root{
+  --font-display:'Cormorant Garamond',Georgia,serif;
+  --font-body:'Jost',system-ui,sans-serif;
+  --font-script:'Pinyon Script','Great Vibes',cursive;
+  --bg:oklch(.975 .012 80);
+  --fg:oklch(.335 .02 55);
+  --cocoa:oklch(.255 .012 50);
+  --on-dark:oklch(.95 .015 75);
+  --card:oklch(.99 .006 80);
+  --primary:oklch(.62 .075 20);
+  --primary-strong:oklch(.52 .085 20);   /* кнопки з білим текстом: контраст ≥ 4.5:1 */
+  --primary-fg:oklch(.99 .006 80);
+  --muted-fg:oklch(.5 .03 50);
+  --border:oklch(.89 .02 60);
+  --blush:oklch(.92 .04 25);
+  --sage:oklch(.88 .04 145);
+  --lav:oklch(.91 .03 300);
+  --shadow:0 24px 60px -30px color-mix(in oklab,var(--primary) 45%,transparent);
+  --shadow-lg:0 40px 90px -40px color-mix(in oklab,var(--primary) 60%,transparent),0 18px 40px -24px rgba(40,26,20,.35);
+  font-family:var(--font-body);color:var(--fg);background:var(--bg);font-weight:400;
+  font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-behavior:smooth}
+*{box-sizing:border-box}body{margin:0;min-width:360px}a{color:inherit;text-decoration:none}button{font:inherit}img{display:block;max-width:100%}
+::selection{background:var(--primary);color:var(--primary-fg)}
+:focus-visible{outline:2px solid var(--primary-strong);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
