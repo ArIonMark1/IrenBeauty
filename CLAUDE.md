@@ -40,6 +40,7 @@ npx eslint src/components/Hero.tsx   # лінт окремих файлів
   - Worker відповідає 200 лише тоді, коли Telegram прийняв повідомлення. Будь-яка інша відповідь, мережева помилка чи таймаут (15 с) — `throw`, і форма показує `contact.formError`, а не «Дякуємо!».
   - Поле `website` (`.form-trap`) сховане від людей і скрінрідерів; якщо його заповнено, Worker відповідає 200 і нічого не шле.
   - `worker/index.js` написаний на JS, тож `tsc -b` і ESLint (лише `*.ts`/`*.tsx`) його не перевіряють; синтаксис — `node --check worker/index.js`.
+- Hero до 980px включно (блок `@media(max-width:980px)` у `App.css`): арка з портретом зверху (`order:-1`), під нею по центру слоган, опис і кнопки; нижче 640px лише компактніші розміри. Блок напрямків (`.hero-directions`) — це просто текст у сітці 2×2, не посилання.
 - Фавікон: `public/favicon.svg`, підключений у `index.html`.
 - Шрифти локальні (Fontsource, імпорти окремих накреслень у `src/main.tsx`). Google Fonts не повертати: Privacy Policy обіцяє, що шрифти вантажаться з самого сайту.
 - Privacy Policy: маршрут `#privacy` (`src/route.ts`, `useSyncExternalStore` на `hashchange`), `App.tsx` рендерить `components/PrivacyPage.tsx` замість лендінгу; посилання — у `.footer-bar`. Тексти в `privacy` у перекладах. Якщо сайт почне збирати нові дані (аналітика, cookies, інші вбудовані сервіси) або зміниться шлях заявок, оновити ці тексти.

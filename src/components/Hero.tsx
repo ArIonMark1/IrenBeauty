@@ -50,11 +50,12 @@ export default function Hero() {
             ))}
           </dl>
         ) : (
-          <nav className="hero-directions" aria-label={h.directionsLabel}>
-            <ul>
-              {t.services.items.map((s, i) => <li key={i}><a href="#services">{s.title}</a></li>)}
+          /* Напрямки — лише текст (не посилання) */
+          <div className="hero-directions">
+            <ul aria-label={h.directionsLabel}>
+              {t.services.items.map((s, i) => <li key={i}>{s.title}</li>)}
             </ul>
-          </nav>
+          </div>
         )}
       </div>
 

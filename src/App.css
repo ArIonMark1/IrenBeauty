@@ -102,9 +102,11 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .hero-actions{display:flex;flex-wrap:wrap;gap:14px;padding-top:36px;animation:fade-up .9s ease 1.45s both}
 @keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .hero-directions,.hero-stats{max-width:470px;margin-top:44px;padding-top:22px;border-top:1px solid var(--border);animation:fade-up .9s ease 1.6s both}
-.hero-directions ul{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}
-.hero-directions a{display:inline-block;padding:6px 0;font:400 22px/1.2 var(--font-display);color:var(--fg);transition:color .25s,transform .25s}
-.hero-directions a:hover{color:var(--primary-strong);transform:translateX(4px)}
+/* напрямки: просто текст у сітці 2×2, між клітинками тонкі лінії фірмового кольору */
+.hero-directions ul{display:grid;grid-template-columns:1fr 1fr}
+.hero-directions li{padding:14px 12px;text-align:center;font:400 21px/1.25 var(--font-display);color:var(--fg);text-wrap:balance}
+.hero-directions li:nth-child(odd){border-right:1px solid color-mix(in oklab,var(--primary) 30%,transparent)}
+.hero-directions li:nth-child(n+3){border-top:1px solid color-mix(in oklab,var(--primary) 30%,transparent)}
 .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .hero-stats div{display:flex;flex-direction:column-reverse}
 .hero-stats dd{margin:0;font:400 30px/1.2 var(--font-display)}
@@ -468,10 +470,25 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
     opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s linear .3s}
   .is-open .nav{opacity:1;visibility:visible;transform:none;transition-delay:0s}
   .nav a{font-size:20px;font-family:var(--font-display);padding:8px 0;animation:none}
-  .hero{grid-template-columns:1fr;gap:64px;padding-top:56px}
+  /* Hero до 980px: спершу арка з портретом, під нею слоган і опис по центру */
+  .hero{grid-template-columns:1fr;gap:52px;padding:56px var(--gutter) 88px}
   /* текст іде над відео на всю ширину, тож вуаль рівномірніша */
   .hero-veil{background:linear-gradient(180deg,transparent 80%,var(--bg) 100%),color-mix(in oklab,var(--bg) 80%,transparent)}
-  .hero-visual{max-width:380px}
+  .hero-visual{order:-1;max-width:380px}
+  .hero-copy{text-align:center}
+  .hero-title{font-size:clamp(44px,7vw,64px)}
+  .hero-script{padding:.1em .12em .12em}
+  /* тонкий розділювач «лінія — ромб — лінія» між слоганом і описом */
+  .hero-description:before{content:'';display:block;width:96px;height:10px;margin:0 auto 24px;background:var(--primary);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat}
+  .hero-description{max-width:34em;margin:0 auto;padding-top:26px;font-size:17px;line-height:1.7}
+  /* перший абзац (що саме робить майстер) — лідом, шрифтом заголовків */
+  .hero-description p:first-child{font:400 22px/1.4 var(--font-display);color:var(--fg)}
+  .hero-description p+p{margin-top:16px}
+  .hero-actions{justify-content:center;padding-top:32px}
+  .hero-directions,.hero-stats{margin-left:auto;margin-right:auto}
+  .hero-badge{left:-14px;bottom:22px;text-align:left}
   .results-stage{grid-template-columns:1fr}
   .results-stage:before{top:180px;bottom:0;left:0}
   .results-media{height:auto;min-height:0;width:min(78%,420px);justify-self:center}
@@ -509,25 +526,14 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
   .section-heading{display:block;padding-bottom:28px}
   .section-heading .section-lead{padding-top:16px}
   .section-lead{font-size:16px}
-  /* Hero на телефоні: спершу арка з портретом, під нею слоган і опис по центру */
+  /* Hero на телефоні: компактніше за планшетну версію (решта правил у блоці 980px) */
   .hero{padding:44px var(--gutter) 72px;gap:44px}
-  .hero-visual{order:-1;max-width:min(78vw,320px)}
-  .hero-copy{text-align:center}
+  .hero-visual{max-width:min(78vw,320px)}
   .hero-title{font-size:clamp(40px,11.5vw,54px)}
-  .hero-script{padding:.1em .12em .12em}
-  /* тонкий розділювач «лінія — ромб — лінія» між слоганом і описом */
-  .hero-description:before{content:'';display:block;width:96px;height:10px;margin:0 auto 24px;background:var(--primary);
-    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;
-    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat}
-  .hero-description{max-width:30em;margin:0 auto;padding-top:26px;font-size:16px;line-height:1.7}
-  /* перший абзац (що саме робить майстер) — лідом, шрифтом заголовків */
-  .hero-description p:first-child{font:400 21px/1.4 var(--font-display);color:var(--fg)}
-  .hero-description p+p{margin-top:16px}
-  .hero-actions{padding-top:32px}
+  .hero-description{max-width:30em;font-size:16px}
+  .hero-description p:first-child{font-size:21px}
   .hero-actions .pill{flex:1 1 100%;white-space:normal;text-align:center;justify-content:center}
-  .hero-directions,.hero-stats{margin-left:auto;margin-right:auto}
-  .hero-directions ul{grid-template-columns:1fr}
-  .hero-badge{left:-14px;bottom:22px;text-align:left}
+  .hero-directions li{padding:12px 8px;font-size:19px}
   .highlights{padding:76px var(--gutter)}
   .highlights-list{grid-template-columns:1fr}
   .results-media{width:86%}
