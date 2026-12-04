@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Односторінковий лендінг б'юті-майстрині (Portogruaro, Італія): Vite 8 + React 19 (з React Compiler) + TypeScript 6, без UI-бібліотек і без бібліотек слайдерів. Сайт триязичний: `uk` / `en` / `it`. Проєкт не під git.
+Односторінковий лендінг б'юті-майстрині (Portogruaro, Італія): Vite 8 + React 19 (з React Compiler) + TypeScript 6, без UI-бібліотек і без бібліотек слайдерів. Сайт триязичний: `uk` / `en` / `it`. Репозиторій: github.com/ArIonMark1/IrenBeauty (гілка `main`). Кожен push у `main` збирає й публікує сайт на GitHub Pages (`.github/workflows/deploy.yml`): https://arionmark1.github.io/IrenBeauty/. Тому `base` у `vite.config.ts` при збірці `/IrenBeauty/`; шляхи до файлів брати через імпорт Vite, а не абсолютні `/...`.
 
 ## Команди
 
@@ -34,7 +34,7 @@ npx eslint src/components/Hero.tsx   # лінт окремих файлів
   - Чорні смуги плеєра Instagram прибирає `--zoom` у `.reel-frame`.
   - У коментарях SVG не можна писати `--`: XML вважає це помилкою, і картинка не завантажиться.
 - Фонове відео (hero і «Процедури на відео») грає `components/LoopVideo.tsx`: два накладені `<video>` по черзі з перехресним згасанням (`fade`, має збігатися з `transition` у CSS), опційно уривками (`segments`, сталий масив поза компонентом) і з `rate`. Грає, лише коли блок видно; при `prefers-reduced-motion` лишається перший кадр.
-- Форма запису: `booking/BookingProvider` тримає вибрану послугу, `booking/submitBooking.ts` зараз **заглушка**, заявки нікуди не надходять (`service` завжди українською). Не публікувати сайт, доки не підключено сервер.
+- Форма запису: `booking/BookingProvider` тримає вибрану послугу, `booking/submitBooking.ts` зараз **заглушка**, заявки нікуди не надходять (`service` завжди українською). Сайт уже опублікований (на прохання власника), тож форма показує «Дякуємо!», але заявки губляться: підключити сервер у першу чергу.
 - Фавікон: `public/favicon.svg`, підключений у `index.html`.
 
 ## Підводні камені
