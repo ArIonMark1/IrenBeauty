@@ -52,8 +52,10 @@ export interface Dict {
     formMessage: string; formMessagePlaceholder: string; formSubmit: string; formSending: string
     formSuccess: string; formError: string; made: string
   }
-  footer: { services: string; contacts: string; ctaTitle: string; ctaTitleEm: string; cta: string }
+  footer: { services: string; contacts: string; ctaTitle: string; ctaTitleEm: string; cta: string; privacy: string }
   sticky: { label: string; book: string; whatsapp: string }
+  /* Сторінка #privacy. Якщо сайт почне збирати нові дані (аналітика, cookies, вбудовані сервіси), оновити ці тексти */
+  privacy: { title: string; titleEm: string; updated: string; paragraphs: string[]; back: string }
 }
 
 const uk: Dict = {
@@ -175,8 +177,17 @@ const uk: Dict = {
     formError: 'Заявка не надіслалася. Спробуйте ще раз або зателефонуйте.',
     made: 'Зроблено з любов’ю до краси.',
   },
-  footer: { services: 'Послуги', contacts: 'Контакти', ctaTitle: 'Знайдіть час', ctaTitleEm: 'для себе', cta: 'Записатися на консультацію' },
+  footer: { services: 'Послуги', contacts: 'Контакти', ctaTitle: 'Знайдіть час', ctaTitleEm: 'для себе', cta: 'Записатися на консультацію', privacy: 'Політика конфіденційності' },
   sticky: { label: 'Швидкий запис', book: 'Записатися', whatsapp: 'WhatsApp' },
+  privacy: {
+    title: 'Політика', titleEm: 'конфіденційності',
+    updated: 'Оновлено: 4 грудня 2026',
+    paragraphs: [
+      'Сайт не використовує cookies, аналітику чи рекламні трекери й нічого про вас не зберігає. Єдиний виняток — вибрана мова сайту: вона запам’ятовується лише у вашому браузері. Шрифти завантажуються з цього ж сайту. Відео в блоці «Процедури на відео» показує плеєр Instagram, на який поширюється політика конфіденційності Meta.',
+      'Ім’я й телефон, які ви вказуєте у формі запису, надходять лише майстру (повідомленням у Telegram), і лише для того, щоб зв’язатися з вами щодо запису. Нікому іншому вони не передаються, а видалити їх можна на ваше прохання через будь-який контакт на сайті. Перехід у WhatsApp, Telegram чи Instagram відбувається тільки після вашого натискання; далі діють правила відповідного сервісу.',
+    ],
+    back: 'На головну',
+  },
 }
 
 const en: Dict = {
@@ -298,8 +309,17 @@ const en: Dict = {
     formError: 'The request didn’t go through. Please try again or call.',
     made: 'Made with love for beauty.',
   },
-  footer: { services: 'Treatments', contacts: 'Contact', ctaTitle: 'Take a moment', ctaTitleEm: 'for yourself', cta: 'Book a consultation' },
+  footer: { services: 'Treatments', contacts: 'Contact', ctaTitle: 'Take a moment', ctaTitleEm: 'for yourself', cta: 'Book a consultation', privacy: 'Privacy Policy' },
   sticky: { label: 'Quick booking', book: 'Book now', whatsapp: 'WhatsApp' },
+  privacy: {
+    title: 'Privacy', titleEm: 'Policy',
+    updated: 'Updated: 4 December 2026',
+    paragraphs: [
+      'This site uses no cookies, analytics or advertising trackers and stores nothing about you. The only exception is your chosen site language, which is remembered in your own browser. Fonts are loaded from this site itself. Videos in the “Treatments on video” section are shown in the Instagram player, which is covered by Meta’s privacy policy.',
+      'The name and phone number you enter in the booking form go only to the artist (as a Telegram message), and only so she can contact you about your appointment. They are not shared with anyone else, and you can ask for them to be deleted through any contact on this site. WhatsApp, Telegram or Instagram open only when you tap them; from then on, that service’s own rules apply.',
+    ],
+    back: 'Back to home',
+  },
 }
 
 const it: Dict = {
@@ -421,8 +441,17 @@ const it: Dict = {
     formError: 'La richiesta non è stata inviata. Riprova o chiama.',
     made: 'Fatto con amore per la bellezza.',
   },
-  footer: { services: 'Trattamenti', contacts: 'Contatti', ctaTitle: 'Prenditi un momento', ctaTitleEm: 'per te', cta: 'Prenota una consulenza' },
+  footer: { services: 'Trattamenti', contacts: 'Contatti', ctaTitle: 'Prenditi un momento', ctaTitleEm: 'per te', cta: 'Prenota una consulenza', privacy: 'Informativa sulla privacy' },
   sticky: { label: 'Prenotazione rapida', book: 'Prenota', whatsapp: 'WhatsApp' },
+  privacy: {
+    title: 'Informativa sulla', titleEm: 'privacy',
+    updated: 'Aggiornata il 4 dicembre 2026',
+    paragraphs: [
+      'Il sito non usa cookie, strumenti di analisi o tracker pubblicitari e non conserva alcun dato su di te. L’unica eccezione è la lingua scelta, che viene ricordata solo nel tuo browser. I caratteri tipografici vengono caricati da questo stesso sito. I video della sezione «Trattamenti in video» sono mostrati tramite il player di Instagram, soggetto all’informativa sulla privacy di Meta.',
+      'Il nome e il numero di telefono che inserisci nel modulo di prenotazione arrivano solo alla specialista (come messaggio Telegram), e solo per ricontattarti riguardo all’appuntamento. Non vengono condivisi con nessun altro e puoi chiederne la cancellazione tramite uno qualsiasi dei contatti del sito. WhatsApp, Telegram o Instagram si aprono solo quando li tocchi tu; da quel momento valgono le regole del rispettivo servizio.',
+    ],
+    back: 'Torna alla home',
+  },
 }
 
 export const translations: Record<Lang, Dict> = { uk, en, it }

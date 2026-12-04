@@ -12,10 +12,15 @@ import Reviews from './components/Reviews'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import StickyCta from './components/StickyCta'
+import PrivacyPage from './components/PrivacyPage'
+import { useRoute } from './route'
 import './App.css'
 
 function App() {
-  /* Поява блоків із data-reveal під час прокручування (один спільний ефект на всю сторінку) */
+  const route = useRoute()
+
+  /* Поява блоків із data-reveal під час прокручування (один спільний ефект на всю сторінку).
+     Залежить від route: після повернення з #privacy блоки лендінгу монтуються наново */
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>('[data-reveal]')
     const observer = new IntersectionObserver((entries) => {
@@ -28,23 +33,40 @@ function App() {
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
     items.forEach((item) => observer.observe(item))
     return () => observer.disconnect()
-  }, [])
+  }, [route])
+
+  /* Зміна сторінки: Privacy відкривається з верху, а на лендінгу прокручуємо до якоря з адреси
+     (браузер пробує це зробити ще до того, як React намалює лендінг, і не знаходить елемента) */
+  useEffect(() => {
+    if (route === 'privacy') {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [route])
 
   return (
     <LanguageProvider>
       <BookingProvider>
         <main>
-          <Header />
-          <Hero />
-          <Highlights />
-          <Results />
-          <About />
-          <Process />
-          <Portfolio />
-          <Reviews />
-          <Contact />
-          <Footer />
-          <StickyCta />
+          {route === 'privacy' ? (
+            <PrivacyPage />
+          ) : (
+            <>
+              <Header />
+              <Hero />
+              <Highlights />
+              <Results />
+              <About />
+              <Process />
+              <Portfolio />
+              <Reviews />
+              <Contact />
+              <Footer />
+              <StickyCta />
+            </>
+          )}
         </main>
       </BookingProvider>
     </LanguageProvider>

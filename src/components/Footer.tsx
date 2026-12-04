@@ -82,6 +82,7 @@ export default function Footer() {
 
       <div className="footer-bar">
         <p className="copyright">© {YEAR} IrenBeauty · {c.made}</p>
+        <a className="footer-legal" href="#privacy">{t.footer.privacy}</a>
       </div>
     </footer>
   )

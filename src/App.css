@@ -415,8 +415,20 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .contact-item small{font-size:12px;color:color-mix(in oklab,var(--on-dark) 60%,transparent)}
 .contact-value{font-size:16px;color:var(--on-dark);border-bottom:1px solid transparent;width:fit-content;transition:border-color .2s}
 .contact-item:hover .contact-value,.contact-item:focus-visible .contact-value{border-bottom-color:color-mix(in oklab,var(--on-dark) 50%,transparent)}
-.footer-bar{position:relative;z-index:1;display:flex;justify-content:center;padding:22px var(--gutter);border-top:1px solid color-mix(in oklab,var(--on-dark) 12%,transparent)}
+.footer-bar{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:8px 28px;padding:22px var(--gutter);border-top:1px solid color-mix(in oklab,var(--on-dark) 12%,transparent)}
 .copyright{font-size:13px;color:color-mix(in oklab,var(--on-dark) 55%,transparent);text-align:center}
+/* непомітне посилання на Privacy Policy поруч із копірайтом */
+.footer-legal{font-size:13px;color:color-mix(in oklab,var(--on-dark) 55%,transparent);border-bottom:1px solid color-mix(in oklab,var(--on-dark) 25%,transparent);transition:color .2s,border-color .2s}
+.footer-legal:hover,.footer-legal:focus-visible{color:var(--on-dark);border-bottom-color:color-mix(in oklab,var(--on-dark) 60%,transparent)}
+
+/* ---------- Privacy Policy (#privacy) ---------- */
+.privacy-header{display:flex;align-items:center;justify-content:space-between;gap:24px;height:var(--header);padding:0 var(--gutter)}
+.privacy{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:clamp(40px,8vh,96px) var(--gutter) 96px;box-sizing:content-box;
+  display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.privacy h1{font-size:clamp(40px,5vw,64px);line-height:1.05;padding-bottom:4px}
+.privacy-updated{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-fg);padding-bottom:12px}
+.privacy p:not(.privacy-updated){font-size:17px;line-height:1.75;color:color-mix(in oklab,var(--fg) 86%,transparent)}
+.privacy p:last-of-type{padding-bottom:20px}
 .site-footer :focus-visible{outline-color:var(--on-dark)}
 
 /* ---------- Поява під час прокручування + підйом карток ---------- */
