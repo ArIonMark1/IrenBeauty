@@ -103,10 +103,12 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 @keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .hero-directions,.hero-stats{max-width:470px;margin-top:44px;padding-top:22px;border-top:1px solid var(--border);animation:fade-up .9s ease 1.6s both}
 /* напрямки: просто текст у сітці 2×2, між клітинками тонкі лінії фірмового кольору */
-.hero-directions ul{display:grid;grid-template-columns:1fr 1fr}
-.hero-directions li{padding:14px 12px;text-align:center;font:400 21px/1.25 var(--font-display);color:var(--fg);text-wrap:balance}
-.hero-directions li:nth-child(odd){border-right:1px solid color-mix(in oklab,var(--primary) 30%,transparent)}
-.hero-directions li:nth-child(n+3){border-top:1px solid color-mix(in oklab,var(--primary) 30%,transparent)}
+/* ширина як у опису над блоком (34em при 18px), щоб краї збігалися з текстом */
+.hero-directions{font-size:18px;max-width:34em}
+.hero-directions ul{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
+.hero-directions li{position:relative;padding-left:22px;font:400 21px/1.25 var(--font-display);color:var(--fg);text-wrap:balance}
+/* замість ліній між пунктами: маленький ромб-маркер у фірмовому кольорі */
+.hero-directions li:before{content:'';position:absolute;left:2px;top:.5em;width:7px;height:7px;background:var(--primary);transform:rotate(45deg)}
 .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .hero-stats div{display:flex;flex-direction:column-reverse}
 .hero-stats dd{margin:0;font:400 30px/1.2 var(--font-display)}
@@ -488,6 +490,10 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
   .hero-description p+p{margin-top:16px}
   .hero-actions{justify-content:center;padding-top:32px}
   .hero-directions,.hero-stats{margin-left:auto;margin-right:auto}
+  /* ширина як у опису (34em при 17px); пункти по центру своїх стовпчиків */
+  .hero-directions{font-size:17px}
+  .hero-directions li{padding-left:0;text-align:center}
+  .hero-directions li:before{position:static;display:block;margin:0 auto 8px}
   .hero-badge{left:-14px;bottom:22px;text-align:left}
   .results-stage{grid-template-columns:1fr}
   .results-stage:before{top:180px;bottom:0;left:0}
@@ -533,7 +539,8 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
   .hero-description{max-width:30em;font-size:16px}
   .hero-description p:first-child{font-size:21px}
   .hero-actions .pill{flex:1 1 100%;white-space:normal;text-align:center;justify-content:center}
-  .hero-directions li{padding:12px 8px;font-size:19px}
+  .hero-directions{font-size:16px;max-width:30em}
+  .hero-directions li{font-size:19px}
   .highlights{padding:76px var(--gutter)}
   .highlights-list{grid-template-columns:1fr}
   .results-media{width:86%}
