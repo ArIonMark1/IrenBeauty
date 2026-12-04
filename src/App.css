@@ -508,12 +508,25 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
   .section-heading{display:block;padding-bottom:28px}
   .section-heading .section-lead{padding-top:16px}
   .section-lead{font-size:16px}
-  .hero{padding:40px var(--gutter) 72px;gap:56px}
-  .hero-title{font-size:clamp(42px,12vw,58px)}
-  .hero-description{font-size:17px}
-  .hero-actions .pill{flex:1 1 100%;white-space:normal;text-align:center}
+  /* Hero на телефоні: спершу арка з портретом, під нею слоган і опис по центру */
+  .hero{padding:44px var(--gutter) 72px;gap:44px}
+  .hero-visual{order:-1;max-width:min(78vw,320px)}
+  .hero-copy{text-align:center}
+  .hero-title{font-size:clamp(40px,11.5vw,54px)}
+  .hero-script{padding:.1em .12em .12em}
+  /* тонкий розділювач «лінія — ромб — лінія» між слоганом і описом */
+  .hero-description:before{content:'';display:block;width:96px;height:10px;margin:0 auto 24px;background:var(--primary);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat}
+  .hero-description{max-width:30em;margin:0 auto;padding-top:26px;font-size:16px;line-height:1.7}
+  /* перший абзац (що саме робить майстер) — лідом, шрифтом заголовків */
+  .hero-description p:first-child{font:400 21px/1.4 var(--font-display);color:var(--fg)}
+  .hero-description p+p{margin-top:16px}
+  .hero-actions{padding-top:32px}
+  .hero-actions .pill{flex:1 1 100%;white-space:normal;text-align:center;justify-content:center}
+  .hero-directions,.hero-stats{margin-left:auto;margin-right:auto}
   .hero-directions ul{grid-template-columns:1fr}
-  .hero-badge{left:-8px;bottom:24px}
+  .hero-badge{left:-14px;bottom:22px;text-align:left}
   .highlights{padding:76px var(--gutter)}
   .highlights-list{grid-template-columns:1fr}
   .results-media{width:86%}
