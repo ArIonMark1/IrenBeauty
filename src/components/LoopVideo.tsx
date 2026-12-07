@@ -18,17 +18,38 @@ type Props = {
 }
 
 /*
+  Файл не вантажиться, поки блок далеко від екрана (near, запас NEAR_MARGIN); друга копія для перехресного
+  згасання починає вантажитись, лише коли перша вже готова до відтворення (ready), і не вантажиться при reduced-motion.
   Фонове відео з плавним циклом: два однакові <video> по черзі. За fade секунд до кінця
   поточного уривка друге стартує з початку наступного і перехресно проявляється,
   тож стику «кінець → початок» не видно. Грає лише коли обгортку видно;
   при «зменшеному русі» лишається перший кадр першого уривка.
 */
+/* За скільки пікселів до появи в екрані починаємо вантажити відео */
+const NEAR_MARGIN = '500px'
+
 export default function LoopVideo({ src, className, videoClassName = '', segments, rate = 1, fade = 1.4 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const videoA = useRef<HTMLVideoElement>(null)
   const videoB = useRef<HTMLVideoElement>(null)
   const [ready, setReady] = useState(false)
   const [on, setOn] = useState(0)
+  const [near, setNear] = useState(false)
+  const [reduced] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+  /* Вантажимо відео лише коли блок наближається до екрана */
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: NEAR_MARGIN })
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const a = videoA.current
@@ -44,7 +65,10 @@ export default function LoopVideo({ src, className, videoClassName = '', segment
       v.defaultPlaybackRate = rate
       v.playbackRate = rate
     })
-    a.currentTime = startOf(0)
+    /* src з'являється лише коли блок поруч, тож початкову позицію ставимо, коли метадані вже є */
+    const seekToStart = () => { a.currentTime = startOf(0) }
+    a.addEventListener('loadedmetadata', seekToStart, { once: true })
+    if (a.readyState >= 1) seekToStart()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     let active = 0
@@ -84,6 +108,7 @@ export default function LoopVideo({ src, className, videoClassName = '', segment
     observer.observe(root)
     return () => {
       observer.disconnect()
+      a.removeEventListener('loadedmetadata', seekToStart)
       cancelAnimationFrame(frame)
       clearTimeout(timer)
     }
@@ -94,7 +119,7 @@ export default function LoopVideo({ src, className, videoClassName = '', segment
       <video
         ref={videoA}
         className={`${videoClassName}${ready && on === 0 ? ' is-on' : ''}`}
-        src={src}
+        src={near ? src : undefined}
         muted
         playsInline
         preload="auto"
@@ -103,7 +128,7 @@ export default function LoopVideo({ src, className, videoClassName = '', segment
       <video
         ref={videoB}
         className={`${videoClassName}${ready && on === 1 ? ' is-on' : ''}`}
-        src={src}
+        src={ready && !reduced ? src : undefined}
         muted
         playsInline
         preload="auto"

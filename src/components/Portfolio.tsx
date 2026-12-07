@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import goldSprig from '../assets/gold-sprig.svg'
 import goldSprig2 from '../assets/gold-sprig-2.svg'
 import bgVideo from '../assets/eyebrow_tatoo.mp4'
@@ -79,6 +79,22 @@ export default function Portfolio() {
   const start = useRef<{ x: number; width: number; moved: boolean } | null>(null)
   const justDragged = useRef(false)
   const dragRef = useRef(0)
+  const coverflowRef = useRef<HTMLDivElement>(null)
+  /* Плеєри Instagram (сторонні запити й скрипти) монтуються лише коли секція наближається до екрана */
+  const [embedsOn, setEmbedsOn] = useState(false)
+
+  useEffect(() => {
+    const el = coverflowRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setEmbedsOn(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '600px' })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const go = (i: number) => setActive(Math.max(0, Math.min(count - 1, i)))
 
@@ -146,6 +162,7 @@ export default function Portfolio() {
       </div>
 
       <div
+        ref={coverflowRef}
         className="coverflow"
         data-reveal
         role="region"
@@ -165,8 +182,8 @@ export default function Portfolio() {
             const off = i - active - drag
             const abs = Math.abs(off)
             const isActive = i === active
-            /* Плеєри Instagram вантажимо лише для центральної та сусідніх карток */
-            const near = Math.abs(i - active) <= 1
+            /* Плеєри Instagram вантажимо лише для центральної та сусідніх карток і лише коли секція близько до екрана */
+            const near = embedsOn && Math.abs(i - active) <= 1
             const style = { ...placement(off), '--abs': abs, opacity: abs > VISIBLE_SIDE + 0.5 ? 0 : 1 } as CSSProperties
             return (
               <div

@@ -20,10 +20,12 @@ npm install        # install dependencies
 npm run dev        # dev server at http://localhost:5173
 npm run build      # type check (tsc -b) + production build into dist/
 npm run lint       # ESLint
-npm run preview    # serve the built dist/
+npm run preview    # serve the built dist/ (under /IrenBeauty/, like GitHub Pages)
+npm test           # Playwright tests: layout, behaviour, performance
+npm run test:perf  # performance tests only
 ```
 
-There are no automated tests. Changes are checked in the browser (dev server), with `npx tsc -b` and with ESLint.
+Automated tests live in `tests/` (Playwright, Chromium). They run against the production build at three viewport widths and in all three languages, and cover layout (overflow, footer columns, images, accessibility), behaviour (language, booking form, privacy page, the Results autoplay) and performance (bundle budgets, FCP/LCP/CLS, initial load size, third-party requests, video pausing). Run `npx playwright install chromium` once if the browser is missing. Changes are also checked in the browser (dev server), with `npx tsc -b` and with ESLint.
 
 ## Deployment
 
