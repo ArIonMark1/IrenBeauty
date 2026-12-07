@@ -1,21 +1,25 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import permanentMakeup from '../../img_beauty/permanent_makeup.jpg'
+import permanentBrows from '../../img_beauty/permanent_brows.jpg'
 import skinCare from '../../img_beauty/skin_care.jpg'
-import microneedling from '../../img_beauty/microneedling.jpg'
-import visage from '../../img_beauty/visaj2.jpg'
+import microneedling from '../../img_beauty/microneedling_result.jpg'
+import body from '../../img_beauty/body_result.jpg'
+import acne from '../../img_beauty/acne_result.jpg'
+import pmRemoval from '../../img_beauty/pm_removal_result.jpg'
 import { useI18n } from '../i18n/context'
 import Accent from './Accent'
 import { useBooking } from '../booking/context'
 
-/* Фото в тому ж порядку, що й services.items у translations.ts; position — яку частину кадру показувати */
+/*
+  Фото в тому ж порядку, що й services.items у translations.ts; position — яку частину кадру показувати.
+  У колажах «до» зверху, «після» знизу; мікронідлінг і тіло зібрані одразу в пропорції рамки 4:5, тож нічого не обрізається.
+*/
 const photos = [
-  { src: permanentMakeup, position: 'center 35%' },
+  { src: permanentBrows, position: 'center 40%' },
   { src: skinCare, position: 'center 70%' },
-  { src: microneedling, position: 'center 45%' },
-  { src: visage, position: 'center 60%' },
-  /* тимчасові заглушки для «Виведення ПМ та тату» і «Естетика та корекція тіла»; замінити справжніми фото */
-  { src: permanentMakeup, position: 'center 60%' },
-  { src: skinCare, position: 'center 30%' },
+  { src: microneedling, position: 'center 50%' },
+  { src: body, position: 'center 50%' },
+  { src: acne, position: 'center 50%' },
+  { src: pmRemoval, position: 'center 50%' },
 ]
 
 const INTERVAL = 6500

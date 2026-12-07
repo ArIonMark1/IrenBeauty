@@ -1,5 +1,5 @@
 import master from '../assets/master2.jpg'
-import detail from '../../img_beauty/permanent_makeup.jpg'
+import detail from '../../img_beauty/master_at_work.jpg'
 import { useI18n } from '../i18n/context'
 import Accent from './Accent'
 
