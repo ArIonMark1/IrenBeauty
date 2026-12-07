@@ -11,7 +11,7 @@ export const LANGS: { code: Lang; label: string; name: string }[] = [
   { code: 'it', label: 'IT', name: 'Italiano' },
 ]
 
-type Review = { name: string; procedure: string; text: string }
+type Review = { name: string; procedure?: string; text: string }
 type Step = { title: string; text: string }
 
 export interface Dict {
@@ -60,7 +60,7 @@ export interface Dict {
 const uk: Dict = {
   meta: {
     title: 'IrenBeauty: перманентний макіяж і догляд за шкірою в Портогруаро',
-    description: 'Ірина робить перманентний макіяж брів і губ, мікронідлінг, догляд за шкірою та візаж у Портогруаро. Запис на консультацію через сайт або WhatsApp.',
+    description: 'Ірина робить перманентний макіяж брів і губ, мікронідлінг, догляд за шкірою та лікування пігментації й акне у Портогруаро. Запис на консультацію через сайт або WhatsApp.',
   },
   nav: {
     services: 'Послуги', about: 'Про майстра', process: 'Як проходить візит', reviews: 'Відгуки', contact: 'Контакти',
@@ -70,8 +70,8 @@ const uk: Dict = {
   slider: { prev: 'Попередній слайд', next: 'Наступний слайд', goTo: 'Перейти до слайду {n}', slideOf: '{n} з {total}', carousel: 'слайдшоу' },
   hero: {
     titleLead: 'Природна краса, яку помічають.',
-    title: 'Упевненість, яку відчуваєте ви.',
-    text: 'Перманентний макіяж, мікронідлінг і турботливий догляд за шкірою.\nНіяких шаблонів та поспіху.\n\nЛише продуманий план, впевнена майстерність і тепла атмосфера, у якій легко відчути справжню турботу.\nВаша природна краса, комфорт і спокій завжди на першому місці.',
+    title: 'Впевненість, яку відчуваєте Ви.',
+    text: 'Перманентний макіяж, мікронідлінг і турботливий догляд за шкірою.\nНіяких шаблонів та поспіху.\n\nПрофесійний підхід до потреб кожної клієнтки, впевнена майстерність і тепла атмосфера, у якій легко відчути справжню турботу.\nВаша природна краса, комфорт і спокій завжди на першому місці.',
     cta: 'Записатися на консультацію',
     ctaSecondary: 'Написати у WhatsApp',
     directionsLabel: 'Послуги',
@@ -83,11 +83,11 @@ const uk: Dict = {
   stats: [],
   highlights: {
     title: 'Як працює', titleEm: 'майстер',
-    text: 'Кожна процедура починається з розмови. Ви заздалегідь знаєте, що буде зроблено, скільки це триватиме і як доглядати за шкірою після.',
+    text: 'Кожна процедура починається з консультації. Ви заздалегідь знаєте, що буде зроблено, скільки це триватиме і як доглядати за шкірою після.',
     items: [
-      { title: 'План під вашу шкіру', text: 'Тип шкіри, форма обличчя й ваш ритм життя визначають, яку процедуру обрати і з якою інтенсивністю її робити.' },
-      { title: 'Перевірені методики', text: 'Професійні засоби, стерильні інструменти та техніки, які майстер регулярно вдосконалює на навчаннях.' },
-      { title: 'Природний результат', text: 'Після процедури ви виглядаєте свіжішою і відпочилою, а обличчя лишається вашим.' },
+      { title: 'План згідно запиту клієнта', text: 'Індивідуальний підбір методик саме під ваше завдання. У роботі — косметологія, догляд за тілом, перманентний макіяж та ремувер. Чіткий покроковий план до бажаного результату.' },
+      { title: 'Сучасні методики', text: 'Працюю з професійними засобами та апаратними технологіями, стерильними інструментами та перевіреними техніками.' },
+      { title: 'Результат, який ви отримуєте', text: 'Моя мета — задовольнити Ваші запити і потреби, підкреслити вашу індивідуальність, а не змінювати вас. Гарантована якість або ж повернення коштів.' },
     ],
   },
   services: {
@@ -95,23 +95,26 @@ const uk: Dict = {
     book: 'Записатися',
     items: [
       { title: 'Перманентний макіяж', text: 'Брови, губи та міжвійкова лінія. Форму й відтінок підбираємо разом, щоб уранці не витрачати час на макіяж.', time: 'від 90 хв', alt: 'Перманентний макіяж брів' },
-      { title: 'Догляд за шкірою', text: 'Очищення, зволоження та процедури для тонусу. Програму майстер складає за станом шкіри й порою року.', time: 'від 60 хв', alt: 'Апаратний догляд за шкірою обличчя' },
-      { title: 'Мікронідлінг', text: 'Вирівнює текстуру, звужує пори й робить сліди постакне менш помітними. Зазвичай потрібен курс із кількох сеансів.', time: 'від 60 хв', alt: 'Процедура мікронідлінгу' },
-      { title: 'Візаж', text: 'Макіяж на весілля, фотосесію чи свято. Тримається цілий день і добре виглядає на фото.', time: 'від 60 хв', alt: 'Брови до та після процедури' },
+      { title: 'Догляд за шкірою', text: 'Апаратні методики, гідропілінг, фонофорез, ультразвук, кріотерапія, мікроструми, пілінги, доглядові процедури космецевтикою.', time: 'від 60 хв', alt: 'Апаратний догляд за шкірою обличчя' },
+      { title: 'Мікронідлінг', text: 'Мікронідлінг обличчя, шиї та декольте відповідними сироватками відповідно до потреб шкіри. Мікронідлінг шкіри голови для відновлення густини волосся. Мікронідлінг проблемних зон (робота зі шрамами, розтяжками, рубцями).', time: 'від 60 хв', alt: 'Процедура мікронідлінгу' },
+      { title: 'Естетика та корекція тіла', text: 'Антицелюлітні програми, обгортання, апаратні методики боротьби із зайвою вагою.', time: 'від 60 хв', alt: 'Процедура корекції тіла' },
+      { title: 'Лікування пігментації та АКНЕ', text: 'Визначення типу пігментації та АКНЕ, програма лікування космецевтикою, лікування апаратом TESLAMED.', time: 'від 60 хв', alt: 'До та після процедури' },
+      { title: 'Виведення перманентного макіяжу та тату', text: 'Видалення застарілого перманентного макіяжу та татуювань.', time: 'від 60 хв', alt: 'Виведення перманентного макіяжу' },
     ],
   },
   about: {
-    title: 'Привіт, я', titleEm: 'Ірина', titleTail: ', косметолог-естетист',
+    title: 'Привіт, я', titleEm: 'Ірина', titleTail: ', фахівець з естетичної косметології',
     paragraphs: [
-      'Я працюю у сфері естетичної косметології та перманентного макіяжу: створюю природну форму брів, підкреслюю губи, працюю з мікронідлінгом і доглядом за шкірою обличчя. Моє завдання — не змінити вас, а делікатно розкрити вашу природну красу.',
-      'Кожна процедура починається з розмови. Я уважно слухаю ваші побажання, враховую особливості шкіри, риси обличчя та ваш стиль, щоб підібрати форму, відтінок і техніку, які виглядатимуть гармонійно саме на вас.',
-      'Без шаблонів, поспіху й нав’язаних рішень. Я пояснюю кожен етап, відповідаю на запитання та після процедури надаю рекомендації з домашнього догляду, щоб ви почувалися спокійно, впевнено й по-справжньому собою.',
+      'Я працюю для того, щоб створювати та делікатно підкреслювати вашу природну красу — без шаблонів і нав’язаних рішень.',
+      'У моїй практиці зібраний повний комплекс необхідних послуг і навіть більше: від апаратних і доглядових процедур для обличчя та тіла, естетики тіла й мікронідлінгу до перманентного макіяжу та делікатного видалення.',
+      'Мій підхід — це професіоналізм, увага до деталей і стерильність, яка є моєю ключовою перевагою. Для кожної клієнтки я вибудовую індивідуальний підхід: оцінюю стан і потреби шкіри, підбираю оптимальні методики та пояснюю кожен крок.',
+      'Постійна підтримка кожного клієнта — важлива частина моєї роботи: я залишаюся на зв’язку, відповідаю на запитання та супроводжую вас на шляху до гармонійного, впевненого результату.',
     ],
     cta: 'Записатися до майстра',
     photoAlt: 'Ірина, б’юті-майстриня IrenBeauty',
     detailAlt: 'Деталь процедури перманентного макіяжу',
     detailCaption: 'Процедура перманентного макіяжу брів',
-    role: 'майстриня перманентного макіяжу',
+    role: 'Фахівець з естетичної косметології, перманентного макіяжу, догляду та естетики тіла',
     signature: 'Ірина',
   },
   portfolio: {
@@ -122,10 +125,10 @@ const uk: Dict = {
     reelsNote: 'Короткі відео з Instagram. Натисніть ▶, щоб переглянути.',
     openInstagram: 'Відкрити в Instagram',
     reels: [
-      { title: 'Робочий момент у студії', category: 'Instagram' },
-      { title: 'Робочий момент у студії', category: 'Instagram' },
+      { title: 'Мікронідлінг  це дієва процедура', category: 'Instagram' },
+      { title: 'Ремувер до та після', category: 'Instagram' },
       { title: 'Догляд за чутливою шкірою', category: 'Догляд за шкірою' },
-      { title: 'Мікронідлінг', category: 'Мікронідлінг' },
+      { title: 'Лікування пігментації та АКНЕ', category: 'Лікування пігментації та АКНЕ' },
       { title: 'Перманентний макіяж: до та після', category: 'Перманентний макіяж' },
       { title: 'Мікронідлінг', category: 'Мікронідлінг' },
       { title: 'Мікронідлінг', category: 'Мікронідлінг' },
@@ -145,13 +148,15 @@ const uk: Dict = {
   reviews: {
     title: 'Відгуки', titleEm: 'клієнток',
     rating: 'Оцінка 5 з 5',
-    // TODO: замінити на реальні відгуки (зараз тестові дані)
+    // Реальні відгуки з листування. Тексти дослівні (uk: мовою оригіналу, укр. або рос.), en/it — переклади
     items: [
-      { name: 'Олена', procedure: 'Мікронідлінг', text: 'Після курсу мікронідлінгу шкіра стала рівною і сяє. Дякую за турботу та за результат, якого я сама не чекала!' },
-      { name: 'Марія', procedure: 'Перманентний макіяж брів', text: 'Брови виглядають так природно, що всі думають, ніби вони мої власні. Спокійна атмосфера, усе стерильно й дуже професійно.' },
-      { name: 'Анна', procedure: 'Догляд за шкірою', text: 'Ірина підібрала догляд саме під мою чутливу шкіру. Почервоніння зникли, і шкіра нарешті виглядає свіжою.' },
-      { name: 'Катерина', procedure: 'Візаж', text: 'Образ на весілля протримався весь день і чудово вийшов на фото. Я почувалася найкрасивішою!' },
-      { name: 'Софія', procedure: 'LEVA Medica', text: 'Пори стали помітно меншими вже після першої процедури. Було комфортно, і Ірина детально все пояснила.' },
+      { name: 'Катя', text: 'Добрий день. У мене все добре, лущення взагалі не було. Сподіваюся, що твій візит до Польщі також пройшов дуже плідно і ти дізналася багато нового та навчилася чогось цікавого.' },
+      { name: 'Наташа', text: 'Привіт. Цей раз результат суперовий, шкіра добре зволоженна, еластична та сіяє як сонечко.' },
+      { name: 'Viktoriya', text: 'Добрый вечер! Пишу о результате вчерашней процедуре. Кожа гладкая, блестящая, пигментация посветлела, все хорошо.' },
+      { name: 'Юля', text: 'Привіт, дякую за новини. Розкажу також моїм колегам може комусь щось потрібно. Личко поки ще лікується, але після чистки точно посвітлішало. На креми ніякої побічної реакції не сталося.' },
+      { name: 'Маренко Наталія', text: 'З обличчям все добре використовую косметику яку придбала... но хотіла зробити чистку а потім у нас зустріч у грудні... Я сподіваюся я тебе не загублю на завжди.' },
+      { name: 'Наталія Сергієнко', text: 'Доброе утро, Ирочка! Всё уже прошло, совсем чуть-чуть осталось на носу. Всё отлично, спасибо большое за беспокойство. Ты умничка! Хорошего дня!!!' },
+      { name: 'Катя Гафтон', text: 'Доброго ранку, дякую тобі дорогесенька за все за підтримку, розуміння і витримку до моїх брів, дякую за виконану роботу. Все супер а буде ще гарніше через місяць коли проявитися пігмент.' },
     ],
   },
   contact: {
@@ -191,7 +196,7 @@ const uk: Dict = {
 const en: Dict = {
   meta: {
     title: 'IrenBeauty: permanent makeup and skin care in Portogruaro',
-    description: 'Irina offers permanent brow and lip makeup, microneedling, skin care and makeup in Portogruaro. Book a consultation online or on WhatsApp.',
+    description: 'Irina offers permanent brow and lip makeup, microneedling, skin care and pigmentation and acne treatment in Portogruaro. Book a consultation online or on WhatsApp.',
   },
   nav: {
     services: 'Treatments', about: 'About the artist', process: 'Your visit', reviews: 'Reviews', contact: 'Contact',
@@ -202,7 +207,7 @@ const en: Dict = {
   hero: {
     titleLead: 'Natural beauty that gets noticed.',
     title: 'Confidence you can feel.',
-    text: 'Permanent makeup, microneedling and caring skin treatments.\nNo templates, no rush.\n\nJust a thoughtful plan, confident skill and a warm atmosphere where it’s easy to feel genuinely cared for.\nYour natural beauty, comfort and peace of mind always come first.',
+    text: 'Permanent makeup, microneedling and caring skin treatments.\nNo templates, no rush.\n\nA professional approach to meeting each client’s needs, confident skill and a warm atmosphere where it’s easy to feel genuinely cared for.\nYour natural beauty, comfort and peace of mind always come first.',
     cta: 'Book a consultation',
     ctaSecondary: 'Message on WhatsApp',
     directionsLabel: 'Treatments',
@@ -214,11 +219,11 @@ const en: Dict = {
   stats: [],
   highlights: {
     title: 'How', titleEm: 'the artist works',
-    text: 'Every treatment starts with a conversation. You know in advance what will be done, how long it takes and how to look after your skin afterwards.',
+    text: 'Every treatment starts with a consultation. You know in advance what will be done, how long it takes and how to look after your skin afterwards.',
     items: [
-      { title: 'A plan for your skin', text: 'Your skin type, face shape and daily routine decide which treatment to choose and how intense it should be.' },
-      { title: 'Proven methods', text: 'Professional products, sterile tools and techniques the artist keeps refining through regular training.' },
-      { title: 'A natural result', text: 'You leave looking fresher and more rested, and your face still looks like your own.' },
+      { title: 'A plan built around your request', text: 'Methods chosen individually for your specific goal. I work in cosmetology, body care, permanent makeup and removal. A clear step-by-step plan to the result you want.' },
+      { title: 'Modern methods', text: 'I work with professional products and device-based technologies, sterile tools and proven techniques.' },
+      { title: 'The result you get', text: 'My goal is to meet your requests and needs and to highlight your individuality, not to change you. Guaranteed quality or your money back.' },
     ],
   },
   services: {
@@ -226,23 +231,26 @@ const en: Dict = {
     book: 'Book this',
     items: [
       { title: 'Permanent makeup', text: 'Brows, lips and lash line. We choose the shape and shade together, so you can skip makeup in the morning.', time: 'from 90 min', alt: 'Permanent brow makeup' },
-      { title: 'Skin care', text: 'Cleansing, hydration and toning treatments. The artist builds the programme around your skin and the season.', time: 'from 60 min', alt: 'Facial skin care treatment' },
-      { title: 'Microneedling', text: 'Smooths texture, tightens pores and softens acne marks. Most clients need a short course of sessions.', time: 'from 60 min', alt: 'Microneedling treatment' },
-      { title: 'Makeup', text: 'Makeup for a wedding, photo shoot or special day. It lasts all day and photographs well.', time: 'from 60 min', alt: 'Brows before and after the treatment' },
+      { title: 'Skin care', text: 'Device-based treatments, hydro-peeling, phonophoresis, ultrasound, cryotherapy, microcurrents, peels and care treatments with cosmeceuticals.', time: 'from 60 min', alt: 'Facial skin care treatment' },
+      { title: 'Microneedling', text: 'Facial, neck and décolleté microneedling with serums chosen for your skin’s needs. Scalp microneedling to restore hair density. Microneedling for problem areas (work on scars, stretch marks and scarring).', time: 'from 60 min', alt: 'Microneedling treatment' },
+      { title: 'Body aesthetics and contouring', text: 'Anti-cellulite programmes, body wraps and device-based methods for tackling excess weight.', time: 'from 60 min', alt: 'Body contouring treatment' },
+      { title: 'Pigmentation and acne treatment', text: 'Identifying the type of pigmentation and acne, a treatment programme with cosmeceuticals, and treatment with the TESLAMED device.', time: 'from 60 min', alt: 'Before and after the treatment' },
+      { title: 'Removal of permanent makeup and tattoos', text: 'Removal of faded or unwanted permanent makeup and tattoos.', time: 'from 60 min', alt: 'Permanent makeup removal' },
     ],
   },
   about: {
-    title: 'Hi, I’m', titleEm: 'Irina', titleTail: ', aesthetic cosmetologist',
+    title: 'Hi, I’m', titleEm: 'Irina', titleTail: ', a specialist in aesthetic cosmetology',
     paragraphs: [
-      'I work in aesthetic cosmetology and permanent makeup: I create natural-looking brows, define lips, and do microneedling and facial skin care. My aim is not to change you but to gently bring out your natural beauty.',
-      'Every treatment starts with a conversation. I listen carefully to what you want and take into account your skin, your features and your style, so the shape, shade and technique I choose look harmonious on you.',
-      'No templates, no rush and no decisions pushed on you. I explain every step, answer your questions and give you aftercare advice for home, so you feel calm, confident and truly yourself.',
+      'I work to bring out your natural beauty gently and in a way that suits you, without templates or pressure.',
+      'My practice covers all the essential treatments and more: device-based and care treatments for face and body, body aesthetics, microneedling, permanent makeup and gentle removal.',
+      'I work professionally and pay close attention to detail, and sterility is my main strength. I plan each client’s treatment individually: I assess the condition and needs of the skin, choose the methods that suit it best and explain every step.',
+      'Ongoing support is an important part of my work: I stay in touch, answer your questions and guide you towards a harmonious, confident result.',
     ],
     cta: 'Book with the artist',
     photoAlt: 'Irina, IrenBeauty beauty artist',
     detailAlt: 'Close-up of a permanent makeup treatment',
     detailCaption: 'Permanent brow makeup treatment',
-    role: 'permanent makeup artist',
+    role: 'Specialist in aesthetic cosmetology, permanent makeup, skin care and body aesthetics',
     signature: 'Irina',
   },
   portfolio: {
@@ -256,7 +264,7 @@ const en: Dict = {
       { title: 'A moment in the studio', category: 'Instagram' },
       { title: 'A moment in the studio', category: 'Instagram' },
       { title: 'Care for sensitive skin', category: 'Skin care' },
-      { title: 'Microneedling', category: 'Microneedling' },
+      { title: 'Pigmentation and acne treatment', category: 'Pigmentation and acne treatment' },
       { title: 'Permanent makeup: before and after', category: 'Permanent makeup' },
       { title: 'Microneedling', category: 'Microneedling' },
       { title: 'Microneedling', category: 'Microneedling' },
@@ -276,13 +284,15 @@ const en: Dict = {
   reviews: {
     title: 'What clients', titleEm: 'say',
     rating: 'Rated 5 out of 5',
-    // TODO: replace with real reviews (test data for now)
+    // Real client messages, translated from the originals (see the uk dictionary)
     items: [
-      { name: 'Olena', procedure: 'Microneedling', text: 'After a course of microneedling my skin is smooth and glowing. Thank you for the care and for a result I didn’t expect!' },
-      { name: 'Maria', procedure: 'Permanent brow makeup', text: 'My brows look so natural that everyone thinks they’re my own. A calm atmosphere, everything sterile and very professional.' },
-      { name: 'Anna', procedure: 'Skin care', text: 'Irina chose a routine for my sensitive skin. The redness is gone and my skin finally looks fresh.' },
-      { name: 'Kateryna', procedure: 'Makeup', text: 'My wedding look lasted all day and looked great in photos. I felt beautiful!' },
-      { name: 'Sofia', procedure: 'LEVA Medica', text: 'My pores looked smaller after the first session. It was comfortable and Irina explained everything in detail.' },
+      { name: 'Katya', text: 'Hello. I’m doing well, there was no peeling at all. I hope your visit to Poland also went very fruitfully and that you learned a lot of new things and picked up something interesting.' },
+      { name: 'Natasha', text: 'Hi. This time the result is superb: my skin is well moisturised, elastic and glows like the sun.' },
+      { name: 'Viktoriya', text: 'Good evening! I’m writing about the result of yesterday’s procedure. My skin is smooth and glossy, the pigmentation has lightened, everything is good.' },
+      { name: 'Yulia', text: 'Hi, thank you for the news. I’ll tell my colleagues too, maybe someone needs something. My face is still healing, but after the cleansing it has definitely brightened. No side reaction to the creams.' },
+      { name: 'Marenko Natalia', text: 'My face is fine, I’m using the cosmetics I bought... but I wanted to have a cleansing first, and then we meet in December... I hope I won’t lose you forever.' },
+      { name: 'Natalia Sergienko', text: 'Good morning, Irochka! It has all gone, just a tiny bit left on my nose. Everything is great, thank you so much for worrying. You’re a clever girl! Have a good day!!!' },
+      { name: 'Katya Gafton', text: 'Good morning, thank you, dear, for everything, for the support, understanding and patience with my brows, thank you for the work done. All is great, and it will be even better in a month when the pigment shows.' },
     ],
   },
   contact: {
@@ -322,7 +332,7 @@ const en: Dict = {
 const it: Dict = {
   meta: {
     title: 'IrenBeauty: trucco permanente e cura della pelle a Portogruaro',
-    description: 'Irina esegue trucco permanente di sopracciglia e labbra, microneedling, trattamenti viso e make-up a Portogruaro. Prenota una consulenza online o su WhatsApp.',
+    description: 'Irina esegue trucco permanente di sopracciglia e labbra, microneedling, trattamenti viso e trattamento di iperpigmentazione e acne a Portogruaro. Prenota una consulenza online o su WhatsApp.',
   },
   nav: {
     services: 'Trattamenti', about: 'Chi è la specialista', process: 'La tua visita', reviews: 'Recensioni', contact: 'Contatti',
@@ -332,8 +342,8 @@ const it: Dict = {
   slider: { prev: 'Slide precedente', next: 'Slide successiva', goTo: 'Vai alla slide {n}', slideOf: '{n} di {total}', carousel: 'carosello' },
   hero: {
     titleLead: 'Una bellezza naturale che si nota.',
-    title: 'Una sicurezza che senti tu.',
-    text: 'Trucco permanente, microneedling e cura attenta della pelle.\nNiente schemi, niente fretta.\n\nSolo un piano pensato per te, una mano esperta e un’atmosfera calda in cui è facile sentirsi davvero accolta.\nLa tua bellezza naturale, il tuo comfort e la tua serenità vengono sempre al primo posto.',
+    title: 'Una sicurezza che senti Lei.',
+    text: 'Trucco permanente, microneedling e cura attenta della pelle.\nNiente schemi, niente fretta.\n\nUn approccio professionale alle esigenze di ogni cliente, una mano esperta e un’atmosfera calda in cui è facile sentirsi davvero accolta.\nLa tua bellezza naturale, il tuo comfort e la tua serenità vengono sempre al primo posto.',
     cta: 'Prenota una consulenza',
     ctaSecondary: 'Scrivi su WhatsApp',
     directionsLabel: 'Trattamenti',
@@ -345,11 +355,11 @@ const it: Dict = {
   stats: [],
   highlights: {
     title: 'Come lavora', titleEm: 'la specialista',
-    text: 'Ogni trattamento inizia con una chiacchierata. Sai prima cosa verrà fatto, quanto durerà e come prenderti cura della pelle dopo.',
+    text: 'Ogni trattamento inizia con una consulenza. Sai prima cosa verrà fatto, quanto durerà e come prenderti cura della pelle dopo.',
     items: [
-      { title: 'Un piano per la tua pelle', text: 'Tipo di pelle, forma del viso e ritmo di vita decidono quale trattamento scegliere e con quale intensità.' },
-      { title: 'Metodi collaudati', text: 'Prodotti professionali, strumenti sterili e tecniche che la specialista aggiorna con una formazione costante.' },
-      { title: 'Un risultato naturale', text: 'Esci più fresca e riposata, e il tuo viso resta il tuo.' },
+      { title: 'Un piano in base alla tua richiesta', text: 'Una scelta personalizzata delle metodiche in base al tuo obiettivo. Mi occupo di cosmetologia, cura del corpo, trucco permanente e rimozione. Un piano chiaro, passo dopo passo, verso il risultato desiderato.' },
+      { title: 'Metodiche moderne', text: 'Lavoro con prodotti professionali e tecnologie strumentali, strumenti sterili e tecniche collaudate.' },
+      { title: 'Il risultato che ottieni', text: 'Il mio obiettivo è soddisfare le tue richieste e le tue esigenze e valorizzare la tua individualità, senza cambiarti. Qualità garantita o rimborso.' },
     ],
   },
   services: {
@@ -357,23 +367,26 @@ const it: Dict = {
     book: 'Prenota',
     items: [
       { title: 'Trucco permanente', text: 'Sopracciglia, labbra e linea delle ciglia. Forma e tonalità le scegliamo insieme, così la mattina il trucco non serve.', time: 'da 90 min', alt: 'Trucco permanente delle sopracciglia' },
-      { title: 'Cura della pelle', text: 'Pulizia, idratazione e trattamenti tonificanti. La specialista costruisce il programma in base alla pelle e alla stagione.', time: 'da 60 min', alt: 'Trattamento viso' },
-      { title: 'Microneedling', text: 'Leviga la texture, restringe i pori e attenua i segni dell’acne. Di solito serve un breve ciclo di sedute.', time: 'da 60 min', alt: 'Trattamento di microneedling' },
-      { title: 'Make-up', text: 'Trucco per matrimonio, servizio fotografico o un giorno speciale. Dura tutto il giorno e rende bene in foto.', time: 'da 60 min', alt: 'Sopracciglia prima e dopo il trattamento' },
+      { title: 'Cura della pelle', text: 'Metodiche strumentali, idropeeling, fonoforesi, ultrasuoni, crioterapia, microcorrenti, peeling e trattamenti di cura con cosmeceutici.', time: 'da 60 min', alt: 'Trattamento viso' },
+      { title: 'Microneedling', text: 'Microneedling di viso, collo e décolleté con sieri adatti alle esigenze della pelle. Microneedling del cuoio capelluto per ripristinare la densità dei capelli. Microneedling delle zone problematiche (trattamento di cicatrici, smagliature ed esiti cicatriziali).', time: 'da 60 min', alt: 'Trattamento di microneedling' },
+      { title: 'Estetica e rimodellamento del corpo', text: 'Programmi anticellulite, bendaggi e metodiche strumentali per contrastare il peso in eccesso.', time: 'da 60 min', alt: 'Trattamento di rimodellamento del corpo' },
+      { title: 'Trattamento di iperpigmentazione e acne', text: 'Individuazione del tipo di iperpigmentazione e di acne, programma di trattamento con cosmeceutici e trattamento con il dispositivo TESLAMED.', time: 'da 60 min', alt: 'Prima e dopo il trattamento' },
+      { title: 'Rimozione di trucco permanente e tatuaggi', text: 'Rimozione di trucco permanente e tatuaggi sbiaditi o indesiderati.', time: 'da 60 min', alt: 'Rimozione del trucco permanente' },
     ],
   },
   about: {
-    title: 'Ciao, sono', titleEm: 'Irina', titleTail: ', estetista',
+    title: 'Ciao, sono', titleEm: 'Irina', titleTail: ', specialista in cosmetologia estetica',
     paragraphs: [
-      'Lavoro nella cosmetologia estetica e nel trucco permanente: creo sopracciglia dalla forma naturale, valorizzo le labbra, eseguo microneedling e trattamenti per la pelle del viso. Il mio obiettivo non è cambiarti, ma far emergere con delicatezza la tua bellezza naturale.',
-      'Ogni trattamento inizia con una chiacchierata. Ascolto con attenzione i tuoi desideri e tengo conto della tua pelle, dei tuoi lineamenti e del tuo stile, per scegliere forma, tonalità e tecnica che stiano in armonia proprio su di te.',
-      'Niente schemi fissi, fretta o scelte imposte. Ti spiego ogni passaggio, rispondo alle tue domande e dopo il trattamento ti do indicazioni per la cura a casa, perché tu ti senta serena, sicura e davvero te stessa.',
+      'Lavoro per valorizzare con delicatezza la tua bellezza naturale, in modo adatto a te, senza schemi fissi né scelte imposte.',
+      'Nella mia pratica trovi tutti i trattamenti essenziali e anche di più: trattamenti con apparecchiature e di cura per viso e corpo, estetica del corpo, microneedling, trucco permanente e rimozione delicata.',
+      'Lavoro con professionalità e attenzione ai dettagli, e la sterilità è il mio principale punto di forza. Per ogni cliente costruisco un percorso personalizzato: valuto lo stato e le esigenze della pelle, scelgo i metodi più adatti e ti spiego ogni passaggio.',
+      'Il supporto costante è una parte importante del mio lavoro: resto in contatto, rispondo alle tue domande e ti accompagno verso un risultato armonioso e sicuro.',
     ],
     cta: 'Prenota con la specialista',
     photoAlt: 'Irina, estetista di IrenBeauty',
     detailAlt: 'Dettaglio di un trattamento di trucco permanente',
     detailCaption: 'Trucco permanente delle sopracciglia',
-    role: 'specialista in trucco permanente',
+    role: 'Specialista in cosmetologia estetica, trucco permanente, cura della pelle ed estetica del corpo',
     signature: 'Irina',
   },
   portfolio: {
@@ -387,7 +400,7 @@ const it: Dict = {
       { title: 'Un momento in studio', category: 'Instagram' },
       { title: 'Un momento in studio', category: 'Instagram' },
       { title: 'Cura della pelle sensibile', category: 'Cura della pelle' },
-      { title: 'Microneedling', category: 'Microneedling' },
+      { title: 'Trattamento di iperpigmentazione e acne', category: 'Iperpigmentazione e acne' },
       { title: 'Trucco permanente: prima e dopo', category: 'Trucco permanente' },
       { title: 'Microneedling', category: 'Microneedling' },
       { title: 'Microneedling', category: 'Microneedling' },
@@ -407,13 +420,15 @@ const it: Dict = {
   reviews: {
     title: 'Cosa dicono', titleEm: 'le clienti',
     rating: 'Valutazione 5 su 5',
-    // TODO: sostituire con recensioni reali (per ora dati di prova)
+    // Messaggi reali delle clienti, tradotti dagli originali (vedi il dizionario uk)
     items: [
-      { name: 'Olena', procedure: 'Microneedling', text: 'Dopo il ciclo di microneedling la mia pelle è liscia e luminosa. Grazie per la cura e per un risultato che non mi aspettavo!' },
-      { name: 'Maria', procedure: 'Trucco permanente sopracciglia', text: 'Le sopracciglia sono così naturali che tutti pensano siano le mie. Ambiente tranquillo, tutto sterile e molto professionale.' },
-      { name: 'Anna', procedure: 'Cura della pelle', text: 'Irina ha scelto una routine per la mia pelle sensibile. Il rossore è sparito e la pelle finalmente sembra fresca.' },
-      { name: 'Kateryna', procedure: 'Make-up', text: 'Il trucco per il matrimonio è durato tutto il giorno e in foto era perfetto. Mi sono sentita bellissima!' },
-      { name: 'Sofia', procedure: 'LEVA Medica', text: 'I pori si sono ridotti già dopo la prima seduta. Tutto molto confortevole e Irina mi ha spiegato ogni dettaglio.' },
+      { name: 'Katya', text: 'Buongiorno. Sto bene, non c’è stata affatto desquamazione. Spero che anche la tua visita in Polonia sia andata molto bene e che tu abbia scoperto tante cose nuove e imparato qualcosa di interessante.' },
+      { name: 'Natasha', text: 'Ciao. Stavolta il risultato è super: la pelle è ben idratata, elastica e splende come un piccolo sole.' },
+      { name: 'Viktoriya', text: 'Buonasera! Ti scrivo per il risultato della procedura di ieri. La pelle è liscia e luminosa, la pigmentazione si è schiarita, va tutto bene.' },
+      { name: 'Yulia', text: 'Ciao, grazie per le novità. Lo dirò anche ai miei colleghi, magari a qualcuno serve qualcosa. Il viso si sta ancora curando, ma dopo la pulizia è decisamente più luminoso. Nessuna reazione indesiderata alle creme.' },
+      { name: 'Marenko Natalia', text: 'Con il viso va tutto bene, uso i cosmetici che ho comprato... ma volevo fare prima una pulizia, e poi ci vediamo a dicembre... Spero di non perderti per sempre.' },
+      { name: 'Natalia Sergienko', text: 'Buongiorno, Irochka! È già passato tutto, è rimasto solo un pochino sul naso. Va tutto benissimo, grazie mille per l’interessamento. Sei bravissima! Buona giornata!!!' },
+      { name: 'Katya Gafton', text: 'Buongiorno, grazie cara per tutto, per il sostegno, la comprensione e la pazienza con le mie sopracciglia, grazie per il lavoro svolto. Va tutto benissimo, e sarà ancora più bello tra un mese, quando il pigmento si sarà manifestato.' },
     ],
   },
   contact: {

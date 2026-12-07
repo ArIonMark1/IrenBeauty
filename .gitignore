@@ -26,6 +26,11 @@ dist-ssr
 # Локальні файли інструментів (не частина сайту)
 .remember/
 .claude/settings.local.json
+# Скіли агентів (npx skills add ...): ставляться локально, у репозиторій не йдуть
+.agents/
+.claude/skills/
+skills-lock.json
+.taste-skill/
 # AGENTS.md — локальне посилання (symlink) на CLAUDE.md з абсолютним шляхом
 AGENTS.md
 

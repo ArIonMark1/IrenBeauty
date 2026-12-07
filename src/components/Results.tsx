@@ -13,6 +13,9 @@ const photos = [
   { src: skinCare, position: 'center 70%' },
   { src: microneedling, position: 'center 45%' },
   { src: visage, position: 'center 60%' },
+  /* тимчасові заглушки для «Виведення ПМ та тату» і «Естетика та корекція тіла»; замінити справжніми фото */
+  { src: permanentMakeup, position: 'center 60%' },
+  { src: skinCare, position: 'center 30%' },
 ]
 
 const INTERVAL = 6500
@@ -20,7 +23,7 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
 
 /*
   «Результати, які говорять»: ліворуч фото, праворуч темна панель зі списком послуг.
-  Фото й активний пункт змінюються самі (синхронно); наведення/фокус на пункт показує його фото.
+  Фото й активний пункт змінюються самі (синхронно), але лише поки блок у полі зору; наведення/фокус на пункт показує його фото.
   Клік (дотик) по пункту лише розкриває його опис; до форми запису з уже вибраною послугою веде
   кнопка «Записатися» всередині розкритого пункту. Після першого кліку автозміна зупиняється,
   щоб не закрити опис, який людина читає.
@@ -37,8 +40,19 @@ export default function Results() {
   const [focused, setFocused] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [pinned, setPinned] = useState(false)
+  const [inView, setInView] = useState(false)
   const [autoplay] = useState(() => !reducedMotion())
   const swipeStart = useRef<number | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  /* Автозміна лише тоді, коли блок у полі зору */
+  useEffect(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.3 })
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const onVisibility = () => setHidden(document.hidden)
@@ -46,7 +60,7 @@ export default function Results() {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
-  const paused = !autoplay || hovered || focused || hidden || pinned
+  const paused = !autoplay || !inView || hovered || focused || hidden || pinned
   useEffect(() => {
     if (paused || count < 2) return
     const id = window.setTimeout(() => setActive((a) => (a + 1) % count), INTERVAL)
@@ -73,6 +87,7 @@ export default function Results() {
       </div>
 
       <div
+        ref={stageRef}
         className="results-stage"
         data-reveal
         onMouseEnter={() => setHovered(true)}

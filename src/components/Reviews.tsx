@@ -23,7 +23,7 @@ export default function Reviews() {
               <figcaption>
                 <span className="review-stars" role="img" aria-label={r.rating}>★★★★★</span>
                 <strong>{review.name}</strong>
-                <small>{review.procedure}</small>
+                {review.procedure && <small>{review.procedure}</small>}
               </figcaption>
             </figure>
           )}

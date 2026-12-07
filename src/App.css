@@ -106,7 +106,7 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 /* ширина як у опису над блоком (34em при 18px), щоб краї збігалися з текстом */
 .hero-directions{font-size:18px;max-width:34em}
 .hero-directions ul{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
-.hero-directions li{position:relative;padding-left:22px;font:400 21px/1.25 var(--font-display);color:var(--fg);text-wrap:balance}
+.hero-directions li{position:relative;padding-left:22px;font:400 19px/1.25 var(--font-display);color:var(--fg);text-wrap:balance}
 /* замість ліній між пунктами: маленький ромб-маркер у фірмовому кольорі */
 .hero-directions li:before{content:'';position:absolute;left:2px;top:.5em;width:7px;height:7px;background:var(--primary);transform:rotate(45deg)}
 .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -197,7 +197,7 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .about-text{font-size:17px;line-height:1.75;color:var(--muted-fg);max-width:36em;padding-bottom:14px}
 .about-actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px;padding-top:24px}
 .signature{display:flex;flex-direction:column;font:46px/1 var(--font-script);color:var(--primary)}
-.signature span{font:500 12px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-fg);padding-top:6px}
+.signature span{font:500 12px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-fg);padding-top:6px;text-wrap:balance}
 
 /* ---------- Як проходить перший візит ---------- */
 .process-head{display:flex;justify-content:space-between;align-items:end;gap:40px;padding-bottom:48px}
@@ -399,21 +399,25 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .site-footer{position:relative;overflow:hidden;background:var(--cocoa);color:color-mix(in oklab,var(--on-dark) 72%,transparent)}
 .footer-cta{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 var(--gutter);padding:72px 0 48px;border-bottom:1px solid color-mix(in oklab,var(--on-dark) 15%,transparent)}
 .footer-cta h2{color:var(--on-dark);font-size:clamp(36px,4vw,50px)}
-.footer-main{position:relative;z-index:1;display:grid;grid-template-columns:1fr .8fr 1.3fr;gap:6%;padding:56px var(--gutter) 56px}
+.footer-main{position:relative;z-index:1;display:grid;grid-template-columns:.75fr 1.5fr 1.5fr;gap:calc(5% - 5px);padding:56px var(--gutter) 56px}
 .footer-brand{display:flex;flex-direction:column;gap:24px}
 .brand-footer{color:var(--on-dark);width:fit-content}
 .brand-footer .brand-script{font-size:44px}
 .footer-motto{white-space:pre-line;font:400 clamp(30px,3vw,40px)/1.1 var(--font-display);color:var(--on-dark)}
 .footer-heading{font:500 12px var(--font-body);letter-spacing:.2em;text-transform:uppercase;color:color-mix(in oklab,var(--on-dark) 60%,transparent);padding-bottom:16px}
-.footer-services a{display:block;padding:10px 0;border-bottom:1px solid color-mix(in oklab,var(--on-dark) 12%,transparent);font:400 24px/1.15 var(--font-display);color:var(--on-dark);outline:none;transition:color .25s,padding-left .3s}
-.footer-services li:first-child a{border-top:1px solid color-mix(in oklab,var(--on-dark) 12%,transparent)}
-.footer-services a:hover,.footer-services a:focus-visible{color:oklch(.8 .06 30);padding-left:10px}
+nav.footer-col{width:calc(100% + 20px)}
+.footer-services{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(20px,3vw,24px)}
+.footer-services a{position:relative;display:block;padding:13px 0 13px 22px;text-wrap:balance;border-bottom:1px solid color-mix(in oklab,var(--on-dark) 12%,transparent);font:400 16px/1.2 var(--font-display);color:var(--on-dark);outline:none;transition:color .25s,padding-left .3s}
+.footer-services a:before{content:'';position:absolute;left:2px;top:1.15em;width:6px;height:6px;background:var(--primary);transform:rotate(45deg);transition:background .25s}
+.footer-services li:nth-child(-n+2) a{border-top:1px solid color-mix(in oklab,var(--on-dark) 12%,transparent)}
+.footer-services a:hover,.footer-services a:focus-visible{color:oklch(.8 .06 30);padding-left:30px}
+.footer-services a:hover:before,.footer-services a:focus-visible:before{background:oklch(.8 .06 30)}
 /* контакти у 2 колонки, адреса першою */
-.contact-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.contact-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px}
 .contact-list li{min-width:0}
 .contact-value{overflow-wrap:anywhere}
 .contact-item{display:inline-flex;align-items:center;gap:14px;border-radius:999px;outline:none}
-.contact-icon{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in oklab,var(--primary) 85%,transparent);color:var(--primary-fg);transition:transform .35s cubic-bezier(.3,1.4,.5,1),background .25s}
+.contact-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in oklab,var(--primary) 85%,transparent);color:var(--primary-fg);transition:transform .35s cubic-bezier(.3,1.4,.5,1),background .25s}
 .contact-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .contact-item:hover .contact-icon,.contact-item:focus-visible .contact-icon{transform:scale(1.1) rotate(-8deg);background:var(--primary)}
 .contact-item:focus-visible .contact-icon{box-shadow:0 0 0 3px color-mix(in oklab,var(--on-dark) 40%,transparent)}
@@ -454,8 +458,9 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
   .nav a{font-size:13px}
   .highlights{grid-template-columns:1fr;gap:40px}
   .process-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .footer-main{grid-template-columns:1fr 1fr;gap:48px 8%}
-  .footer-brand{grid-column:1 / -1}
+  .footer-main{grid-template-columns:1fr 1fr;gap:43px calc(8% - 5px)}
+  .footer-brand,.footer-main>.footer-col{grid-column:1 / -1}
+  nav.footer-col{width:auto}
 }
 
 @media(max-width:980px){
@@ -560,6 +565,8 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
   .booking-form{grid-template-columns:1fr;padding:26px 20px;border-radius:26px}
   .contact-quick .pill{flex:1 1 auto}
   .footer-cta{padding:56px 0 36px}
-  .footer-main{grid-template-columns:1fr;gap:40px;padding:44px var(--gutter) 48px}
+  .footer-main{grid-template-columns:1fr;gap:35px;padding:44px var(--gutter) 48px}
+  .footer-services{grid-template-columns:1fr}
+  .footer-services li:nth-child(2) a{border-top:0}
   .contact-list{grid-template-columns:1fr}
 }

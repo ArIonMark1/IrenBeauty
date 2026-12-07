@@ -121,7 +121,7 @@ Compress new photos to about 1200px wide before adding them.
 ## TODO
 
 1. **Booking:** deploy the Worker and set `BOOKING_URL` in `src/booking/submitBooking.ts`. Until then the form shows an error on every submit.
-2. **Reviews:** replace the test reviews with real ones (`reviews.items` in all three languages).
+2. **Reviews:** `reviews.items` now holds 7 real client messages (uk: original wording, en/it: translations). The `procedure` field is optional and currently unused. Add more reviews in all three languages; get the clients' consent to publish their messages and names.
 3. **Reels 1 and 4** point to the same video (`DcLvyG_ovYh`). Confirm whether one should be different.
 4. **Safari** has not been tested.
 5. **Unused files** that can be deleted: `src/assets/before-after-pores.jpg`, `src/assets/before-after-brows.jpg`, `img_beauty/visaj1.jpg`, `img_beauty/IMG-20261129-WA0005.jpg` (same shot as `master.jpg`) and `img_beauty/master2.png` (the original of `master2.jpg`).
