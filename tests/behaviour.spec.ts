@@ -7,6 +7,15 @@ test('без збереженої мови сайт відкривається �
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
 })
 
+test('перемикач мови: порядок IT, EN, UA зліва направо, активна італійська', async ({ page }) => {
+  await page.goto('')
+  const buttons = page.locator('.lang-switch button')
+  await expect(buttons).toHaveText(['IT', 'EN', 'UA'])
+  const xs = await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().x))
+  expect(xs, 'buttons go left to right').toEqual([...xs].sort((a, b) => a - b))
+  await expect(page.locator('.lang-switch button[lang="it"]')).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('перемикач мови змінює тексти й запам’ятовується після перезавантаження', async ({ page }) => {
   await page.goto('')
   await page.locator('.lang-switch button[lang="en"]').click()

@@ -6,9 +6,10 @@
 export type Lang = 'uk' | 'en' | 'it'
 
 export const LANGS: { code: Lang; label: string; name: string }[] = [
-  { code: 'uk', label: 'UA', name: 'Українська' },
-  { code: 'en', label: 'EN', name: 'English' },
+  /* Switcher order, left to right: Italian (main language) first */
   { code: 'it', label: 'IT', name: 'Italiano' },
+  { code: 'en', label: 'EN', name: 'English' },
+  { code: 'uk', label: 'UA', name: 'Українська' },
 ]
 
 type Review = { name: string; procedure?: string; text: string }

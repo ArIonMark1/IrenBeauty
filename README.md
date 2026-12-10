@@ -41,7 +41,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 
 | Block | File | Notes |
 |---|---|---|
-| Header | `Header.tsx` | Logo, navigation, UA / EN / IT switcher (`LanguageSwitcher.tsx`), booking button, burger menu on small screens |
+| Header | `Header.tsx` | Logo, navigation, IT / EN / UA switcher (`LanguageSwitcher.tsx`), booking button, burger menu on small screens |
 | Hero | `Hero.tsx` | Headline, short description, call-to-action buttons, service names as plain text, portrait in an arch frame. Looping muted video behind it (`LoopVideo.tsx`). Up to 980px wide the portrait goes on top and the text is centred below it |
 | Highlights | `Highlights.tsx` | Short list of what makes the approach different |
 | Results | `Results.tsx` | Services list with photos; clicking an item opens its description and a button that leads to the form with that service preselected |
