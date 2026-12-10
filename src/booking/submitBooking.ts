@@ -12,6 +12,10 @@ export type BookingRequest = {
   phone: string
   /* Назва послуги українською (однаково незалежно від мови сайту) або порожньо */
   service: string
+  /* Preferred day as YYYY-MM-DD (local date) or empty */
+  date: string
+  /* Preferred time as HH:MM, or empty for "any time" */
+  time: string
   message: string
   /* Мова, якою клієнтка заповнювала форму: майстриня знає, якою мовою відповідати */
   lang: Lang

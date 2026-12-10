@@ -4,6 +4,8 @@ import { CONTACTS, translations } from '../i18n/translations'
 import { useBooking } from '../booking/context'
 import Accent from './Accent'
 import { submitBooking } from '../booking/submitBooking'
+import { toDateKey } from '../booking/schedule'
+import DateTimeField from './booking/DateTimeField'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
 
@@ -14,6 +16,8 @@ export default function Contact() {
   const { service, setService } = useBooking()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [date, setDate] = useState<Date | undefined>()
+  const [time, setTime] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState<Status>('idle')
@@ -32,6 +36,9 @@ export default function Contact() {
         phone: phone.trim(),
         /* майстриня отримує назву послуги українською, незалежно від мови сайту */
         service: service === null ? '' : translations.uk.services.items[service].title,
+        /* preferred slot, optional: YYYY-MM-DD and HH:MM, or empty strings */
+        date: date ? toDateKey(date) : '',
+        time: date ? time : '',
         message: message.trim(),
         lang,
         website,
@@ -39,6 +46,8 @@ export default function Contact() {
       setStatus('success')
       setName('')
       setPhone('')
+      setDate(undefined)
+      setTime('')
       setMessage('')
       setService(null)
     } catch {
@@ -104,6 +113,12 @@ export default function Contact() {
             </select>
           </div>
         </div>
+        <DateTimeField
+          date={date}
+          time={time}
+          onDate={(d) => { setDate(d); touched() }}
+          onTime={(v) => { setTime(v); touched() }}
+        />
         <div className="field field-wide">
           <label htmlFor="booking-message">{c.formMessage}</label>
           <textarea

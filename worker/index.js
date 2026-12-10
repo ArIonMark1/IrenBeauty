@@ -6,6 +6,17 @@
 
 const PHONE_RE = /^\+?[0-9\s()-]{7,20}$/
 const LANGS = { uk: 'українська', en: 'англійська', it: 'італійська' }
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const TIME_RE = /^\d{2}:\d{2}$/
+
+/* "2026-12-17" -> "четвер, 17.12.2026" (built in UTC so the weekday does not shift) */
+/** @param {string} key */
+function formatDate(key) {
+  const [y, m, d] = key.split('-').map(Number)
+  const date = new Date(Date.UTC(y, m - 1, d))
+  const weekday = new Intl.DateTimeFormat('uk-UA', { weekday: 'long', timeZone: 'UTC' }).format(date)
+  return `${weekday}, ${key.slice(8)}.${key.slice(5, 7)}.${y}`
+}
 
 /** @param {Request} request @param {{ ALLOWED_ORIGINS: string }} env */
 function corsHeaders(request, env) {
@@ -54,8 +65,12 @@ export default {
     const phone = text(data.phone, 20)
     const service = text(data.service ?? '', 100)
     const message = text(data.message ?? '', 1000)
+    /* Preferred slot is optional: empty strings, or YYYY-MM-DD and HH:MM */
+    const date = text(data.date ?? '', 10)
+    const time = text(data.time ?? '', 5)
+    const slotOk = date !== null && time !== null && (date === '' ? time === '' : DATE_RE.test(date) && (time === '' || TIME_RE.test(time)))
     const lang = typeof data.lang === 'string' && data.lang in LANGS ? data.lang : null
-    if (!name || !phone || !PHONE_RE.test(phone) || service === null || message === null || !lang) {
+    if (!name || !phone || !PHONE_RE.test(phone) || service === null || message === null || !lang || !slotOk) {
       return reply(400, { ok: false, error: 'invalid' })
     }
 
@@ -65,6 +80,7 @@ export default {
       `Ім'я: ${name}`,
       `Телефон: ${phone}`,
       `Послуга: ${service || 'не вибрана'}`,
+      `Бажаний час: ${date ? `${formatDate(date)}, ${time || 'будь-який час'}` : 'не вказаний'}`,
       `Мова сайту: ${LANGS[/** @type {keyof typeof LANGS} */ (lang)]}`,
     ]
     if (message) lines.push('', `Повідомлення:\n${message}`)

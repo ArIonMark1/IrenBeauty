@@ -49,6 +49,8 @@ export interface Dict {
     title: string; titleEm: string; text: string; quick: string
     phone: string; instagram: string; telegram: string; whatsapp: string; address: string
     formTitle: string; formName: string; formPhone: string; formService: string; formServicePlaceholder: string
+    formDate: string; formDatePlaceholder: string; formDateClear: string; formDateDialog: string
+    formTime: string; formTimeAny: string
     formMessage: string; formMessagePlaceholder: string; formSubmit: string; formSending: string
     formSuccess: string; formError: string; made: string
   }
@@ -161,7 +163,7 @@ const uk: Dict = {
   },
   contact: {
     title: 'Запис на', titleEm: 'консультацію',
-    text: 'Залиште ім’я та телефон, і майстер зв’яжеться з вами, щоб підібрати процедуру та зручний час.',
+    text: 'Залиште ім’я та телефон. Якщо вже знаєте, коли вам зручно, оберіть день і час, а майстер зв’яжеться з вами й підтвердить запис.',
     quick: 'Якщо зручніше, напишіть одразу:',
     phone: 'Телефон',
     instagram: 'Instagram',
@@ -174,7 +176,13 @@ const uk: Dict = {
     formService: 'Послуга',
     formServicePlaceholder: 'Оберіть послугу',
     formMessage: 'Повідомлення',
-    formMessagePlaceholder: 'Зручний час, побажання або запитання',
+    formDate: 'Бажана дата',
+    formDatePlaceholder: 'Оберіть день',
+    formDateClear: 'Прибрати дату',
+    formDateDialog: 'Календар: оберіть день візиту',
+    formTime: 'Час',
+    formTimeAny: 'Будь-який час',
+    formMessagePlaceholder: 'Побажання або запитання',
     formSubmit: 'Надіслати заявку',
     formSending: 'Надсилаємо…',
     formSuccess: 'Дякуємо! Майстер зв’яжеться з вами найближчим часом.',
@@ -184,10 +192,10 @@ const uk: Dict = {
   footer: { services: 'Послуги', contacts: 'Контакти', ctaTitle: 'Знайдіть час', ctaTitleEm: 'для себе', cta: 'Записатися на консультацію', privacy: 'Політика конфіденційності' },
   privacy: {
     title: 'Політика', titleEm: 'конфіденційності',
-    updated: 'Оновлено: 4 грудня 2026',
+    updated: 'Оновлено: 10 грудня 2026',
     paragraphs: [
       'Сайт не використовує cookies, аналітику чи рекламні трекери й нічого про вас не зберігає. Єдиний виняток — вибрана мова сайту: вона запам’ятовується лише у вашому браузері. Шрифти завантажуються з цього ж сайту. Відео в блоці «Процедури на відео» показує плеєр Instagram, на який поширюється політика конфіденційності Meta.',
-      'Ім’я й телефон, які ви вказуєте у формі запису, надходять лише майстру (повідомленням у Telegram), і лише для того, щоб зв’язатися з вами щодо запису. Нікому іншому вони не передаються, а видалити їх можна на ваше прохання через будь-який контакт на сайті. Перехід у WhatsApp, Telegram чи Instagram відбувається тільки після вашого натискання; далі діють правила відповідного сервісу.',
+      'Ім’я, телефон і бажані дату й час, які ви вказуєте у формі запису, надходять лише майстру (повідомленням у Telegram), і лише для того, щоб зв’язатися з вами щодо запису. Нікому іншому вони не передаються, а видалити їх можна на ваше прохання через будь-який контакт на сайті. Перехід у WhatsApp, Telegram чи Instagram відбувається тільки після вашого натискання; далі діють правила відповідного сервісу.',
     ],
     back: 'На головну',
   },
@@ -297,7 +305,7 @@ const en: Dict = {
   },
   contact: {
     title: 'Book a', titleEm: 'consultation',
-    text: 'Leave your name and phone number and the artist will get back to you to choose a treatment and a time that suits you.',
+    text: 'Leave your name and phone number. If you already know what day and time suit you, pick them below, and the artist will get in touch to confirm.',
     quick: 'Prefer to message right away?',
     phone: 'Phone',
     instagram: 'Instagram',
@@ -310,7 +318,13 @@ const en: Dict = {
     formService: 'Treatment',
     formServicePlaceholder: 'Choose a treatment',
     formMessage: 'Message',
-    formMessagePlaceholder: 'Preferred time, wishes or questions',
+    formDate: 'Preferred date',
+    formDatePlaceholder: 'Choose a day',
+    formDateClear: 'Clear date',
+    formDateDialog: 'Calendar: choose the day of your visit',
+    formTime: 'Time',
+    formTimeAny: 'Any time',
+    formMessagePlaceholder: 'Wishes or questions',
     formSubmit: 'Send request',
     formSending: 'Sending…',
     formSuccess: 'Thank you! The artist will contact you soon.',
@@ -320,10 +334,10 @@ const en: Dict = {
   footer: { services: 'Treatments', contacts: 'Contact', ctaTitle: 'Take a moment', ctaTitleEm: 'for yourself', cta: 'Book a consultation', privacy: 'Privacy Policy' },
   privacy: {
     title: 'Privacy', titleEm: 'Policy',
-    updated: 'Updated: 4 December 2026',
+    updated: 'Updated: 10 December 2026',
     paragraphs: [
       'This site uses no cookies, analytics or advertising trackers and stores nothing about you. The only exception is your chosen site language, which is remembered in your own browser. Fonts are loaded from this site itself. Videos in the “Treatments on video” section are shown in the Instagram player, which is covered by Meta’s privacy policy.',
-      'The name and phone number you enter in the booking form go only to the artist (as a Telegram message), and only so she can contact you about your appointment. They are not shared with anyone else, and you can ask for them to be deleted through any contact on this site. WhatsApp, Telegram or Instagram open only when you tap them; from then on, that service’s own rules apply.',
+      'The name, phone number and preferred date and time you enter in the booking form go only to the artist (as a Telegram message), and only so she can contact you about your appointment. They are not shared with anyone else, and you can ask for them to be deleted through any contact on this site. WhatsApp, Telegram or Instagram open only when you tap them; from then on, that service’s own rules apply.',
     ],
     back: 'Back to home',
   },
@@ -433,7 +447,7 @@ const it: Dict = {
   },
   contact: {
     title: 'Prenota una', titleEm: 'consulenza',
-    text: 'Lascia nome e telefono e la specialista ti ricontatterà per scegliere insieme il trattamento e l’orario.',
+    text: 'Lascia nome e telefono. Se sai già quando ti è comodo, scegli giorno e orario: la specialista ti ricontatterà per confermare.',
     quick: 'Preferisci scrivere subito?',
     phone: 'Telefono',
     instagram: 'Instagram',
@@ -446,7 +460,13 @@ const it: Dict = {
     formService: 'Trattamento',
     formServicePlaceholder: 'Scegli un trattamento',
     formMessage: 'Messaggio',
-    formMessagePlaceholder: 'Orario preferito, desideri o domande',
+    formDate: 'Data preferita',
+    formDatePlaceholder: 'Scegli il giorno',
+    formDateClear: 'Cancella la data',
+    formDateDialog: 'Calendario: scegli il giorno della visita',
+    formTime: 'Orario',
+    formTimeAny: 'Qualsiasi orario',
+    formMessagePlaceholder: 'Desideri o domande',
     formSubmit: 'Invia richiesta',
     formSending: 'Invio in corso…',
     formSuccess: 'Grazie! La specialista ti contatterà al più presto.',
@@ -456,10 +476,10 @@ const it: Dict = {
   footer: { services: 'Trattamenti', contacts: 'Contatti', ctaTitle: 'Prenditi un momento', ctaTitleEm: 'per te', cta: 'Prenota una consulenza', privacy: 'Informativa sulla privacy' },
   privacy: {
     title: 'Informativa sulla', titleEm: 'privacy',
-    updated: 'Aggiornata il 4 dicembre 2026',
+    updated: 'Aggiornata il 10 dicembre 2026',
     paragraphs: [
       'Il sito non usa cookie, strumenti di analisi o tracker pubblicitari e non conserva alcun dato su di te. L’unica eccezione è la lingua scelta, che viene ricordata solo nel tuo browser. I caratteri tipografici vengono caricati da questo stesso sito. I video della sezione «Trattamenti in video» sono mostrati tramite il player di Instagram, soggetto all’informativa sulla privacy di Meta.',
-      'Il nome e il numero di telefono che inserisci nel modulo di prenotazione arrivano solo alla specialista (come messaggio Telegram), e solo per ricontattarti riguardo all’appuntamento. Non vengono condivisi con nessun altro e puoi chiederne la cancellazione tramite uno qualsiasi dei contatti del sito. WhatsApp, Telegram o Instagram si aprono solo quando li tocchi tu; da quel momento valgono le regole del rispettivo servizio.',
+      'Il nome, il numero di telefono e la data e l’orario preferiti che inserisci nel modulo di prenotazione arrivano solo alla specialista (come messaggio Telegram), e solo per ricontattarti riguardo all’appuntamento. Non vengono condivisi con nessun altro e puoi chiederne la cancellazione tramite uno qualsiasi dei contatti del sito. WhatsApp, Telegram o Instagram si aprono solo quando li tocchi tu; da quel momento valgono le regole del rispettivo servizio.',
     ],
     back: 'Torna alla home',
   },

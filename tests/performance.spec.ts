@@ -19,11 +19,17 @@ const KB = 1024
 const MB = 1024 * KB
 
 test.describe('бюджети файлів збірки', () => {
-  test('JS-бандл ≤ 120 КБ у gzip', () => {
-    const gz = files()
+  /* Entry chunk (index-*.js) is what every visitor downloads; lazy chunks (e.g. the booking calendar)
+     load only on demand, so they get their own, smaller budget each */
+  test('JS: стартовий бандл ≤ 120 КБ, кожен лінивий чанк ≤ 40 КБ у gzip', () => {
+    const js = files()
       .filter((f) => extname(f.name) === '.js')
-      .reduce((sum, f) => sum + gzipSync(readFileSync(f.path)).length, 0)
-    expect(gz, `JS gzip: ${(gz / KB).toFixed(1)} КБ`).toBeLessThanOrEqual(120 * KB)
+      .map((f) => ({ name: f.name, gz: gzipSync(readFileSync(f.path)).length }))
+    const entry = js.filter((f) => f.name.startsWith('index-'))
+    expect(entry, 'exactly one entry chunk').toHaveLength(1)
+    expect(entry[0].gz, `entry JS gzip: ${(entry[0].gz / KB).toFixed(1)} КБ`).toBeLessThanOrEqual(120 * KB)
+    const heavyLazy = js.filter((f) => !f.name.startsWith('index-') && f.gz > 40 * KB)
+    expect(heavyLazy.map((f) => `${f.name}: ${(f.gz / KB).toFixed(1)} КБ`)).toEqual([])
   })
 
   test('CSS ≤ 30 КБ у gzip', () => {

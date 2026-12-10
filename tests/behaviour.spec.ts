@@ -56,6 +56,62 @@ test.describe('форма запису', () => {
   })
 })
 
+test.describe('форма запису: бажані дата й час', () => {
+  test('календар: неділі й дні до завтра вимкнені, тиждень з понеділка', async ({ page }) => {
+    await openSite(page, 'uk')
+    await expect(page.locator('#booking-time'), 'time is disabled until a date is picked').toBeDisabled()
+    await page.locator('#booking-date').click()
+    await expect(page.locator('.date-popover .rdp-root')).toBeVisible()
+    await expect(page.locator('.rdp-weekday').first()).toHaveAttribute('aria-label', 'понеділок')
+    const wrong = await page.evaluate(() => {
+      const d = new Date()
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+      return [...document.querySelectorAll<HTMLElement>('.rdp-day[data-day]:not(.rdp-hidden)')]
+        .filter((cell) => {
+          const key = cell.dataset.day!
+          const [y, m, day] = key.split('-').map(Number)
+          const shouldBeOff = key <= today || new Date(y, m - 1, day).getDay() === 0
+          return shouldBeOff !== cell.classList.contains('rdp-disabled')
+        })
+        .map((cell) => cell.dataset.day)
+    })
+    expect(wrong, 'days with a wrong enabled/disabled state').toEqual([])
+  })
+
+  test('вибір дня й часу, Escape і кнопка «прибрати дату»', async ({ page }) => {
+    await openSite(page, 'en')
+    const trigger = page.locator('#booking-date')
+    const placeholder = (await trigger.textContent())!.trim()
+
+    await trigger.click()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.date-popover')).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+
+    await trigger.click()
+    await page.locator('.rdp-day:not(.rdp-disabled) .rdp-day_button').first().click()
+    await expect(page.locator('.date-popover'), 'popover closes after a pick').toHaveCount(0)
+    await expect(trigger).not.toHaveText(placeholder)
+    await expect(page.locator('#booking-time')).toBeEnabled()
+    await page.locator('#booking-time').selectOption('10:30')
+
+    await page.locator('.date-clear').click()
+    await expect(trigger).toHaveText(placeholder)
+    await expect(page.locator('#booking-time')).toHaveValue('')
+    await expect(page.locator('#booking-time')).toBeDisabled()
+  })
+
+  test('відкритий календар не виходить за межі екрана', async ({ page }) => {
+    await openSite(page, 'it')
+    await page.locator('#booking-date').click()
+    await expect(page.locator('.date-popover .rdp-root')).toBeVisible()
+    const box = (await page.locator('.date-popover').boundingBox())!
+    const width = page.viewportSize()!.width
+    expect(box.x, 'left edge').toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width, 'right edge').toBeLessThanOrEqual(width)
+  })
+})
+
 test('сторінка Privacy відкривається за #privacy напряму', async ({ page }) => {
   await openSite(page, 'it', '#privacy')
   await expect(page.locator('#privacy-title')).toBeVisible()

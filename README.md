@@ -8,7 +8,7 @@ Live site: https://arionmark1.github.io/IrenBeauty/
 
 - **Vite 8**, **React 19** with the **React Compiler** (`babel-plugin-react-compiler`), **TypeScript 6**.
 - **ESLint** with `eslint-plugin-react-hooks` v7 (strict render-purity rules) and `react-refresh`.
-- No UI library and no slider library: every slider and effect is written by hand.
+- No UI kit and no slider library: every slider and effect is written by hand. New libraries are added only with the owner's consent; so far that is `@daypicker/react` (the booking calendar).
 - Fonts are self-hosted through Fontsource (Cormorant Garamond, Jost, Great Vibes, Pinyon Script). Nothing is loaded from Google Fonts, and the Privacy Policy says so.
 - Styling lives almost entirely in `src/App.css` (split into commented sections). Design tokens, base styles and the reduced-motion rules are in `src/index.css`. Tailwind is installed but barely used.
 - The booking form posts to a small Cloudflare Worker (`worker/`) that forwards each request to Telegram.
@@ -25,7 +25,7 @@ npm test           # Playwright tests: layout, behaviour, performance
 npm run test:perf  # performance tests only
 ```
 
-Automated tests live in `tests/` (Playwright, Chromium). They run against the production build at three viewport widths and in all three languages, and cover layout (overflow, footer columns, images, accessibility), behaviour (language, booking form, privacy page, the Results autoplay) and performance (bundle budgets, FCP/LCP/CLS, initial load size, third-party requests, video pausing). Run `npx playwright install chromium` once if the browser is missing. Changes are also checked in the browser (dev server), with `npx tsc -b` and with ESLint.
+Automated tests live in `tests/` (Playwright, Chromium). They run against the production build at three viewport widths and in all three languages, and cover layout (overflow, footer columns, images, accessibility), behaviour (language, booking form and its date picker, privacy page, the Results autoplay) and performance (bundle budgets: 120 KB gzip for the entry chunk, 40 KB for each lazy chunk; FCP/LCP/CLS, initial load size, third-party requests, video pausing). Run `npx playwright install chromium` once if the browser is missing. Changes are also checked in the browser (dev server), with `npx tsc -b` and with ESLint.
 
 ## Deployment
 
@@ -49,7 +49,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 | Process | `Process.tsx` | How a visit works |
 | Portfolio | `Portfolio.tsx` | "Procedures on video": a hand-made 3D coverflow of Instagram Reels (details below) |
 | Reviews | `Reviews.tsx` | Fade slider (`Slider.tsx`) with reviews and a photo |
-| Contact | `Contact.tsx` | Booking form: name, phone, service, message |
+| Contact | `Contact.tsx` | Booking form: name, phone, service, preferred date and time (`booking/DateTimeField.tsx`), message |
 | Footer | `Footer.tsx` | Logo, services, contacts, link to the Privacy Policy |
 
 Other pieces:
@@ -90,8 +90,12 @@ Compress new photos to about 1200px wide before adding them.
 `src/booking/BookingProvider.tsx` keeps the selected service. `src/booking/submitBooking.ts` sends JSON to the Cloudflare Worker whose address is `BOOKING_URL`:
 
 ```
-{ name, phone, service, message, lang, website }
+{ name, phone, service, date, time, message, lang, website }
 ```
+
+- `date` and `time` are optional: `YYYY-MM-DD` and `HH:MM`, or empty strings. `time` may be empty ("any time") when a date is set, but not the other way round. The Worker adds a line such as `Бажаний час: четвер, 17.12.2026, 10:30` to the Telegram message.
+- The date picker (`src/components/booking/DateTimeField.tsx`) opens a calendar popover from `@daypicker/react`. `BookingCalendar.tsx` is loaded with `React.lazy` only when the popover opens, so the library is not part of the first load. Days before tomorrow, Sundays and days more than 90 days ahead are disabled.
+- Working days, time slots and the booking horizon are constants in `src/booking/schedule.ts` (Mon to Sat, 08:00 to 18:30 every 30 minutes). Change them there.
 
 - `service` is always sent in Ukrainian, whatever language the site is in, so the specialist always receives the same wording.
 - `lang` is the language the visitor used; `website` is a hidden honeypot field (`.form-trap`) that humans leave empty. If it is filled in, the Worker answers 200 and sends nothing.

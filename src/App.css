@@ -395,6 +395,38 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .form-status.is-error{color:#a5483c}
 .form-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 
+/* Preferred date & time: trigger looks like the other inputs, calendar opens in a popover */
+.date-pick{position:relative}
+.date-trigger{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:16px;background:var(--card);font:16px/1.4 var(--font-body);color:oklch(.6 .02 50);text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.date-trigger.has-value{color:var(--fg);padding-right:44px}
+.date-trigger:focus-visible,.date-trigger[aria-expanded="true"]{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in oklab,var(--primary) 18%,transparent)}
+.date-icon{flex:none;width:20px;height:20px;fill:none;stroke:var(--primary);stroke-width:1.5;stroke-linecap:round}
+.date-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.date-text::first-letter{text-transform:uppercase}
+.date-clear{position:absolute;right:8px;top:50%;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted-fg);cursor:pointer;transform:translateY(-50%);transition:background .2s,color .2s}
+.date-clear:hover{background:color-mix(in oklab,var(--primary) 12%,transparent);color:var(--primary-strong)}
+.date-clear svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.date-popover{position:absolute;z-index:20;top:calc(100% + 8px);left:0;padding:14px 16px;border:1px solid var(--border);border-radius:22px;background:var(--card);box-shadow:var(--shadow-lg)}
+.date-loading{width:308px;height:330px}
+.field select:disabled{cursor:not-allowed;opacity:.55}
+.date-popover .rdp-root{
+  --rdp-accent-color:var(--primary-strong);
+  --rdp-accent-background-color:color-mix(in oklab,var(--primary) 14%,transparent);
+  --rdp-today-color:var(--fg);
+  --rdp-day-width:42px;--rdp-day-height:42px;
+  --rdp-day_button-width:38px;--rdp-day_button-height:38px;
+  --rdp-disabled-opacity:.3;
+  --rdp-nav-height:2.6rem;
+  font-family:var(--font-body);color:var(--fg)
+}
+.date-popover .rdp-caption_label{font:600 20px/1.2 var(--font-display);text-transform:capitalize;padding-left:6px}
+.date-popover .rdp-weekday{font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-fg);opacity:1}
+.date-popover .rdp-day_button{font-size:15px;transition:background .2s,color .2s}
+.date-popover .rdp-day:not(.rdp-disabled):not(.rdp-selected) .rdp-day_button:hover{background:var(--rdp-accent-background-color)}
+.date-popover .rdp-selected{font-weight:500}
+.date-popover .rdp-selected .rdp-day_button{border-color:var(--rdp-accent-color);background:var(--rdp-accent-color);color:var(--primary-fg)}
+.date-popover .rdp-chevron{fill:var(--primary)}
+
 /* ---------- Футер ---------- */
 .site-footer{position:relative;overflow:hidden;background:var(--cocoa);color:color-mix(in oklab,var(--on-dark) 72%,transparent)}
 .footer-cta{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 var(--gutter);padding:72px 0 48px;border-bottom:1px solid color-mix(in oklab,var(--on-dark) 15%,transparent)}
@@ -563,6 +595,9 @@ nav.footer-col{width:calc(100% + 20px)}
   .reviews{padding:76px var(--gutter);gap:40px}
   .reviews-main{padding:34px 24px 28px;border-radius:28px}
   .booking-form{grid-template-columns:1fr;padding:26px 20px;border-radius:26px}
+  .date-popover{padding:10px 10px 12px}
+  .date-popover .rdp-root{--rdp-day-width:38px;--rdp-day-height:38px;--rdp-day_button-width:36px;--rdp-day_button-height:36px}
+  .date-loading{width:266px;height:300px}
   .contact-quick .pill{flex:1 1 auto}
   .footer-cta{padding:56px 0 36px}
   .footer-main{grid-template-columns:1fr;gap:35px;padding:44px var(--gutter) 48px}
