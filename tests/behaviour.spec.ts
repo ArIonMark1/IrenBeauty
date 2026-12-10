@@ -33,7 +33,24 @@ test.describe('форма запису', () => {
     const valid = await page.locator('form.booking-form').evaluate((f: HTMLFormElement) => f.checkValidity())
     expect(valid).toBe(false)
     await page.locator('#booking-phone').fill('+39 392 114 5460')
+    await page.locator('#booking-email').fill('anna@example.com')
     expect(await page.locator('form.booking-form').evaluate((f: HTMLFormElement) => f.checkValidity())).toBe(true)
+  })
+
+  test('email обов’язковий і перевіряється браузером', async ({ page }) => {
+    await openSite(page, 'uk')
+    const email = page.locator('#booking-email')
+    await expect(email).toHaveAttribute('type', 'email')
+    await expect(email).toHaveAttribute('required', '')
+    await page.locator('#booking-name').fill('Тест')
+    await page.locator('#booking-phone').fill('+39 392 114 5460')
+    const valid = () => page.locator('form.booking-form').evaluate((f: HTMLFormElement) => f.checkValidity())
+    for (const bad of ['', 'abc', 'anna@', '@example.com']) {
+      await email.fill(bad)
+      expect(await valid(), `«${bad}» не має проходити`).toBe(false)
+    }
+    await email.fill('anna@example.com')
+    expect(await valid()).toBe(true)
   })
 
   test('якщо заявка не дійшла, форма показує помилку, а не «Дякуємо!»', async ({ page }) => {
@@ -41,6 +58,7 @@ test.describe('форма запису', () => {
     await openSite(page, 'uk')
     await page.locator('#booking-name').fill('Тест')
     await page.locator('#booking-phone').fill('+39 392 114 5460')
+    await page.locator('#booking-email').fill('anna@example.com')
     await page.locator('button[type="submit"]').click()
     await expect(page.locator('.form-status')).toHaveClass(/is-error/)
     await expect(page.locator('.form-status')).not.toBeEmpty()

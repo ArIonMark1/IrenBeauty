@@ -16,6 +16,7 @@ export default function Contact() {
   const { service, setService } = useBooking()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
   const [date, setDate] = useState<Date | undefined>()
   const [time, setTime] = useState('')
   const [message, setMessage] = useState('')
@@ -34,6 +35,7 @@ export default function Contact() {
       await submitBooking({
         name: name.trim(),
         phone: phone.trim(),
+        email: email.trim(),
         /* майстриня отримує назву послуги українською, незалежно від мови сайту */
         service: service === null ? '' : translations.uk.services.items[service].title,
         /* preferred slot, optional: YYYY-MM-DD and HH:MM, or empty strings */
@@ -46,6 +48,7 @@ export default function Contact() {
       setStatus('success')
       setName('')
       setPhone('')
+      setEmail('')
       setDate(undefined)
       setTime('')
       setMessage('')
@@ -97,6 +100,21 @@ export default function Contact() {
             placeholder="+39 …"
             value={phone}
             onChange={(e) => { setPhone(e.target.value); touched() }}
+          />
+        </div>
+        <div className="field field-wide">
+          <label htmlFor="booking-email">{c.formEmail}</label>
+          <input
+            id="booking-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            required
+            maxLength={120}
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); touched() }}
           />
         </div>
         <div className="field field-wide">

@@ -10,6 +10,8 @@ const BOOKING_URL = ''
 export type BookingRequest = {
   name: string
   phone: string
+  /* Required; the artist can answer by email as well */
+  email: string
   /* Назва послуги українською (однаково незалежно від мови сайту) або порожньо */
   service: string
   /* Preferred day as YYYY-MM-DD (local date) or empty */

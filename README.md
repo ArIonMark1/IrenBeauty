@@ -49,7 +49,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 | Process | `Process.tsx` | How a visit works |
 | Portfolio | `Portfolio.tsx` | "Procedures on video": a hand-made 3D coverflow of Instagram Reels (details below) |
 | Reviews | `Reviews.tsx` | Fade slider (`Slider.tsx`) with reviews and a photo |
-| Contact | `Contact.tsx` | Booking form: name, phone, service, preferred date and time (`booking/DateTimeField.tsx`), message |
+| Contact | `Contact.tsx` | Booking form: name, phone, email, service, preferred date and time (`booking/DateTimeField.tsx`), message |
 | Footer | `Footer.tsx` | Logo, services, contacts, link to the Privacy Policy |
 
 Other pieces:
@@ -90,9 +90,10 @@ Compress new photos to about 1200px wide before adding them.
 `src/booking/BookingProvider.tsx` keeps the selected service. `src/booking/submitBooking.ts` sends JSON to the Cloudflare Worker whose address is `BOOKING_URL`:
 
 ```
-{ name, phone, service, date, time, message, lang, website }
+{ name, phone, email, service, date, time, message, lang, website }
 ```
 
+- `email` is required: `type="email"` in the browser and an `EMAIL_RE` check in the Worker (400 if missing or malformed). The Worker adds an `Email:` line to the Telegram message.
 - `date` and `time` are optional: `YYYY-MM-DD` and `HH:MM`, or empty strings. `time` may be empty ("any time") when a date is set, but not the other way round. The Worker adds a line such as `Бажаний час: четвер, 17.12.2026, 10:30` to the Telegram message.
 - The date picker (`src/components/booking/DateTimeField.tsx`) opens a calendar popover from `@daypicker/react`. `BookingCalendar.tsx` is loaded with `React.lazy` only when the popover opens, so the library is not part of the first load. Days before tomorrow, Sundays and days more than 90 days ahead are disabled.
 - Working days, time slots and the booking horizon are constants in `src/booking/schedule.ts` (Mon to Sat, 08:00 to 18:30 every 30 minutes). Change them there.

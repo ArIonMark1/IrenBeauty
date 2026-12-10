@@ -6,6 +6,7 @@
 
 const PHONE_RE = /^\+?[0-9\s()-]{7,20}$/
 const LANGS = { uk: 'українська', en: 'англійська', it: 'італійська' }
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const TIME_RE = /^\d{2}:\d{2}$/
 
@@ -63,6 +64,7 @@ export default {
 
     const name = text(data.name, 80)
     const phone = text(data.phone, 20)
+    const email = text(data.email, 120)
     const service = text(data.service ?? '', 100)
     const message = text(data.message ?? '', 1000)
     /* Preferred slot is optional: empty strings, or YYYY-MM-DD and HH:MM */
@@ -70,7 +72,7 @@ export default {
     const time = text(data.time ?? '', 5)
     const slotOk = date !== null && time !== null && (date === '' ? time === '' : DATE_RE.test(date) && (time === '' || TIME_RE.test(time)))
     const lang = typeof data.lang === 'string' && data.lang in LANGS ? data.lang : null
-    if (!name || !phone || !PHONE_RE.test(phone) || service === null || message === null || !lang || !slotOk) {
+    if (!name || !phone || !PHONE_RE.test(phone) || !email || !EMAIL_RE.test(email) || service === null || message === null || !lang || !slotOk) {
       return reply(400, { ok: false, error: 'invalid' })
     }
 
@@ -79,6 +81,7 @@ export default {
       '',
       `Ім'я: ${name}`,
       `Телефон: ${phone}`,
+      `Email: ${email}`,
       `Послуга: ${service || 'не вибрана'}`,
       `Бажаний час: ${date ? `${formatDate(date)}, ${time || 'будь-який час'}` : 'не вказаний'}`,
       `Мова сайту: ${LANGS[/** @type {keyof typeof LANGS} */ (lang)]}`,
