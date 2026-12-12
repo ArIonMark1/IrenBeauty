@@ -132,7 +132,7 @@ describe('POST /api/bookings', () => {
       { serviceId: pmu, date: upcomingWorkday(), time: '12:00', clientName: 'Old', phone: '+39 000 0000', email: 'old@example.com', comment: '', locale: 'en' },
       { holdMinutes: 30, now: new Date(Date.now() - 45 * 60_000) },
     )
-    expect(await expirePending()).toBe(1)
+    expect(await expirePending()).toHaveLength(1)
     const b = await Booking.findById(old._id).lean()
     expect(b!.status).toBe('expired')
     expect(b!.auditHistory.at(-1)).toMatchObject({ action: 'expired', by: 'system' })

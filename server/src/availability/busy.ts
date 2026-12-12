@@ -1,4 +1,4 @@
-import type { ClientSession } from 'mongoose'
+import type { ClientSession, Types } from 'mongoose'
 import { BlockedPeriod } from '../models/BlockedPeriod.js'
 import { SlotLock } from '../models/SlotLock.js'
 import { MASTER_CALENDAR_ID, SLOT_STEP_MINUTES } from '../config/schedule.js'
@@ -29,12 +29,19 @@ export const liveLockFilter = (now: Date) => ({
   $or: [{ status: 'confirmed' as const }, { status: 'pending' as const, expiresAt: { $gt: now } }],
 })
 
-export async function loadInternalBusy(range: Interval, now: Date, session?: ClientSession): Promise<Interval[]> {
+/* `excludeBookingId`: when moving a booking, its own current time does not count as busy */
+export async function loadInternalBusy(
+  range: Interval,
+  now: Date,
+  opts: { session?: ClientSession; excludeBookingId?: Types.ObjectId } = {},
+): Promise<Interval[]> {
+  const { session, excludeBookingId } = opts
   const step = SLOT_STEP_MINUTES * 60_000
   const [locks, blocks] = await Promise.all([
     SlotLock.find({
       ...liveLockFilter(now),
       slotStartsAt: { $gte: new Date(range.start.getTime() - step), $lt: range.end },
+      ...(excludeBookingId ? { bookingId: { $ne: excludeBookingId } } : {}),
     })
       .select({ slotStartsAt: 1 })
       .session(session ?? null)
@@ -55,7 +62,11 @@ export async function loadExternalBusy(range: Interval): Promise<Interval[]> {
   return lists.flat()
 }
 
-export async function loadBusy(range: Interval, now: Date): Promise<Interval[]> {
-  const [internal, external] = await Promise.all([loadInternalBusy(range, now), loadExternalBusy(range)])
+export async function loadBusy(
+  range: Interval,
+  now: Date,
+  opts: { excludeBookingId?: Types.ObjectId } = {},
+): Promise<Interval[]> {
+  const [internal, external] = await Promise.all([loadInternalBusy(range, now, opts), loadExternalBusy(range)])
   return [...internal, ...external]
 }

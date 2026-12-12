@@ -101,7 +101,9 @@ A separate Node.js package (its own `package.json`, not part of the Vite build),
 
 Phase 1 is done: services, availability (Mon to Sat, starts 08:00 on a 30-minute grid, service plus 30-minute buffer must end by 18:00, from tomorrow up to 90 days ahead, Europe/Rome), pending bookings that hold their time for 30 minutes, and protection against double booking (one MongoDB lock per 30-minute chunk under a unique index, inside a transaction).
 
-Next phases: the Telegram bot for the artist (confirm, reject, reschedule), Google Calendar, client emails with `.ics`, 24-hour reminders, the new site form (service-aware calendar, required date and time, consent checkbox, updated Privacy texts), deployment.
+Phase 2 is done: every booking arrives in the artist's Telegram as a card with buttons to confirm, reject, reschedule or cancel.
+
+Next phases: Google Calendar, client emails with `.ics`, 24-hour reminders, the new site form (service-aware calendar, required date and time, consent checkbox, updated Privacy texts), deployment.
 
 ## Design notes
 

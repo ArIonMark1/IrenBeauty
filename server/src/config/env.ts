@@ -16,8 +16,10 @@ const EnvSchema = z.object({
   /* Comma-separated list of site origins allowed by CORS, e.g. https://arionmark1.github.io */
   CLIENT_PUBLIC_URL: z.string().trim().min(1),
   TELEGRAM_BOT_TOKEN: optional,
-  MASTER_TELEGRAM_CHAT_ID: optional,
-  TELEGRAM_WEBHOOK_SECRET: optional,
+  /* Numeric chat id; negative for groups */
+  MASTER_TELEGRAM_CHAT_ID: z.string().trim().regex(/^-?\d+$/).optional(),
+  /* Telegram allows A-Z a-z 0-9 _ - in secret_token; also the root of the callback signing key */
+  TELEGRAM_WEBHOOK_SECRET: z.string().trim().regex(/^[A-Za-z0-9_-]{32,256}$/).optional(),
   GOOGLE_CLIENT_ID: optional,
   GOOGLE_CLIENT_SECRET: optional,
   GOOGLE_REFRESH_TOKEN: optional,
@@ -27,6 +29,13 @@ const EnvSchema = z.object({
   BOOKING_HOLD_MINUTES: z.coerce.number().int().min(1).max(240).default(30),
   TIMEZONE: z.literal('Europe/Rome').default('Europe/Rome'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+}).superRefine((env, ctx) => {
+  /* The bot needs all three Telegram variables together */
+  if (env.TELEGRAM_BOT_TOKEN) {
+    for (const name of ['MASTER_TELEGRAM_CHAT_ID', 'TELEGRAM_WEBHOOK_SECRET'] as const) {
+      if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'required with TELEGRAM_BOT_TOKEN' })
+    }
+  }
 })
 
 export type Env = z.infer<typeof EnvSchema>
@@ -42,6 +51,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Invalid or missing environment variables: ${names}`)
   }
   return parsed.data
+}
+
+/* Telegram settings, or null when the bot is not configured (local runs, tests) */
+export function telegramConfig(env: Env): { token: string; masterChatId: string; webhookSecret: string } | null {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.MASTER_TELEGRAM_CHAT_ID || !env.TELEGRAM_WEBHOOK_SECRET) return null
+  return { token: env.TELEGRAM_BOT_TOKEN, masterChatId: env.MASTER_TELEGRAM_CHAT_ID, webhookSecret: env.TELEGRAM_WEBHOOK_SECRET }
 }
 
 /* The site origins (from CLIENT_PUBLIC_URL) plus the Vite dev server */

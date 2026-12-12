@@ -1,18 +1,35 @@
 import { schedule, type ScheduledTask } from 'node-cron'
 import { expirePending } from './booking/expire.js'
+import type { MasterNotifier } from './telegram/bot.js'
 import { logger } from './logger.js'
+
+const errMessage = (err: unknown) => (err instanceof Error ? err.message : String(err))
+
+/* Expires overdue holds and updates their Telegram cards; returns how many expired */
+export async function runExpiry(notifier: MasterNotifier | null, now = new Date()): Promise<number> {
+  const ids = await expirePending(now)
+  if (ids.length > 0) logger.info({ count: ids.length }, 'Expired pending bookings')
+  if (notifier) {
+    for (const id of ids) {
+      await notifier.bookingChanged(id).catch((err) => {
+        logger.warn({ bookingId: String(id), errMessage: errMessage(err) }, 'Could not update Telegram card')
+      })
+    }
+  }
+  return ids.length
+}
 
 /*
   Background jobs. Expiry is also enforced whenever a booking is created or availability is read,
-  so a sleeping host does not leave slots blocked; this job only tidies the database.
+  so a sleeping host does not leave slots blocked; this job tidies the database and refreshes the
+  artist's cards, which a sleeping host can only do once it wakes up.
 */
-export function startJobs(): ScheduledTask[] {
+export function startJobs(notifier: MasterNotifier | null): ScheduledTask[] {
   const expiry = schedule('* * * * *', async () => {
     try {
-      const n = await expirePending()
-      if (n > 0) logger.info({ count: n }, 'Expired pending bookings')
+      await runExpiry(notifier)
     } catch (err) {
-      logger.error({ errMessage: err instanceof Error ? err.message : String(err) }, 'Expiry job failed')
+      logger.error({ errMessage: errMessage(err) }, 'Expiry job failed')
     }
   })
   return [expiry]

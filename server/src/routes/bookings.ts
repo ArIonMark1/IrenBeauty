@@ -1,6 +1,8 @@
 import { Router, type RequestHandler } from 'express'
 import { z } from 'zod'
 import { createPendingBooking } from '../booking/createPending.js'
+import { discardUndelivered } from '../booking/expire.js'
+import type { MasterNotifier } from '../telegram/bot.js'
 import { LOCALES } from '../models/Booking.js'
 import { AppError } from '../http/errors.js'
 import { logger } from '../logger.js'
@@ -22,7 +24,7 @@ const BookingSchema = z.object({
 })
 
 /* POST /api/bookings: creates a pending booking (spec §6, §12) */
-export function bookingsRouter(opts: { holdMinutes: number; limiter: RequestHandler }) {
+export function bookingsRouter(opts: { holdMinutes: number; limiter: RequestHandler; notifier: MasterNotifier | null }) {
   const router = Router()
 
   router.post('/', opts.limiter, async (req, res) => {
@@ -46,6 +48,20 @@ export function bookingsRouter(opts: { holdMinutes: number; limiter: RequestHand
 
     const booking = await createPendingBooking(input, { holdMinutes: opts.holdMinutes })
     logger.info({ bookingId: String(booking._id), service: booking.serviceNameSnapshot }, 'Pending booking created')
+
+    /*
+      The artist must see the booking. If Telegram refuses the card, the booking is dropped and its time
+      released, and the form shows an error so the client can retry or call (owner's decision).
+    */
+    if (opts.notifier) {
+      try {
+        await opts.notifier.bookingCreated(booking._id)
+      } catch (err) {
+        logger.error({ bookingId: String(booking._id), errMessage: err instanceof Error ? err.message : String(err) }, 'Telegram card not delivered')
+        await discardUndelivered(booking._id)
+        throw new AppError('notify_failed', 502)
+      }
+    }
 
     res.status(201).json({
       ok: true,

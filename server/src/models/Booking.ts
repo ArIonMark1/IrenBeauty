@@ -37,6 +37,8 @@ const bookingSchema = new Schema(
     status: { type: String, enum: BOOKING_STATUSES, required: true, default: 'pending' },
     /* Set while pending; the slot is released after this moment */
     holdExpiresAt: { type: Date, default: null },
+    /* Short claim while the artist's "confirm" is being processed, so a double tap runs once */
+    processingUntil: { type: Date, default: null },
     googleCalendarEventId: { type: String, default: null },
     telegramMessageId: { type: Number, default: null },
     reminderSentAt: { type: Date, default: null },

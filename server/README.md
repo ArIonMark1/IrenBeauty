@@ -9,7 +9,7 @@ Stack: Node.js ≥ 22.12, TypeScript, Express 5, Mongoose 9 (MongoDB Atlas), Zod
 | Phase | What | State |
 |---|---|---|
 | 1 | Models, availability, pending holds, `services` / `availability` / `bookings` API, tests | done |
-| 2 | Telegram bot: new-booking card, confirm / reject / reschedule (only `MASTER_TELEGRAM_CHAT_ID`, signed callback data) | todo |
+| 2 | Telegram bot: new-booking card, confirm / reject / reschedule / cancel (only `MASTER_TELEGRAM_CHAT_ID`, signed callback data) | done |
 | 3 | Google Calendar: busy time from the artist's calendar, one event per confirmed booking | todo |
 | 4 | Client emails (received, confirmed + `.ics`, rejected, rescheduled) in the client's language | todo |
 | 5 | Telegram reminder 24 h before a confirmed visit (`reminderSentAt`) | todo |
@@ -23,6 +23,8 @@ npm install
 npm run dev:memory   # API on http://localhost:3000 with a throwaway in-memory MongoDB, services seeded; no .env needed
 npm run dev          # API against MONGODB_URI from .env, restarts on changes
 npm run seed         # insert or update the six services in the database from .env
+npm run telegram:webhook              # point the bot at API_PUBLIC_URL/api/telegram/webhook (after deploy)
+npm run telegram:webhook -- --delete  # remove the webhook
 npm test             # Vitest (starts an in-memory MongoDB replica set; the first run downloads mongod)
 npm run typecheck    # tsc --noEmit
 npm run build        # compile to dist/
@@ -66,6 +68,32 @@ All errors are `{ "ok": false, "error": "<code>" }`, without messages or stack t
 | `409 slot_unavailable` | the schedule does not allow this date/time |
 | `409 slot_taken` | someone else holds or booked any part of that time |
 | `429 rate_limited` | more than 5 booking requests per 10 minutes from one IP |
+| `502 notify_failed` | Telegram did not accept the card for the artist; the booking is dropped and the time released |
+
+`POST /api/telegram/webhook`: Telegram updates for the bot. Requests without the right `X-Telegram-Bot-Api-Secret-Token` header get 401. Mounted only when the bot is configured.
+
+## Telegram bot (phase 2)
+
+Every new booking arrives in the artist's chat as a card: number, service, date and time, duration, name, phone, email, comment, site language. The buttons depend on the status:
+
+| Status | Buttons |
+|---|---|
+| pending | Підтвердити · Відхилити · Перенести |
+| confirmed | Перенести · Скасувати |
+| rejected, expired, cancelled | none |
+
+- **Confirm** claims the booking for 60 s (`processingUntil`, so a double tap runs once), checks the hold is alive, then in one transaction sets `confirmed` and turns the locks permanent. A repeated tap answers "Уже підтверджено".
+- **Reject** and **Cancel** ask "Відхилити заявку?" / "Скасувати запис?" first; then the status changes and the time is freed.
+- **Reschedule** shows days with free time (9 per page, "Далі →"), then free start times for that day; the booking's own current time counts as free. The move happens in one transaction (old locks out, new locks in), so a taken time changes nothing. A pending booking that is moved becomes confirmed: the artist agreed the time with the client.
+- When a hold expires, the expiry job edits the card to "Час на рішення минув".
+- Only `MASTER_TELEGRAM_CHAT_ID` may press buttons. Button data is `action:bookingId:extra:signature`, signed with HMAC-SHA256 using a key derived from `TELEGRAM_WEBHOOK_SECRET`; forged or edited data is refused.
+
+### Setup
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) (`/newbot`) and put its token into `TELEGRAM_BOT_TOKEN`.
+2. Generate `TELEGRAM_WEBHOOK_SECRET`: 32 or more characters from `A-Z a-z 0-9 _ -`, for example `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+3. Find the artist's chat id: run the bot (step 4), have the artist send `/id` to it, and put the number it answers into `MASTER_TELEGRAM_CHAT_ID`.
+4. Locally: `npm run dev:memory` with these three variables in `.env` runs the bot with long polling, no HTTPS needed (this removes any webhook). In production: deploy, set `API_PUBLIC_URL`, then run `npm run telegram:webhook`.
 
 ## How double booking is prevented
 

@@ -111,6 +111,35 @@ export function chunkStarts(slot: Pick<ResolvedSlot, 'startsAt' | 'occupiedEndsA
   return chunks
 }
 
+/* Duration and buffer of an existing booking, read from its stored times */
+export function timingOf(b: { startsAt: Date; appointmentEndsAt: Date; occupiedEndsAt: Date }): ServiceTiming {
+  return {
+    durationMinutes: (b.appointmentEndsAt.getTime() - b.startsAt.getTime()) / 60_000,
+    bufferMinutes: (b.occupiedEndsAt.getTime() - b.appointmentEndsAt.getTime()) / 60_000,
+  }
+}
+
+/* Up to `limit` bookable days from `from` (inclusive) that have at least one free start */
+export function freeDays(
+  service: ServiceTiming,
+  from: string,
+  busy: Interval[],
+  now: Date,
+  limit: number,
+): { days: { date: string; slots: string[] }[]; next: string | null } {
+  const { first, last } = bookableRange(now)
+  const start = parseDate(from)
+  let day = start && start > first ? start : first
+  const days: { date: string; slots: string[] }[] = []
+  while (day <= last && days.length < limit) {
+    const date = day.toISODate() ?? ''
+    const slots = slotsForDay(service, date, busy, now)
+    if (slots.length > 0) days.push({ date, slots })
+    day = day.plus({ days: 1 })
+  }
+  return { days, next: day <= last ? day.toISODate() : null }
+}
+
 /* "2027-03" -> every date of that month as "YYYY-MM-DD", or null if malformed */
 export function monthDates(month: string): string[] | null {
   const m = MONTH_RE.exec(month)
