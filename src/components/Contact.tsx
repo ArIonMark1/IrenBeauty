@@ -149,7 +149,7 @@ export default function Contact() {
             onChange={(e) => { setMessage(e.target.value); touched() }}
           />
         </div>
-        {/* Пастка для ботів: людина цього поля не бачить, бот заповнює — і Worker тихо відкидає заявку */}
+        {/* Bot trap: people never see this field; if a bot fills it in, the API quietly drops the request */}
         <div className="form-trap" aria-hidden="true">
           <label htmlFor="booking-website">Website</label>
           <input

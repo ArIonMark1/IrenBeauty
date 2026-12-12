@@ -1,0 +1,61 @@
+import { z } from 'zod'
+
+/*
+  Environment variables (spec §16). Phase 1 needs only MongoDB and the site origin;
+  Telegram, Google and email variables are optional until their phases are built.
+  Secrets live only in the environment (.env locally, the host's settings in production).
+*/
+const optional = z.string().trim().min(1).optional()
+
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3000),
+  MONGODB_URI: z.string().trim().min(1),
+  MONGODB_DB: z.string().trim().min(1).default('irenbeauty'),
+  API_PUBLIC_URL: optional,
+  /* Comma-separated list of site origins allowed by CORS, e.g. https://arionmark1.github.io */
+  CLIENT_PUBLIC_URL: z.string().trim().min(1),
+  TELEGRAM_BOT_TOKEN: optional,
+  MASTER_TELEGRAM_CHAT_ID: optional,
+  TELEGRAM_WEBHOOK_SECRET: optional,
+  GOOGLE_CLIENT_ID: optional,
+  GOOGLE_CLIENT_SECRET: optional,
+  GOOGLE_REFRESH_TOKEN: optional,
+  GOOGLE_CALENDAR_ID: optional,
+  EMAIL_PROVIDER_API_KEY: optional,
+  EMAIL_FROM: optional,
+  BOOKING_HOLD_MINUTES: z.coerce.number().int().min(1).max(240).default(30),
+  TIMEZONE: z.literal('Europe/Rome').default('Europe/Rome'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+})
+
+export type Env = z.infer<typeof EnvSchema>
+
+/* Origins the dev server uses; always allowed so local development works against any API */
+const DEV_ORIGINS = ['http://localhost:5173']
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = EnvSchema.safeParse(source)
+  if (!parsed.success) {
+    /* Print only the names of the bad variables, never their values */
+    const names = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')
+    throw new Error(`Invalid or missing environment variables: ${names}`)
+  }
+  return parsed.data
+}
+
+/* The site origins (from CLIENT_PUBLIC_URL) plus the Vite dev server */
+export function allowedOrigins(env: Pick<Env, 'CLIENT_PUBLIC_URL'>): string[] {
+  const list = env.CLIENT_PUBLIC_URL.split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+    /* An origin has no path: https://arionmark1.github.io/IrenBeauty/ -> https://arionmark1.github.io */
+    .map((s) => {
+      try {
+        return new URL(s).origin
+      } catch {
+        return s
+      }
+    })
+  return [...new Set([...list, ...DEV_ORIGINS])]
+}

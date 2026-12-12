@@ -7,7 +7,7 @@ One-page landing site for a beauty artist (Portogruaro, Italy): Vite 8 + React 1
 ## Working rules
 
 - Answer the owner in Ukrainian. Write long instructions in English: this file, plans, prompts for subagents, and new or touched code comments. Site texts in `translations.ts` stay in their uk/en/it languages.
-- Extra libraries may be installed during development only with the project owner's consent. Ask first, name the library and why. Approved so far: `@daypicker/react` (booking calendar).
+- Extra libraries may be installed during development only with the project owner's consent. Ask first, name the library and why. Approved so far: `@daypicker/react` (booking calendar). For `server/`: express, mongoose, zod, helmet, express-rate-limit, cors, grammy, googleapis, resend, ical-generator, node-cron, pino, luxon; dev: typescript, tsx, vitest, supertest, mongodb-memory-server, `@types/*`.
 
 ## Commands
 
@@ -25,6 +25,14 @@ npm run test:perf  # performance only (tests/performance.spec.ts)
 ```
 
 Tests live in `tests/` (config `playwright.config.ts`, own `tsconfig.tests.json`) and run against the production build in Chromium at three widths (desktop 1440, tablet 820, mobile 390) and in three languages. `layout.spec.ts`: all blocks present, console errors, horizontal scroll, elements overflowing the viewport, footer, images and alt, accessibility. `behaviour.spec.ts`: language, booking form (including the date picker), Privacy, Results autoplay. `performance.spec.ts`: file budgets in `dist/` (entry JS chunk ≤ 120 KB gzip, every lazy chunk ≤ 40 KB, CSS ≤ 30 KB, photos ≤ 250 KB), FCP/LCP/CLS, first-load size, third-party requests, video pausing. External requests (Instagram) are blocked in tests; videos are blocked everywhere except performance. Playwright uses the already installed Chromium (revision 1255); if a newer `@playwright/test` needs another one, run `npx playwright install chromium`. After layout or code changes also check in the browser and with `tsc -b` + ESLint.
+
+Booking API (separate package, run from `server/`):
+
+```powershell
+npm run dev:memory   # API on :3000 with in-memory MongoDB + seeded services, no .env needed
+npm test             # Vitest + Supertest on an in-memory replica set
+npm run typecheck    # tsc --noEmit (root ESLint ignores server/)
+```
 
 A Vite dev server may already be running on :5173 (the owner's); `--strictPort` then fails with "Found another Vite dev process". Reuse that server instead of starting a second one. After a new dependency the first page load triggers Vite's dependency optimisation and a full reload.
 
@@ -53,16 +61,19 @@ A Vite dev server may already be running on :5173 (the owner's); `--strictPort` 
   - When checking in Playwright, select an item with `focus()`: mouse hover switches to the item under the cursor.
 - The card next to the portrait in "About" (`.about-detail` in `About.tsx`): photo `master_at_work.jpg` and caption `about.detailCaption`.
 - Background video (hero and "Procedures on video") is played by `components/LoopVideo.tsx`: two stacked `<video>` elements taking turns with a cross-fade (`fade`, must match the CSS `transition`), optionally in segments (`segments`, a constant array outside the component) and at `rate`. It plays only while the block is visible; with `prefers-reduced-motion` the first frame stays. The file does not load until the block is within `NEAR_MARGIN` (500px) of the viewport: the first video's `src` is set only then, and the second copy (for the cross-fade) only once the first is `canplay`, and never with reduced-motion. That is why the `loadedmetadata` handler sets the segment's start position. `performance.spec.ts` checks that videos from lower blocks and Instagram players do not load at start.
-- Booking form: `booking/BookingProvider` holds the selected service. `booking/submitBooking.ts` sends JSON (`name`, `phone`, `email` (required), `service` always in Ukrainian, `date`, `time`, `message`, `lang` = site language, `website` = bot trap) to the Cloudflare Worker in `worker/` (address in `BOOKING_URL`), and the Worker forwards the request as text to the artist's Telegram through a bot.
+- Booking form: `booking/BookingProvider` holds the selected service. `booking/submitBooking.ts` sends JSON (`name`, `phone`, `email` (required), `service` always in Ukrainian, `date`, `time`, `message`, `lang` = site language, `website` = bot trap) to `BOOKING_URL` (still empty). The old Cloudflare Worker was removed; the form will be rewired to the booking API (`server/`) in its frontend phase, with `serviceId` from `GET /api/services`, slots from `GET /api/availability`, required date/time and a consent checkbox.
   - Preferred date & time (optional): `components/booking/DateTimeField.tsx` renders two form cells, "Preferred date" (a button that opens a calendar popover) and "Time" (a select, disabled until a date is chosen; first option "any time"). The calendar is `components/booking/BookingCalendar.tsx` on `@daypicker/react`, loaded with `React.lazy` only when the popover opens, so the library and its CSS are not in the first load. Locales `uk` / `it` / `en-GB` from `@daypicker/react/locale/*`, week starts on Monday. Escape and an outside click close the popover; the × button clears date and time.
   - Schedule constants live in `src/booking/schedule.ts`: `CLOSED_DAYS` (Sunday), slots 08:00–18:30 every 30 min (`TIME_SLOTS`), `MAX_DAYS_AHEAD` = 90. Bookable days start tomorrow. The payload has `date` as local `YYYY-MM-DD` (`toDateKey`, not `toISOString`, which shifts the day) and `time` as `HH:MM`, both empty strings when not chosen; `time` without `date` is invalid.
-  - Email is required: `type="email"` + `required` in the form, and the Worker re-checks it with `EMAIL_RE` (400 if missing or malformed) and adds an `Email:` line to the Telegram message. The Privacy texts mention it.
-  - The Worker validates the date and time format and adds a line `Бажаний час: четвер, 17.12.2026, 10:30` (or `…, будь-який час` / `не вказаний`).
-  - The bot token and chat_id are Worker secrets (`npx wrangler secret put`), not in the repository. Setup from scratch, changing the recipient and logs are in `worker/README.md`.
-  - A push to `main` does **not** update the Worker: after changes in `worker/` run `npx wrangler deploy` from that folder. Allowed sites are `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` (GitHub Pages and `http://localhost:5173`); the Worker rejects a dev server on another port.
-  - The Worker answers 200 only when Telegram accepted the message. Any other response, a network error or a timeout (15 s) is a `throw`, and the form shows `contact.formError`, not "Thank you!".
-  - The `website` field (`.form-trap`) is hidden from people and screen readers; if it is filled in, the Worker answers 200 and sends nothing.
-  - `worker/index.js` is plain JS, so `tsc -b` and ESLint (only `*.ts`/`*.tsx`) do not check it; check syntax with `node --check worker/index.js`. It can be tested locally by importing it in Node with a stubbed `globalThis.fetch`.
+  - Email is required: `type="email"` + `required` in the form; the Privacy texts mention it.
+  - `submitBooking` throws on any non-2xx answer, a network error or a 15 s timeout, and the form shows `contact.formError`, not "Thank you!".
+  - The `website` field (`.form-trap`) is hidden from people and screen readers; the API answers 200 and stores nothing if it is filled in.
+- Booking API `server/` (built in phases from the owner's spec `TZ_online_booking_uk.txt`; status table in `server/README.md`). Separate npm package (own `package.json`, lockfile, `tsconfig`), Node ≥ 22.12, ESM with `.js` import suffixes, Express 5, Mongoose 9, Zod 4, Luxon.
+  - Phase 1 done: models `Service` (+ stable `key` matching the order of `services.items`), `Booking`, `SlotLock`, `BlockedPeriod`; `GET /api/services`, `GET /api/availability`, `POST /api/bookings`, `GET /api/health`. Next: Telegram (grammy), Google Calendar, Resend emails + `.ics`, reminders, the site form, deploy.
+  - Schedule in `server/src/config/schedule.ts`: Mon–Sat, starts from 08:00 every 30 min, service + 30 min buffer must end by 18:00, from tomorrow to 90 days, Europe/Rome. Build wall-clock times with `DateTime.fromObject` in the zone, never midnight + minutes (DST).
+  - Double booking: one `SlotLock` per 30-minute chunk of service + buffer, unique index `(calendarId, slotStartsAt)`, written with the booking in one transaction (needs a replica set: Atlas, or `MongoMemoryReplSet` in tests and `dev:memory`). Duplicate key → `409 slot_taken`.
+  - Pending holds expire after `BOOKING_HOLD_MINUTES` (30). Expiry is enforced at read time and inside the booking transaction; the cron job and TTL index only tidy up (a sleeping free host must not keep slots blocked).
+  - Errors are always `{ ok: false, error: <code> }`, no stacks. Pino redacts name, phone, email and comment; never log request bodies.
+  - Secrets only in env (`server/.env`, git-ignored; template `.env.example`). A push to `main` does not deploy the API.
 - Hero up to and including 980px (`@media(max-width:980px)` block in `App.css`): the arch with the portrait on top (`order:-1`), below it the centred tagline, description and buttons; below 640px only more compact sizes. The directions block (`.hero-directions`) is plain text in a 2×2 grid, not links.
 - Favicon: `public/favicon.svg`, linked in `index.html`.
 - Fonts are local (Fontsource, imports of individual weights in `src/main.tsx`). Do not bring Google Fonts back: the Privacy Policy promises fonts load from the site itself.
@@ -88,7 +99,7 @@ The client's requests and the rules in this file outrank skill advice: no gradie
   - In PowerShell scripts do not name functions `Diff` or other aliases (`diff` is `Compare-Object`). `[Math]::Min(1, x)` picks the integer overload, so write `[double]`.
 - The Instagram player's height/crop is controlled by `--crop-top` in `.reel-frame`; `scrolling="no"` on the iframe removes white bars.
 - The artist's name ("Ірина") in running text was replaced with "майстер" (EN: the artist, IT: la specialista). The name stays in the signature, photo alt texts, the "Про Ірину" menu item, reviews and the meta description.
-- `README.md` is in English, reflects the current state and has an up-to-date TODO list (Worker and `BOOKING_URL`, reviews, Reels 1 and 4 identical, Safari). After big changes update it together with this file.
-- `BOOKING_URL` in `booking/submitBooking.ts` is still empty (the Worker is not deployed yet), so the form on the site shows an error. The owner will fill it in; do not ask for it or invent an address.
+- `README.md` is in English, reflects the current state and has an up-to-date TODO list (booking API phases and `BOOKING_URL`, reviews, Reels 1 and 4 identical, Safari). After big changes update it together with this file.
+- `BOOKING_URL` in `booking/submitBooking.ts` is still empty (the booking API is not deployed yet), so the form on the site shows an error. Do not invent an address; it comes from the deploy phase.
 - A deploy failure "No artifacts named github-pages were found" right after a successful Upload artifact is a transient GitHub problem; fix it with `gh run rerun <id>` and do not touch the code.
 - The design artifact (Design canvas on claude.ai, "Iren Beauty — дизайн лендінгу") is kept separately from the code and updated by hand.

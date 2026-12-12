@@ -54,7 +54,7 @@ test.describe('форма запису', () => {
   })
 
   test('якщо заявка не дійшла, форма показує помилку, а не «Дякуємо!»', async ({ page }) => {
-    /* Усі зовнішні запити блоковані fixture-ою, тож Worker «недоступний»; а поки BOOKING_URL порожній, запиту взагалі немає */
+    /* The fixture blocks every external request, so the booking API is "unreachable"; while BOOKING_URL is empty no request is made at all */
     await openSite(page, 'uk')
     await page.locator('#booking-name').fill('Тест')
     await page.locator('#booking-phone').fill('+39 392 114 5460')

@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'test-results', 'playwright-report']),
+  /* server/ is a separate Node package, checked by its own tsc and Vitest */
+  globalIgnores(['dist', 'test-results', 'playwright-report', 'server']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

@@ -1,8 +1,8 @@
 import type { Lang } from '../i18n/translations'
 
 /*
-  Адреса Cloudflare Worker із папки worker/, який пересилає заявку в Telegram майстрині.
-  Адреса публічна; токен бота й chat_id зберігаються як секрети Worker, а не тут.
+  Address of the booking API (server/). Empty until the API is deployed; the form will be
+  switched to its endpoints (/api/services, /api/availability, /api/bookings) in the frontend phase.
 */
 const BOOKING_URL = ''
 
