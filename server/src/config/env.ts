@@ -44,7 +44,9 @@ export type Env = z.infer<typeof EnvSchema>
 const DEV_ORIGINS = ['http://localhost:5173']
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const parsed = EnvSchema.safeParse(source)
+  /* A line like `GOOGLE_CLIENT_ID=` in .env (copied from .env.example) means "not set", not an empty value */
+  const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ''))
+  const parsed = EnvSchema.safeParse(cleaned)
   if (!parsed.success) {
     /* Print only the names of the bad variables, never their values */
     const names = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ')

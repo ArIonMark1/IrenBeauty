@@ -11,6 +11,12 @@ describe('environment', () => {
     expect(allowedOrigins(env)).toEqual(['https://arionmark1.github.io', 'http://localhost:5173'])
   })
 
+  it('treats empty variables from a copied .env.example as not set', () => {
+    const env = loadEnv({ ...base, API_PUBLIC_URL: '', GOOGLE_CLIENT_ID: '', EMAIL_FROM: '  ', TELEGRAM_BOT_TOKEN: '', MASTER_TELEGRAM_CHAT_ID: '' })
+    expect(env.API_PUBLIC_URL).toBeUndefined()
+    expect(telegramConfig(env)).toBeNull()
+  })
+
   it('needs the chat id and webhook secret together with the bot token', () => {
     expect(() => loadEnv({ ...base, TELEGRAM_BOT_TOKEN: '1:x' })).toThrow(/MASTER_TELEGRAM_CHAT_ID, TELEGRAM_WEBHOOK_SECRET/)
     const env = loadEnv({ ...base, TELEGRAM_BOT_TOKEN: '1:x', MASTER_TELEGRAM_CHAT_ID: '-100123', TELEGRAM_WEBHOOK_SECRET: SECRET })
