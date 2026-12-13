@@ -408,7 +408,15 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .date-clear svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .date-popover{position:absolute;z-index:20;top:calc(100% + 8px);left:0;padding:14px 16px;border:1px solid var(--border);border-radius:22px;background:var(--card);box-shadow:var(--shadow-lg)}
 .date-loading{width:308px;height:330px}
-.field select:disabled{cursor:not-allowed;opacity:.55}
+.field select:disabled,.date-trigger:disabled{cursor:not-allowed;opacity:.55}
+/* Under the calendar: "loading", "could not load", "no free days"; width:0 + min-width keeps it from widening the popover */
+.date-note{width:0;min-width:100%;padding-top:8px;font-size:14px;line-height:1.45;color:var(--muted-fg)}
+.date-note:empty{display:none}
+.date-note.is-error{color:#a5483c}
+.form-consent{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.5;color:var(--fg)}
+.form-consent input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--primary);cursor:pointer}
+.form-consent label{cursor:pointer}
+.form-consent a{color:var(--primary-strong);text-decoration:underline;text-underline-offset:3px}
 .date-popover .rdp-root{
   --rdp-accent-color:var(--primary-strong);
   --rdp-accent-background-color:color-mix(in oklab,var(--primary) 14%,transparent);

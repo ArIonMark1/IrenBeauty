@@ -53,6 +53,53 @@ export async function openSite(page: Page, lang: SiteLang, hash = '') {
   await page.locator('main').waitFor()
 }
 
+/*
+  Fake booking API. playwright.config.ts builds the site with VITE_BOOKING_API = BOOKING_API; nothing
+  listens there, and every request to it is answered here (without this the fixture aborts them).
+  Free days: from tomorrow for 90 days, Monday to Saturday, except `closedDates`; each has SLOTS.
+*/
+export const BOOKING_API = 'http://localhost:3999'
+export const SLOTS = ['10:00', '10:30', '11:00']
+const SERVICE_KEYS = ['pmu', 'skincare', 'microneedling', 'body', 'acne', 'removal']
+
+export async function mockBookingApi(page: Page, opts: { bookingStatus?: number; closedDates?: string[] } = {}) {
+  const posted: unknown[] = []
+  const json = (body: unknown, status = 200) => ({
+    status,
+    contentType: 'application/json',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify(body),
+  })
+  await page.route(`${BOOKING_API}/**`, async (route) => {
+    const req = route.request()
+    const url = new URL(req.url())
+    if (req.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST' } })
+    } else if (url.pathname === '/api/services') {
+      await route.fulfill(json({ ok: true, services: SERVICE_KEYS.map((key, i) => ({ id: `${'a'.repeat(23)}${i}`, key, name: key, durationMinutes: 60, bufferMinutes: 30 })) }))
+    } else if (url.pathname === '/api/availability') {
+      const [y, m] = url.searchParams.get('month')!.split('-').map(Number)
+      const now = new Date()
+      const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+      const last = new Date(first.getFullYear(), first.getMonth(), first.getDate() + 90)
+      const days: { date: string; slots: string[] }[] = []
+      for (let d = new Date(y, m - 1, 1); d.getMonth() === m - 1; d.setDate(d.getDate() + 1)) {
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        if (d < first || d > last || d.getDay() === 0 || opts.closedDates?.includes(key)) continue
+        days.push({ date: key, slots: SLOTS })
+      }
+      await route.fulfill(json({ ok: true, days }))
+    } else if (url.pathname === '/api/bookings' && req.method() === 'POST') {
+      posted.push(req.postDataJSON())
+      const status = opts.bookingStatus ?? 201
+      await route.fulfill(json(status < 300 ? { ok: true } : { ok: false, error: status === 409 ? 'slot_taken' : 'invalid' }, status))
+    } else {
+      await route.fulfill(json({ ok: false, error: 'not_found' }, 404))
+    }
+  })
+  return { posted }
+}
+
 /* Повільно прокручує сторінку вниз і назад: вмикає lazy-завантаження картинок і блоки data-reveal */
 export async function scrollThrough(page: Page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight)

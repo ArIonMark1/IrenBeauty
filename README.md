@@ -11,7 +11,7 @@ Live site: https://arionmark1.github.io/IrenBeauty/
 - No UI kit and no slider library: every slider and effect is written by hand. New libraries are added only with the owner's consent; so far that is `@daypicker/react` (the booking calendar).
 - Fonts are self-hosted through Fontsource (Cormorant Garamond, Jost, Great Vibes, Pinyon Script). Nothing is loaded from Google Fonts, and the Privacy Policy says so.
 - Styling lives almost entirely in `src/App.css` (split into commented sections). Design tokens, base styles and the reduced-motion rules are in `src/index.css`. Tailwind is installed but barely used.
-- The booking form posts to a small Cloudflare Worker (`worker/`) that forwards each request to Telegram.
+- Online booking is served by a separate Node.js API in `server/` (Express 5, MongoDB/Mongoose, Zod), built in phases from the booking spec. See [`server/README.md`](server/README.md).
 
 ## Getting started
 
@@ -33,7 +33,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 
 - The production build uses `base: '/IrenBeauty/'` (see `vite.config.ts`), so import assets through Vite instead of using absolute `/...` paths.
 - If a run fails with "No artifacts named github-pages were found" right after a successful upload, it is a transient GitHub issue. Use **Re-run jobs** on the run page.
-- Pushing to `main` does **not** update the Cloudflare Worker; see [Booking form](#booking-form).
+- Pushing to `main` does **not** deploy the booking API (`server/`); it runs on its own host. See [Booking](#booking).
 
 ## Page structure
 
@@ -49,7 +49,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 | Process | `Process.tsx` | How a visit works |
 | Portfolio | `Portfolio.tsx` | "Procedures on video": a hand-made 3D coverflow of Instagram Reels (details below) |
 | Reviews | `Reviews.tsx` | Fade slider (`Slider.tsx`) with reviews and a photo |
-| Contact | `Contact.tsx` | Booking form: name, phone, email, service, preferred date and time (`booking/DateTimeField.tsx`), message |
+| Contact | `Contact.tsx` | Booking form: name, phone, email, service, date and a free time from the booking API (`booking/DateTimeField.tsx`), message, consent |
 | Footer | `Footer.tsx` | Logo, services, contacts, link to the Privacy Policy |
 
 Other pieces:
@@ -85,25 +85,35 @@ All text lives in `src/i18n/translations.ts`: the `Dict` type plus three diction
 
 Compress new photos to about 1200px wide before adding them.
 
-## Booking form
+## Booking
 
-`src/booking/BookingProvider.tsx` keeps the selected service. `src/booking/submitBooking.ts` sends JSON to the Cloudflare Worker whose address is `BOOKING_URL`:
+### The form on the site
 
-```
-{ name, phone, email, service, date, time, message, lang, website }
-```
+The form talks to the booking API (`src/booking/api.ts`). Its address comes from `VITE_BOOKING_API` at build time: `.env.development` points `npm run dev` at `http://localhost:3000` (`npm run dev:memory` in `server/`). The GitHub Pages build has no address yet, so there the calendar says free times could not be loaded and a submit shows an error, until the API is deployed and the variable is set in the deploy workflow.
 
-- `email` is required: `type="email"` in the browser and an `EMAIL_RE` check in the Worker (400 if missing or malformed). The Worker adds an `Email:` line to the Telegram message.
-- `date` and `time` are optional: `YYYY-MM-DD` and `HH:MM`, or empty strings. `time` may be empty ("any time") when a date is set, but not the other way round. The Worker adds a line such as `Бажаний час: четвер, 17.12.2026, 10:30` to the Telegram message.
-- The date picker (`src/components/booking/DateTimeField.tsx`) opens a calendar popover from `@daypicker/react`. `BookingCalendar.tsx` is loaded with `React.lazy` only when the popover opens, so the library is not part of the first load. Days before tomorrow, Sundays and days more than 90 days ahead are disabled.
-- Working days, time slots and the booking horizon are constants in `src/booking/schedule.ts` (Mon to Sat, 08:00 to 18:30 every 30 minutes). Change them there.
+- `src/booking/BookingProvider.tsx` keeps the selected service (an index into `services.items`). `SERVICE_KEYS` in `api.ts` maps that index to the API's service `key`, in the same order as `server/src/booking/serviceSeed.ts`.
+- Service, date, time and the consent checkbox are required. The date button stays disabled until a service is chosen, because free times depend on its length. A date picked for one service is dropped when the service changes.
+- The calendar (`DateTimeField.tsx` + lazy `BookingCalendar.tsx` on `@daypicker/react`) asks `GET /api/availability` month by month (`src/booking/useAvailability.ts`) and enables only days with free slots; the time select lists that day's free starts. Nothing is requested before the calendar is opened. A month is asked again after 60 seconds.
+- `POST /api/bookings` sends `serviceId` (from `GET /api/services`, fetched once), `date`, `time`, `clientName`, `phone`, `email`, `comment`, `locale`, `consent` and the `website` honeypot (`.form-trap`, which humans leave empty). A 409 means the time was taken meanwhile: the form says so, clears the time and reloads that month.
+- Tests answer the API themselves (`mockBookingApi` in `tests/fixtures.ts`); `playwright.config.ts` builds the site with `VITE_BOOKING_API=http://localhost:3999`, where nothing listens.
 
-- `service` is always sent in Ukrainian, whatever language the site is in, so the specialist always receives the same wording.
-- `lang` is the language the visitor used; `website` is a hidden honeypot field (`.form-trap`) that humans leave empty. If it is filled in, the Worker answers 200 and sends nothing.
-- The Worker answers 200 only when Telegram accepted the message. Any other response, a network error or a 15-second timeout makes `submitBooking` throw, and the form shows an error instead of "Thank you!".
-- The bot token and chat id are Worker secrets and are not in the repository. Setup from scratch, changing the recipient and reading logs are described in [`worker/README.md`](worker/README.md).
-- Allowed origins are listed in `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` (GitHub Pages and `http://localhost:5173`). A dev server on another port will be rejected.
-- `worker/index.js` is plain JavaScript, so `tsc` and ESLint do not check it. Check the syntax with `node --check worker/index.js`.
+### Booking API (`server/`)
+
+A separate Node.js package (its own `package.json`, not part of the Vite build), to be hosted on Render, Railway or similar, with MongoDB Atlas. Setup, commands, environment variables and endpoints are in [`server/README.md`](server/README.md).
+
+Phase 1 is done: services, availability (Mon to Sat, starts 08:00 on a 30-minute grid, service plus 30-minute buffer must end by 18:00, from tomorrow up to 90 days ahead, Europe/Rome), pending bookings that hold their time for 30 minutes, and protection against double booking (one MongoDB lock per 30-minute chunk under a unique index, inside a transaction).
+
+Phase 2 is done: every booking arrives in the artist's Telegram as a card with buttons to confirm, reject, reschedule or cancel.
+
+Phase 3 is done: a manual event in the artist's Google Calendar blocks that time on the site, and a confirmed booking creates exactly one calendar event (moved on reschedule, deleted on cancel).
+
+Phase 4 is done: the client gets emails through Resend in the language she used on the site (request received, booking confirmed with `.ics`, time not available, booking moved with an updated `.ics`), each sent once, with retries for failed sends.
+
+The site form is connected to the API (see above).
+
+Next phases: 24-hour reminders for the artist, deployment (with a verified sender domain in Resend).
+
+Before go-live the Telegram bot, the Google consent and the Resend account must move from the developer to the artist; the steps are in [`server/README.md`](server/README.md#handover-to-the-artist).
 
 ## Design notes
 
@@ -127,7 +137,10 @@ Compress new photos to about 1200px wide before adding them.
 
 ## TODO
 
-1. **Booking:** deploy the Worker and set `BOOKING_URL` in `src/booking/submitBooking.ts`. Until then the form shows an error on every submit.
+1. **Booking:** finish the remaining phases of the booking API (`server/`: 24-hour reminder, deployment) and deploy it, then set `VITE_BOOKING_API` for the GitHub Pages build. Until then the form on the published site cannot load free times.
+   - **Handover:** move the Telegram bot, the Google Cloud project and consent and the Resend account to the artist (see `server/README.md`).
+   - **Domain:** the artist has none yet, so clients cannot receive emails (Resend's test sender reaches only the account owner). Buy a domain and verify it in Resend (SPF and DKIM).
+   - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking or when a request expires after 30 minutes; decide whether to add them.
 2. **Reviews:** `reviews.items` now holds 7 real client messages (uk: original wording, en/it: translations). The `procedure` field is optional and currently unused. Add more reviews in all three languages; get the clients' consent to publish their messages and names.
 3. **Reels 1 and 4** point to the same video (`DcLvyG_ovYh`). Confirm whether one should be different.
 4. **Safari** has not been tested.

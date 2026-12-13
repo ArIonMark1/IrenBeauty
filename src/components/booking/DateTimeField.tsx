@@ -1,30 +1,49 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/context'
 import type { Lang } from '../../i18n/translations'
-import { TIME_SLOTS } from '../../booking/schedule'
+import type { Availability } from '../../booking/useAvailability'
+import { MAX_DAYS_AHEAD, addDays, toDateKey, toMonthKey } from '../../booking/schedule'
 
 const BookingCalendar = lazy(() => import('./BookingCalendar'))
 
 const DATE_LOCALES: Record<Lang, string> = { uk: 'uk-UA', en: 'en-GB', it: 'it-IT' }
 
+const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
+
 type Props = {
+  /* False until a service is chosen: free times depend on the service's duration */
+  enabled: boolean
   date: Date | undefined
   time: string
   onDate: (date: Date | undefined) => void
   onTime: (time: string) => void
+  availability: Availability
+  triggerRef: React.RefObject<HTMLButtonElement | null>
 }
 
 /*
-  Optional "preferred date & time" row of the booking form:
-  a button that opens a calendar popover, plus a select with time slots.
+  "Date & time" row of the booking form: a button that opens a calendar popover with the days
+  that still have free slots, plus a select with the free start times of the chosen day.
   The time select stays disabled until a date is chosen.
 */
-export default function DateTimeField({ date, time, onDate, onTime }: Props) {
+export default function DateTimeField({ enabled, date, time, onDate, onTime, availability, triggerRef }: Props) {
   const { t, lang } = useI18n()
   const c = t.contact
   const [open, setOpen] = useState(false)
+  /* Paging range and displayed month; set each time the calendar opens */
+  const [view, setView] = useState<{ first: Date; last: Date; month: Date } | null>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+
+  /*
+    Focus returns to the button only after the popover is gone. Doing it in the Escape handler raced with
+    the calendar's autoFocus (the lazy chunk can finish loading right then) and left focus on the page body.
+  */
+  useEffect(() => {
+    if (open || !restoreFocus.current) return
+    restoreFocus.current = false
+    triggerRef.current?.focus()
+  }, [open, triggerRef])
 
   /* Close on Escape (focus goes back to the button) and on a click outside the field */
   useEffect(() => {
@@ -32,8 +51,8 @@ export default function DateTimeField({ date, time, onDate, onTime }: Props) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.preventDefault()
+      restoreFocus.current = true
       setOpen(false)
-      triggerRef.current?.focus()
     }
     const onPointer = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false)
@@ -44,11 +63,43 @@ export default function DateTimeField({ date, time, onDate, onTime }: Props) {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onPointer)
     }
-  }, [open])
+  }, [open, triggerRef])
 
-  const dateText = date
-    ? new Intl.DateTimeFormat(DATE_LOCALES[lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
-    : c.formDatePlaceholder
+  const toggle = () => {
+    if (open) {
+      setOpen(false)
+      return
+    }
+    /* Earliest bookable day is tomorrow; the API applies the exact rules */
+    const first = addDays(new Date(), 1)
+    const month = startOfMonth(date ?? first)
+    setView({ first, last: addDays(first, MAX_DAYS_AHEAD), month })
+    availability.load(toMonthKey(month))
+    setOpen(true)
+  }
+
+  const changeMonth = (month: Date) => {
+    setView((v) => (v ? { ...v, month } : v))
+    availability.load(toMonthKey(month))
+  }
+
+  const shown = view ? availability.month(toMonthKey(view.month)) : undefined
+  const dayMonth = date ? availability.month(toMonthKey(date)) : undefined
+  const daySlots = date && dayMonth?.status === 'ready' ? dayMonth.days[toDateKey(date)] ?? [] : []
+  /* The chosen time stays listed even while its month reloads, so the select keeps showing it */
+  const timeOptions = time && !daySlots.includes(time) ? [time, ...daySlots] : daySlots
+
+  const note =
+    shown?.status === 'loading' ? c.formSlotsLoading
+      : shown?.status === 'error' ? c.formSlotsError
+        : shown?.status === 'ready' && Object.keys(shown.days).length === 0 ? c.formSlotsNone
+          : ''
+
+  const dateText = !enabled
+    ? c.formDateNeedService
+    : date
+      ? new Intl.DateTimeFormat(DATE_LOCALES[lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
+      : c.formDatePlaceholder
 
   /* Two grid cells of the form: date (left) and time (right); stacked on narrow screens */
   return (
@@ -61,12 +112,13 @@ export default function DateTimeField({ date, time, onDate, onTime }: Props) {
             type="button"
             id="booking-date"
             className={`date-trigger${date ? ' has-value' : ''}`}
+            disabled={!enabled}
             /* name = field label + chosen date, e.g. "Date: Wednesday 17 December" */
             aria-labelledby="booking-date-label booking-date-text"
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls="booking-date-popover"
-            onClick={() => setOpen((v) => !v)}
+            onClick={toggle}
           >
             <svg className="date-icon" viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
@@ -80,18 +132,23 @@ export default function DateTimeField({ date, time, onDate, onTime }: Props) {
               className="date-clear"
               aria-label={c.formDateClear}
               title={c.formDateClear}
-              onClick={() => { onDate(undefined); onTime(''); triggerRef.current?.focus() }}
+              onClick={() => { onDate(undefined); triggerRef.current?.focus() }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
             </button>
           )}
-          {open && (
+          {open && view && (
             <div className="date-popover" id="booking-date-popover" role="dialog" aria-label={c.formDateDialog}>
               <Suspense fallback={<div className="date-loading" aria-hidden="true" />}>
                 <BookingCalendar
                   lang={lang}
                   label={c.formDateDialog}
                   selected={date}
+                  month={view.month}
+                  onMonthChange={changeMonth}
+                  first={view.first}
+                  last={view.last}
+                  days={shown?.status === 'ready' ? shown.days : null}
                   onSelect={(d) => {
                     onDate(d)
                     setOpen(false)
@@ -99,6 +156,7 @@ export default function DateTimeField({ date, time, onDate, onTime }: Props) {
                   }}
                 />
               </Suspense>
+              <p className={`date-note${shown?.status === 'error' ? ' is-error' : ''}`} role="status" aria-live="polite">{note}</p>
             </div>
           )}
         </div>
@@ -109,12 +167,13 @@ export default function DateTimeField({ date, time, onDate, onTime }: Props) {
           <select
             id="booking-time"
             name="time"
+            required
             disabled={!date}
             value={time}
             onChange={(e) => onTime(e.target.value)}
           >
-            <option value="">{c.formTimeAny}</option>
-            {TIME_SLOTS.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
+            <option value="">{c.formTimePlaceholder}</option>
+            {timeOptions.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
           </select>
         </div>
       </div>
