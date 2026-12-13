@@ -25,6 +25,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: BASE,
+    /* Fake booking API address; tests answer its requests themselves (mockBookingApi in fixtures.ts) */
+    env: { VITE_BOOKING_API: 'http://localhost:3999' },
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

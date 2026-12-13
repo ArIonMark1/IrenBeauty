@@ -1,4 +1,5 @@
-import { test, expect, openSite } from './fixtures'
+import type { Page } from '@playwright/test'
+import { test, expect, openSite, mockBookingApi, BOOKING_API, SLOTS } from './fixtures'
 
 /* Поведінка: мова, форма запису, сторінка Privacy, автозміна в «Результатах» */
 
@@ -28,13 +29,12 @@ test('перемикач мови змінює тексти й запам’ят
 test.describe('форма запису', () => {
   test('невірний телефон не проходить валідацію браузера', async ({ page }) => {
     await openSite(page, 'uk')
-    await page.locator('#booking-name').fill('Тест')
-    await page.locator('#booking-phone').fill('abc')
-    const valid = await page.locator('form.booking-form').evaluate((f: HTMLFormElement) => f.checkValidity())
-    expect(valid).toBe(false)
-    await page.locator('#booking-phone').fill('+39 392 114 5460')
-    await page.locator('#booking-email').fill('anna@example.com')
-    expect(await page.locator('form.booking-form').evaluate((f: HTMLFormElement) => f.checkValidity())).toBe(true)
+    const phone = page.locator('#booking-phone')
+    const valid = () => phone.evaluate((el: HTMLInputElement) => el.checkValidity())
+    await phone.fill('abc')
+    expect(await valid()).toBe(false)
+    await phone.fill('+39 392 114 5460')
+    expect(await valid()).toBe(true)
   })
 
   test('email обов’язковий і перевіряється браузером', async ({ page }) => {
@@ -42,9 +42,7 @@ test.describe('форма запису', () => {
     const email = page.locator('#booking-email')
     await expect(email).toHaveAttribute('type', 'email')
     await expect(email).toHaveAttribute('required', '')
-    await page.locator('#booking-name').fill('Тест')
-    await page.locator('#booking-phone').fill('+39 392 114 5460')
-    const valid = () => page.locator('form.booking-form').evaluate((f: HTMLFormElement) => f.checkValidity())
+    const valid = () => email.evaluate((el: HTMLInputElement) => el.checkValidity())
     for (const bad of ['', 'abc', 'anna@', '@example.com']) {
       await email.fill(bad)
       expect(await valid(), `«${bad}» не має проходити`).toBe(false)
@@ -53,15 +51,86 @@ test.describe('форма запису', () => {
     expect(await valid()).toBe(true)
   })
 
-  test('якщо заявка не дійшла, форма показує помилку, а не «Дякуємо!»', async ({ page }) => {
-    /* The fixture blocks every external request, so the booking API is "unreachable"; while BOOKING_URL is empty no request is made at all */
+  test('послуга і згода обов’язкові', async ({ page }) => {
     await openSite(page, 'uk')
-    await page.locator('#booking-name').fill('Тест')
-    await page.locator('#booking-phone').fill('+39 392 114 5460')
-    await page.locator('#booking-email').fill('anna@example.com')
+    await expect(page.locator('#booking-service')).toHaveAttribute('required', '')
+    await expect(page.locator('#booking-consent')).toHaveAttribute('required', '')
+    await expect(page.locator('.form-consent a')).toHaveAttribute('href', '#privacy')
+  })
+
+  test('без дня й часу форма просить їх обрати і нічого не надсилає', async ({ page }) => {
+    const api = await mockBookingApi(page)
+    await openSite(page, 'uk')
+    await fillContact(page)
+    await page.locator('#booking-service').selectOption('0')
+    await page.locator('button[type="submit"]').click()
+    await expect(page.locator('.form-status')).toHaveClass(/is-error/)
+    await expect(page.locator('#booking-date')).toBeFocused()
+    expect(api.posted).toEqual([])
+  })
+
+  test('заявка з вільним часом іде в API, форма дякує й очищається', async ({ page }) => {
+    const api = await mockBookingApi(page)
+    await openSite(page, 'it')
+    await fillContact(page)
+    await page.locator('#booking-service').selectOption('2')
+    const day = await pickFirstDay(page)
+    await page.locator('#booking-time').selectOption('10:30')
+    await page.locator('button[type="submit"]').click()
+    await expect(page.locator('.form-status')).not.toHaveClass(/is-error/)
+    await expect(page.locator('.form-status')).not.toBeEmpty()
+    expect(api.posted).toEqual([{
+      serviceId: `${'a'.repeat(23)}2`, date: day, time: '10:30',
+      clientName: 'Тест', phone: '+39 392 114 5460', email: 'anna@example.com', comment: '',
+      locale: 'it', consent: true, website: '',
+    }])
+    await expect(page.locator('#booking-name')).toHaveValue('')
+    await expect(page.locator('#booking-service')).toHaveValue('')
+    await expect(page.locator('#booking-consent')).not.toBeChecked()
+  })
+
+  test('якщо час щойно зайняли (409), форма каже про це й скидає час', async ({ page }) => {
+    await mockBookingApi(page, { bookingStatus: 409 })
+    await openSite(page, 'en')
+    await fillContact(page)
+    await page.locator('#booking-service').selectOption('1')
+    await pickFirstDay(page)
+    await page.locator('#booking-time').selectOption('10:00')
+    await page.locator('button[type="submit"]').click()
+    await expect(page.locator('.form-status')).toHaveClass(/is-error/)
+    await expect(page.locator('.form-status')).toContainText('just booked')
+    await expect(page.locator('#booking-time')).toHaveValue('')
+  })
+
+  test('якщо заявка не дійшла, форма показує помилку, а не «Дякуємо!»', async ({ page }) => {
+    await mockBookingApi(page, { bookingStatus: 500 })
+    await openSite(page, 'uk')
+    await fillContact(page)
+    await page.locator('#booking-service').selectOption('0')
+    await pickFirstDay(page)
+    await page.locator('#booking-time').selectOption('11:00')
     await page.locator('button[type="submit"]').click()
     await expect(page.locator('.form-status')).toHaveClass(/is-error/)
     await expect(page.locator('.form-status')).not.toBeEmpty()
+  })
+
+  test('якщо API недоступний, календар каже, що не вдалося завантажити час', async ({ page }) => {
+    /* No mock: the fixture aborts every request to the API */
+    await openSite(page, 'uk')
+    await page.locator('#booking-service').selectOption('0')
+    await page.locator('#booking-date').click()
+    await expect(page.locator('.date-note')).toHaveClass(/is-error/)
+    await expect(page.locator('.rdp-day:not(.rdp-disabled)')).toHaveCount(0)
+  })
+
+  test('до відкриття календаря сайт не звертається до API', async ({ page }) => {
+    const calls: string[] = []
+    page.on('request', (r) => { if (r.url().startsWith(BOOKING_API)) calls.push(r.url()) })
+    await mockBookingApi(page)
+    await openSite(page, 'uk')
+    await page.locator('#booking-service').selectOption('0')
+    await page.waitForTimeout(300)
+    expect(calls).toEqual([])
   })
 
   test('вибір послуги у футері підставляє її у форму', async ({ page }) => {
@@ -83,30 +152,45 @@ test.describe('форма запису', () => {
   })
 })
 
-test.describe('форма запису: бажані дата й час', () => {
-  test('календар: неділі й дні до завтра вимкнені, тиждень з понеділка', async ({ page }) => {
+test.describe('форма запису: дата й час', () => {
+  test('дата вимкнена, доки не обрано послугу', async ({ page }) => {
     await openSite(page, 'uk')
+    await expect(page.locator('#booking-date')).toBeDisabled()
+    await page.locator('#booking-service').selectOption('0')
+    await expect(page.locator('#booking-date')).toBeEnabled()
+  })
+
+  test('календар: доступні лише дні з вільним часом, тиждень з понеділка', async ({ page }) => {
+    const now = new Date()
+    const in3 = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 3)
+    const closed = `${in3.getFullYear()}-${String(in3.getMonth() + 1).padStart(2, '0')}-${String(in3.getDate()).padStart(2, '0')}`
+    await mockBookingApi(page, { closedDates: [closed] })
+    await openSite(page, 'uk')
+    await page.locator('#booking-service').selectOption('0')
     await expect(page.locator('#booking-time'), 'time is disabled until a date is picked').toBeDisabled()
     await page.locator('#booking-date').click()
     await expect(page.locator('.date-popover .rdp-root')).toBeVisible()
+    await expect(page.locator('.rdp-day:not(.rdp-disabled)').first()).toBeVisible()
     await expect(page.locator('.rdp-weekday').first()).toHaveAttribute('aria-label', 'понеділок')
-    const wrong = await page.evaluate(() => {
+    const wrong = await page.evaluate((closedDay) => {
       const d = new Date()
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-      return [...document.querySelectorAll<HTMLElement>('.rdp-day[data-day]:not(.rdp-hidden)')]
+      return [...document.querySelectorAll<HTMLElement>('.rdp-day[data-day]:not(.rdp-hidden):not(.rdp-outside)')]
         .filter((cell) => {
           const key = cell.dataset.day!
           const [y, m, day] = key.split('-').map(Number)
-          const shouldBeOff = key <= today || new Date(y, m - 1, day).getDay() === 0
+          const shouldBeOff = key <= today || new Date(y, m - 1, day).getDay() === 0 || key === closedDay
           return shouldBeOff !== cell.classList.contains('rdp-disabled')
         })
         .map((cell) => cell.dataset.day)
-    })
+    }, closed)
     expect(wrong, 'days with a wrong enabled/disabled state').toEqual([])
   })
 
   test('вибір дня й часу, Escape і кнопка «прибрати дату»', async ({ page }) => {
+    await mockBookingApi(page)
     await openSite(page, 'en')
+    await page.locator('#booking-service').selectOption('0')
     const trigger = page.locator('#booking-date')
     const placeholder = (await trigger.textContent())!.trim()
 
@@ -115,11 +199,11 @@ test.describe('форма запису: бажані дата й час', () => 
     await expect(page.locator('.date-popover')).toHaveCount(0)
     await expect(trigger).toBeFocused()
 
-    await trigger.click()
-    await page.locator('.rdp-day:not(.rdp-disabled) .rdp-day_button').first().click()
+    await pickFirstDay(page)
     await expect(page.locator('.date-popover'), 'popover closes after a pick').toHaveCount(0)
     await expect(trigger).not.toHaveText(placeholder)
     await expect(page.locator('#booking-time')).toBeEnabled()
+    await expect(page.locator('#booking-time option:not([value=""])')).toHaveText(SLOTS)
     await page.locator('#booking-time').selectOption('10:30')
 
     await page.locator('.date-clear').click()
@@ -128,8 +212,21 @@ test.describe('форма запису: бажані дата й час', () => 
     await expect(page.locator('#booking-time')).toBeDisabled()
   })
 
+  test('інша послуга скидає вибрані день і час', async ({ page }) => {
+    await mockBookingApi(page)
+    await openSite(page, 'uk')
+    await page.locator('#booking-service').selectOption('0')
+    await pickFirstDay(page)
+    await page.locator('#booking-time').selectOption('10:00')
+    await page.locator('#booking-service').selectOption('3')
+    await expect(page.locator('.date-clear')).toHaveCount(0)
+    await expect(page.locator('#booking-time')).toBeDisabled()
+  })
+
   test('відкритий календар не виходить за межі екрана', async ({ page }) => {
+    await mockBookingApi(page)
     await openSite(page, 'it')
+    await page.locator('#booking-service').selectOption('0')
     await page.locator('#booking-date').click()
     await expect(page.locator('.date-popover .rdp-root')).toBeVisible()
     const box = (await page.locator('.date-popover').boundingBox())!
@@ -138,6 +235,23 @@ test.describe('форма запису: бажані дата й час', () => 
     expect(box.x + box.width, 'right edge').toBeLessThanOrEqual(width)
   })
 })
+
+/* Name, phone, email and the consent box: everything a valid request needs apart from service and slot */
+async function fillContact(page: Page) {
+  await page.locator('#booking-name').fill('Тест')
+  await page.locator('#booking-phone').fill('+39 392 114 5460')
+  await page.locator('#booking-email').fill('anna@example.com')
+  await page.locator('#booking-consent').check()
+}
+
+/* Opens the calendar, picks the first free day and returns it as YYYY-MM-DD */
+async function pickFirstDay(page: Page) {
+  await page.locator('#booking-date').click()
+  const cell = page.locator('.rdp-day:not(.rdp-disabled)').first()
+  const day = (await cell.getAttribute('data-day'))!
+  await cell.locator('.rdp-day_button').click()
+  return day
+}
 
 test('сторінка Privacy відкривається за #privacy напряму', async ({ page }) => {
   await openSite(page, 'it', '#privacy')

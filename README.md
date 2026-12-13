@@ -49,7 +49,7 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 | Process | `Process.tsx` | How a visit works |
 | Portfolio | `Portfolio.tsx` | "Procedures on video": a hand-made 3D coverflow of Instagram Reels (details below) |
 | Reviews | `Reviews.tsx` | Fade slider (`Slider.tsx`) with reviews and a photo |
-| Contact | `Contact.tsx` | Booking form: name, phone, email, service, preferred date and time (`booking/DateTimeField.tsx`), message |
+| Contact | `Contact.tsx` | Booking form: name, phone, email, service, date and a free time from the booking API (`booking/DateTimeField.tsx`), message, consent |
 | Footer | `Footer.tsx` | Logo, services, contacts, link to the Privacy Policy |
 
 Other pieces:
@@ -87,13 +87,15 @@ Compress new photos to about 1200px wide before adding them.
 
 ## Booking
 
-### The form on the site (current state)
+### The form on the site
 
-`src/booking/BookingProvider.tsx` keeps the selected service. `src/booking/submitBooking.ts` posts the form to `BOOKING_URL`, which is still empty, so every submit shows an error. The form will be switched to the booking API in a later phase (see below).
+The form talks to the booking API (`src/booking/api.ts`). Its address comes from `VITE_BOOKING_API` at build time: `.env.development` points `npm run dev` at `http://localhost:3000` (`npm run dev:memory` in `server/`). The GitHub Pages build has no address yet, so there the calendar says free times could not be loaded and a submit shows an error, until the API is deployed and the variable is set in the deploy workflow.
 
-- The date picker (`src/components/booking/DateTimeField.tsx`) opens a calendar popover from `@daypicker/react`. `BookingCalendar.tsx` is loaded with `React.lazy` only when the popover opens, so the library is not part of the first load. Days before tomorrow, Sundays and days more than 90 days ahead are disabled.
-- Working days, time slots and the booking horizon for the picker are constants in `src/booking/schedule.ts`. The API has its own, stricter rules (service length and buffer); the picker will take its slots from the API.
-- `website` is a hidden honeypot field (`.form-trap`) that humans leave empty.
+- `src/booking/BookingProvider.tsx` keeps the selected service (an index into `services.items`). `SERVICE_KEYS` in `api.ts` maps that index to the API's service `key`, in the same order as `server/src/booking/serviceSeed.ts`.
+- Service, date, time and the consent checkbox are required. The date button stays disabled until a service is chosen, because free times depend on its length. A date picked for one service is dropped when the service changes.
+- The calendar (`DateTimeField.tsx` + lazy `BookingCalendar.tsx` on `@daypicker/react`) asks `GET /api/availability` month by month (`src/booking/useAvailability.ts`) and enables only days with free slots; the time select lists that day's free starts. Nothing is requested before the calendar is opened. A month is asked again after 60 seconds.
+- `POST /api/bookings` sends `serviceId` (from `GET /api/services`, fetched once), `date`, `time`, `clientName`, `phone`, `email`, `comment`, `locale`, `consent` and the `website` honeypot (`.form-trap`, which humans leave empty). A 409 means the time was taken meanwhile: the form says so, clears the time and reloads that month.
+- Tests answer the API themselves (`mockBookingApi` in `tests/fixtures.ts`); `playwright.config.ts` builds the site with `VITE_BOOKING_API=http://localhost:3999`, where nothing listens.
 
 ### Booking API (`server/`)
 
@@ -103,7 +105,11 @@ Phase 1 is done: services, availability (Mon to Sat, starts 08:00 on a 30-minute
 
 Phase 2 is done: every booking arrives in the artist's Telegram as a card with buttons to confirm, reject, reschedule or cancel.
 
-Next phases: Google Calendar, client emails with `.ics`, 24-hour reminders, the new site form (service-aware calendar, required date and time, consent checkbox, updated Privacy texts), deployment.
+Phase 3 is done: a manual event in the artist's Google Calendar blocks that time on the site, and a confirmed booking creates exactly one calendar event (moved on reschedule, deleted on cancel).
+
+The site form is connected to the API (see above).
+
+Next phases: client emails with `.ics`, 24-hour reminders, deployment.
 
 ## Design notes
 
@@ -127,7 +133,7 @@ Next phases: Google Calendar, client emails with `.ics`, 24-hour reminders, the 
 
 ## TODO
 
-1. **Booking:** finish the remaining phases of the booking API (`server/`), deploy it and connect the form. Until then the form shows an error on every submit.
+1. **Booking:** finish the remaining phases of the booking API (`server/`) and deploy it, then set `VITE_BOOKING_API` for the GitHub Pages build. Until then the form on the published site cannot load free times.
 2. **Reviews:** `reviews.items` now holds 7 real client messages (uk: original wording, en/it: translations). The `procedure` field is optional and currently unused. Add more reviews in all three languages; get the clients' consent to publish their messages and names.
 3. **Reels 1 and 4** point to the same video (`DcLvyG_ovYh`). Confirm whether one should be different.
 4. **Safari** has not been tested.
