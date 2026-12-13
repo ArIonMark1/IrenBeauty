@@ -39,7 +39,8 @@ export async function createPendingBooking(
   const chunks = chunkStarts(slot)
   const holdExpiresAt = new Date(now.getTime() + opts.holdMinutes * 60_000)
 
-  /* External calendars are checked before the transaction: they are not part of it */
+  /* The artist's Google Calendar is checked before the transaction: it is not part of it.
+     If Google is down this falls back to the database; the artist's confirm re-checks. */
   const external = await loadExternalBusy({ start: slot.startsAt, end: slot.occupiedEndsAt })
   if (external.some((b) => overlaps({ start: slot.startsAt, end: slot.occupiedEndsAt }, b))) throw new SlotTakenError()
 

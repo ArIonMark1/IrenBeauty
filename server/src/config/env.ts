@@ -30,6 +30,13 @@ const EnvSchema = z.object({
   TIMEZONE: z.literal('Europe/Rome').default('Europe/Rome'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 }).superRefine((env, ctx) => {
+  /* Google Calendar needs all four variables together */
+  const google = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN', 'GOOGLE_CALENDAR_ID'] as const
+  if (google.some((name) => env[name])) {
+    for (const name of google) {
+      if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'required with the other GOOGLE_* variables' })
+    }
+  }
   /* The bot needs all three Telegram variables together */
   if (env.TELEGRAM_BOT_TOKEN) {
     for (const name of ['MASTER_TELEGRAM_CHAT_ID', 'TELEGRAM_WEBHOOK_SECRET'] as const) {
@@ -59,6 +66,13 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
 export function telegramConfig(env: Env): { token: string; masterChatId: string; webhookSecret: string } | null {
   if (!env.TELEGRAM_BOT_TOKEN || !env.MASTER_TELEGRAM_CHAT_ID || !env.TELEGRAM_WEBHOOK_SECRET) return null
   return { token: env.TELEGRAM_BOT_TOKEN, masterChatId: env.MASTER_TELEGRAM_CHAT_ID, webhookSecret: env.TELEGRAM_WEBHOOK_SECRET }
+}
+
+/* Google Calendar settings, or null when it is not configured */
+export function googleConfig(env: Env): { clientId: string; clientSecret: string; refreshToken: string; calendarId: string } | null {
+  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, GOOGLE_REFRESH_TOKEN: refreshToken, GOOGLE_CALENDAR_ID: calendarId } = env
+  if (!clientId || !clientSecret || !refreshToken || !calendarId) return null
+  return { clientId, clientSecret, refreshToken, calendarId }
 }
 
 /* The site origins (from CLIENT_PUBLIC_URL) plus the Vite dev server */

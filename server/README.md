@@ -10,7 +10,7 @@ Stack: Node.js ≥ 22.12, TypeScript, Express 5, Mongoose 9 (MongoDB Atlas), Zod
 |---|---|---|
 | 1 | Models, availability, pending holds, `services` / `availability` / `bookings` API, tests | done |
 | 2 | Telegram bot: new-booking card, confirm / reject / reschedule / cancel (only `MASTER_TELEGRAM_CHAT_ID`, signed callback data) | done |
-| 3 | Google Calendar: busy time from the artist's calendar, one event per confirmed booking | todo |
+| 3 | Google Calendar: busy time from the artist's calendar, one event per confirmed booking | done |
 | 4 | Client emails (received, confirmed + `.ics`, rejected, rescheduled) in the client's language | todo |
 | 5 | Telegram reminder 24 h before a confirmed visit (`reminderSentAt`) | todo |
 | 6 | Site form: service-aware calendar from the API, required date and time, consent checkbox, Privacy texts | todo |
@@ -23,6 +23,7 @@ npm install
 npm run dev:memory   # API on http://localhost:3000 with a throwaway in-memory MongoDB, services seeded; no .env needed
 npm run dev          # API against MONGODB_URI from .env, restarts on changes
 npm run seed         # insert or update the six services in the database from .env
+npm run google:auth  # one-time: get GOOGLE_REFRESH_TOKEN for the artist's calendar
 npm run telegram:webhook              # point the bot at API_PUBLIC_URL/api/telegram/webhook (after deploy)
 npm run telegram:webhook -- --delete  # remove the webhook
 npm test             # Vitest (starts an in-memory MongoDB replica set; the first run downloads mongod)
@@ -40,7 +41,7 @@ MongoDB must support transactions (any Atlas cluster does; a standalone local `m
 - Monday to Saturday; Sunday is closed. Europe/Rome, including the DST changes.
 - Start times from 08:00 every 30 minutes. The service plus its 30-minute buffer must end by 18:00, so the last start is 16:00 for permanent makeup (90 + 30) and 16:30 for 60-minute services.
 - Bookable from tomorrow up to 90 days ahead (same as the site's date picker).
-- Busy time: confirmed bookings, live pending holds, `BlockedPeriod` documents, and (from phase 3) Google Calendar.
+- Busy time: confirmed bookings, live pending holds, `BlockedPeriod` documents, and the artist's Google Calendar.
 
 ## API
 
@@ -94,6 +95,27 @@ Every new booking arrives in the artist's chat as a card: number, service, date 
 2. Generate `TELEGRAM_WEBHOOK_SECRET`: 32 or more characters from `A-Z a-z 0-9 _ -`, for example `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
 3. Find the artist's chat id: run the bot (step 4), have the artist send `/id` to it, and put the number it answers into `MASTER_TELEGRAM_CHAT_ID`.
 4. Locally: `npm run dev:memory` with these three variables in `.env` runs the bot with long polling, no HTTPS needed (this removes any webhook). In production: deploy, set `API_PUBLIC_URL`, then run `npm run telegram:webhook`.
+
+## Google Calendar (phase 3)
+
+The artist's calendar is the source of outside busy time (spec §8):
+
+- An event she creates by hand blocks that time on the site. Events marked "Free", cancelled events and the event of the booking being moved are ignored; all-day events block the whole day.
+- When she confirms a booking, the server checks the calendar once more, then creates one event: title `Client — Service`, description with phone, email, comment and the booking number, from the start of the visit to the end of the service **plus the 30-minute buffer**. The booking id is both the event id and a private property of the event, so a repeated tap or a retry cannot create a second event.
+- Reschedule moves that event (or creates it for a pending booking); cancel deletes it. If the database then refuses the change, the calendar change is undone.
+- If Google fails during confirm, reschedule or cancel, nothing is changed and the artist sees "Не вдалося звернутися до Google Calendar", so she can tap again. For clients, a Google failure only means the lists fall back to the database (confirm re-checks).
+- Changing an event by hand in Google does not update the booking (spec §8): move bookings through the bot.
+
+### Setup (once)
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → create a project → **APIs & Services → Library** → enable **Google Calendar API**.
+2. **OAuth consent screen** (Google Auth platform): user type **External**; add the artist's Google account as a test user; then **Publish app** (status "In production"). An app left in "Testing" makes the refresh token expire after 7 days. Because only the artist uses it, Google's verification is not needed; she clicks "Advanced → continue" once.
+3. **Credentials → Create credentials → OAuth client ID**, type **Desktop app**. Copy the client id and secret into `server/.env` as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+4. Run `npm run google:auth`. Open the link it prints (the artist signs in with her Google account and allows access to her calendar events). The script prints `GOOGLE_REFRESH_TOKEN=…`; add it to `.env`.
+5. Set `GOOGLE_CALENDAR_ID=primary` (her main calendar), or the id of another calendar of hers (Google Calendar → calendar settings → "Calendar ID").
+6. Start the server: the log says `Google Calendar connected`. If it says the check failed, the token was revoked or expired: repeat step 4.
+
+The four `GOOGLE_*` variables go together; with none of them the server runs without the calendar.
 
 ## How double booking is prevented
 

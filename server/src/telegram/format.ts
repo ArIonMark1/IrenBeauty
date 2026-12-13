@@ -120,4 +120,5 @@ export const FAILURE_TEXT = {
   slot_taken: 'Цей час уже зайнятий.',
   slot_unavailable: 'Цей час недоступний за графіком.',
   same_time: 'Запис уже на цей час.',
+  calendar_failed: 'Не вдалося звернутися до Google Calendar. Нічого не змінено, спробуйте ще раз за хвилину.',
 } as const

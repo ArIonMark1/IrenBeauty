@@ -6,6 +6,7 @@ import { loadEnv, telegramConfig } from '../config/env.js'
 import { startJobs } from '../jobs.js'
 import { logger } from '../logger.js'
 import { createTelegram } from '../telegram/bot.js'
+import { setupCalendar } from '../calendar/index.js'
 
 /*
   npm run dev:memory: runs the API on a throwaway in-memory MongoDB replica set (transactions work),
@@ -18,6 +19,7 @@ await connectDb(replSet.getUri(), 'irenbeauty-dev')
 await seedServices()
 
 const env = loadEnv({ ...process.env, MONGODB_URI: replSet.getUri(), CLIENT_PUBLIC_URL: process.env.CLIENT_PUBLIC_URL ?? 'http://localhost:5173' })
+await setupCalendar(env)
 const tg = telegramConfig(env)
 const telegram = tg ? createTelegram(tg) : null
 

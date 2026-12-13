@@ -4,10 +4,12 @@ import { connectDb, disconnectDb } from './db.js'
 import { startJobs } from './jobs.js'
 import { logger } from './logger.js'
 import { createTelegram } from './telegram/bot.js'
+import { setupCalendar } from './calendar/index.js'
 
 /* Production entry point: npm start (after npm run build) or npm run dev */
 const env = loadEnv()
 await connectDb(env.MONGODB_URI, env.MONGODB_DB)
+await setupCalendar(env)
 
 /* The bot receives updates through the webhook (npm run telegram:webhook sets it) */
 const tg = telegramConfig(env)

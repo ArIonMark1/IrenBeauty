@@ -2,26 +2,14 @@ import type { ClientSession, Types } from 'mongoose'
 import { BlockedPeriod } from '../models/BlockedPeriod.js'
 import { SlotLock } from '../models/SlotLock.js'
 import { MASTER_CALENDAR_ID, SLOT_STEP_MINUTES } from '../config/schedule.js'
+import { getCalendar } from '../calendar/gateway.js'
+import { logger } from '../logger.js'
 import type { Interval } from './slots.js'
 
 /*
   Busy time comes from three places: our own slot locks (confirmed bookings and live pending holds),
-  manual BlockedPeriods, and external calendars (Google Calendar, added in a later phase through
-  registerBusyProvider).
+  manual BlockedPeriods, and the artist's Google Calendar (events she created by hand).
 */
-export interface BusyProvider {
-  busy(range: Interval): Promise<Interval[]>
-}
-
-const providers: BusyProvider[] = []
-
-export function registerBusyProvider(provider: BusyProvider) {
-  providers.push(provider)
-}
-
-export function clearBusyProviders() {
-  providers.length = 0
-}
 
 /* Locks that still hold time: confirmed ones, and pending ones whose hold has not run out */
 export const liveLockFilter = (now: Date) => ({
@@ -57,9 +45,24 @@ export async function loadInternalBusy(
   ]
 }
 
-export async function loadExternalBusy(range: Interval): Promise<Interval[]> {
-  const lists = await Promise.all(providers.map((p) => p.busy(range)))
-  return lists.flat()
+/*
+  Google Calendar busy time. `strict` is for the artist's final checks (confirm, reschedule): a calendar
+  failure throws, so nothing is fixed without looking at the calendar. Lists shown to clients are lenient:
+  if Google is down they fall back to the database, and the artist's confirm step still re-checks.
+*/
+export async function loadExternalBusy(
+  range: Interval,
+  opts: { excludeBookingId?: Types.ObjectId; strict?: boolean } = {},
+): Promise<Interval[]> {
+  const calendar = getCalendar()
+  if (!calendar) return []
+  try {
+    return await calendar.busy(range, opts.excludeBookingId ? { excludeBookingId: String(opts.excludeBookingId) } : {})
+  } catch (err) {
+    if (opts.strict) throw err
+    logger.warn({ errMessage: err instanceof Error ? err.message : String(err) }, 'Google Calendar busy lookup failed; using the database only')
+    return []
+  }
 }
 
 export async function loadBusy(
@@ -67,6 +70,6 @@ export async function loadBusy(
   now: Date,
   opts: { excludeBookingId?: Types.ObjectId } = {},
 ): Promise<Interval[]> {
-  const [internal, external] = await Promise.all([loadInternalBusy(range, now, opts), loadExternalBusy(range)])
+  const [internal, external] = await Promise.all([loadInternalBusy(range, now, opts), loadExternalBusy(range, opts)])
   return [...internal, ...external]
 }

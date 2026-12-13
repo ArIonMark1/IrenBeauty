@@ -2,9 +2,12 @@ import mongoose, { Types } from 'mongoose'
 import { Booking, type BookingAttrs, type BookingStatus } from '../models/Booking.js'
 import { SlotLock } from '../models/SlotLock.js'
 import { BlockedPeriod } from '../models/BlockedPeriod.js'
-import { chunkStarts, overlaps, resolveSlot, timingOf } from '../availability/slots.js'
+import { chunkStarts, overlaps, resolveSlot, timingOf, type ResolvedSlot } from '../availability/slots.js'
 import { loadExternalBusy } from '../availability/busy.js'
 import { MASTER_CALENDAR_ID } from '../config/schedule.js'
+import { CalendarError, getCalendar } from '../calendar/gateway.js'
+import { eventFor } from '../calendar/event.js'
+import { logger } from '../logger.js'
 import { isDuplicateKey, releaseStaleLocks } from './locks.js'
 import { expireBookings } from './expire.js'
 
@@ -23,6 +26,7 @@ export type ActionFailure =
   | 'slot_taken' // the new time overlaps another booking or a block
   | 'slot_unavailable' // the schedule does not allow the new time
   | 'same_time'
+  | 'calendar_failed' // Google Calendar did not answer or refused; nothing was changed
 
 export class ActionError extends Error {
   constructor(readonly reason: ActionFailure) {
@@ -45,6 +49,28 @@ async function load(id: string | Types.ObjectId): Promise<BookingLean> {
   const b = await Booking.findById(id).lean<BookingLean>()
   if (!b) throw new ActionError('not_found')
   return b
+}
+
+/* A failed Google Calendar call becomes a clear failure the artist sees, instead of a half-done change */
+async function viaCalendar<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn()
+  } catch (err) {
+    if (err instanceof CalendarError) {
+      logger.error({ errMessage: err.message }, 'Google Calendar call failed')
+      throw new ActionError('calendar_failed')
+    }
+    throw err
+  }
+}
+
+/* Best effort undo of a calendar change after the database refused the booking change */
+async function undoCalendar(fn: () => Promise<unknown>): Promise<void> {
+  try {
+    await fn()
+  } catch (err) {
+    logger.error({ errMessage: err instanceof Error ? err.message : String(err) }, 'Could not undo a Google Calendar change')
+  }
 }
 
 async function run(fn: (session: mongoose.ClientSession) => Promise<void>): Promise<void> {
@@ -92,32 +118,45 @@ export async function confirmBooking(
       throw new ActionError('expired')
     }
 
-    /* External calendars (Google, phase 3) are re-checked before the booking is fixed */
+    /* The artist's Google Calendar is re-checked right before the booking is fixed (spec §7) */
+    const calendar = getCalendar()
     const range = { start: claimed.startsAt, end: claimed.occupiedEndsAt }
-    const external = await loadExternalBusy(range)
+    const external = await viaCalendar(() => loadExternalBusy(range, { excludeBookingId: bookingId, strict: true }))
     if (external.some((b) => overlaps(range, b))) throw new ActionError('slot_taken')
 
-    /* Phase 3: create or find the Google Calendar event here (idempotent by bookingId) */
+    /* One event per booking: the event id is the booking id, so a retry cannot create a second one */
+    const eventId = calendar ? await viaCalendar(() => calendar.upsertEvent(eventFor(claimed))) : null
 
     const expected = chunkStarts(claimed).length
-    await run(async (session) => {
-      const res = await Booking.updateOne(
-        { _id: bookingId, status: 'pending' },
-        {
-          $set: { status: 'confirmed', holdExpiresAt: null, processingUntil: null },
-          $push: { auditHistory: { at: now, action: 'confirmed', by: 'master' } },
-        },
-        { session },
-      )
-      if (res.modifiedCount !== 1) throw new Abort('wrong_status')
-      const locks = await SlotLock.updateMany(
-        { bookingId, status: 'pending' },
-        { $set: { status: 'confirmed', expiresAt: null } },
-        { session },
-      )
-      /* A lock was taken over after the hold ran out: the time is no longer ours */
-      if (locks.modifiedCount !== expected) throw new Abort('expired')
-    })
+    try {
+      await run(async (session) => {
+        const res = await Booking.updateOne(
+          { _id: bookingId, status: 'pending' },
+          {
+            $set: {
+              status: 'confirmed',
+              holdExpiresAt: null,
+              processingUntil: null,
+              ...(eventId ? { googleCalendarEventId: eventId } : {}),
+            },
+            $push: { auditHistory: { at: now, action: 'confirmed', by: 'master' } },
+          },
+          { session },
+        )
+        if (res.modifiedCount !== 1) throw new Abort('wrong_status')
+        const locks = await SlotLock.updateMany(
+          { bookingId, status: 'pending' },
+          { $set: { status: 'confirmed', expiresAt: null } },
+          { session },
+        )
+        /* A lock was taken over after the hold ran out: the time is no longer ours */
+        if (locks.modifiedCount !== expected) throw new Abort('expired')
+      })
+    } catch (err) {
+      /* The booking was not confirmed, so its event must not stay on the calendar */
+      if (calendar && eventId) await undoCalendar(() => calendar.deleteEvent(String(bookingId)))
+      throw err
+    }
   } catch (err) {
     await Booking.updateOne({ _id: bookingId, status: 'pending' }, { $set: { processingUntil: null } })
     throw err
@@ -132,10 +171,13 @@ async function closeBooking(
   to: BookingStatus,
   action: string,
   now: Date,
+  /* Runs after the status check and before the change (e.g. remove the calendar event) */
+  before?: (b: BookingLean) => Promise<void>,
 ): Promise<BookingLean> {
   const current = await load(id)
   if (current.status === to) return current
   if (current.status !== from) throw new ActionError(current.status === 'expired' ? 'expired' : 'wrong_status')
+  await before?.(current)
   await run(async (session) => {
     const res = await Booking.updateOne(
       { _id: current._id, status: from },
@@ -154,8 +196,16 @@ async function closeBooking(
 /* Reject a pending booking (spec §7 "Відхилення") */
 export const rejectBooking = (id: string, now = new Date()) => closeBooking(id, 'pending', 'rejected', 'rejected', now)
 
-/* Cancel a confirmed booking after talking to the client */
-export const cancelBooking = (id: string, now = new Date()) => closeBooking(id, 'confirmed', 'cancelled', 'cancelled', now)
+/*
+  Cancel a confirmed booking after talking to the client. The calendar event goes first: if Google
+  fails, the booking stays confirmed and the artist can tap again; an event left behind would keep
+  blocking the time on the site.
+*/
+export const cancelBooking = (id: string, now = new Date()) =>
+  closeBooking(id, 'confirmed', 'cancelled', 'cancelled', now, async (b) => {
+    const calendar = getCalendar()
+    if (calendar) await viaCalendar(() => calendar.deleteEvent(String(b._id)))
+  })
 
 /*
   Reschedule (spec §7 "Перенесення"): a pending or confirmed booking moves to a new date and time and
@@ -167,51 +217,74 @@ export async function rescheduleBooking(id: string, date: string, time: string, 
   if (current.status !== 'pending' && current.status !== 'confirmed') {
     throw new ActionError(current.status === 'expired' ? 'expired' : 'wrong_status')
   }
-  const slot = resolveSlot(timingOf(current), date, time, now)
-  if (!slot) throw new ActionError('slot_unavailable')
+  const resolved = resolveSlot(timingOf(current), date, time, now)
+  if (!resolved) throw new ActionError('slot_unavailable')
+  /* A const of the non-null type, so the nested function below keeps the narrowing */
+  const slot: ResolvedSlot = resolved
   if (slot.startsAt.getTime() === current.startsAt.getTime()) throw new ActionError('same_time')
 
-  /* Phase 3: the Google provider must ignore this booking's own event here */
+  /* The booking's own calendar event is ignored: moving onto part of its old time is fine */
+  const calendar = getCalendar()
   const range = { start: slot.startsAt, end: slot.occupiedEndsAt }
-  const external = await loadExternalBusy(range)
+  const external = await viaCalendar(() => loadExternalBusy(range, { excludeBookingId: current._id, strict: true }))
   if (external.some((b) => overlaps(range, b))) throw new ActionError('slot_taken')
 
+  /* Move (or create, for a pending booking) the event first; undo it if the database then refuses */
+  const eventId = calendar
+    ? await viaCalendar(() => calendar.upsertEvent(eventFor({ ...current, startsAt: slot.startsAt, occupiedEndsAt: slot.occupiedEndsAt })))
+    : null
+
   const chunks = chunkStarts(slot)
-  await run(async (session) => {
-    await releaseStaleLocks(chunks, now, session)
-    const blocked = await BlockedPeriod.exists({ startsAt: { $lt: slot.occupiedEndsAt }, endsAt: { $gt: slot.startsAt } }).session(session)
-    if (blocked) throw new Abort('slot_taken')
-
-    const res = await Booking.updateOne(
-      { _id: current._id, status: current.status, startsAt: current.startsAt },
-      {
-        $set: {
-          status: 'confirmed',
-          startsAt: slot.startsAt,
-          appointmentEndsAt: slot.appointmentEndsAt,
-          occupiedEndsAt: slot.occupiedEndsAt,
-          holdExpiresAt: null,
-          processingUntil: null,
-          reminderSentAt: null,
-        },
-        $push: { auditHistory: { at: now, action: 'rescheduled', by: 'master', from: current.startsAt, to: slot.startsAt } },
-      },
-      { session },
-    )
-    if (res.modifiedCount !== 1) throw new Abort('busy')
-
-    await SlotLock.deleteMany({ bookingId: current._id }, { session })
-    await SlotLock.insertMany(
-      chunks.map((slotStartsAt) => ({
-        calendarId: MASTER_CALENDAR_ID,
-        bookingId: current._id,
-        slotStartsAt,
-        status: 'confirmed',
-        expiresAt: null,
-      })),
-      { session },
-    )
-  })
-  /* Phase 3: move the Google Calendar event; phase 4: email the client the new time with .ics */
+  try {
+    await moveBooking()
+  } catch (err) {
+    if (calendar && eventId) {
+      await undoCalendar(() =>
+        current.googleCalendarEventId ? calendar.upsertEvent(eventFor(current)) : calendar.deleteEvent(String(current._id)),
+      )
+    }
+    throw err
+  }
   return load(current._id)
+
+  /* Phase 4: email the client the new time with an updated .ics */
+
+  async function moveBooking() {
+    await run(async (session) => {
+      await releaseStaleLocks(chunks, now, session)
+      const blocked = await BlockedPeriod.exists({ startsAt: { $lt: slot.occupiedEndsAt }, endsAt: { $gt: slot.startsAt } }).session(session)
+      if (blocked) throw new Abort('slot_taken')
+
+      const res = await Booking.updateOne(
+        { _id: current._id, status: current.status, startsAt: current.startsAt },
+        {
+          $set: {
+            status: 'confirmed',
+            startsAt: slot.startsAt,
+            appointmentEndsAt: slot.appointmentEndsAt,
+            occupiedEndsAt: slot.occupiedEndsAt,
+            holdExpiresAt: null,
+            processingUntil: null,
+            reminderSentAt: null,
+            ...(eventId ? { googleCalendarEventId: eventId } : {}),
+          },
+          $push: { auditHistory: { at: now, action: 'rescheduled', by: 'master', from: current.startsAt, to: slot.startsAt } },
+        },
+        { session },
+      )
+      if (res.modifiedCount !== 1) throw new Abort('busy')
+
+      await SlotLock.deleteMany({ bookingId: current._id }, { session })
+      await SlotLock.insertMany(
+        chunks.map((slotStartsAt) => ({
+          calendarId: MASTER_CALENDAR_ID,
+          bookingId: current._id,
+          slotStartsAt,
+          status: 'confirmed',
+          expiresAt: null,
+        })),
+        { session },
+      )
+    })
+  }
 }
