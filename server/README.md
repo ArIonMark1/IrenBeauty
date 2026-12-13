@@ -20,7 +20,7 @@ Stack: Node.js ≥ 22.12, TypeScript, Express 5, Mongoose 9 (MongoDB Atlas), Zod
 
 ```powershell
 npm install
-npm run dev:memory   # API on http://localhost:3000 with a throwaway in-memory MongoDB, services seeded; no .env needed
+npm run dev:memory   # API on http://localhost:3000 with a throwaway in-memory MongoDB, services seeded; no .env needed; prints a mongodb:// line for Compass / mongosh (port changes on every start)
 npm run dev          # API against MONGODB_URI from .env, restarts on changes
 npm run seed         # insert or update the six services in the database from .env
 npm run google:auth  # one-time: get GOOGLE_REFRESH_TOKEN for the artist's calendar

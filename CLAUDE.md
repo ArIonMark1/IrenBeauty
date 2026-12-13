@@ -29,7 +29,7 @@ Tests live in `tests/` (config `playwright.config.ts`, own `tsconfig.tests.json`
 Booking API (separate package, run from `server/`):
 
 ```powershell
-npm run dev:memory   # API on :3000 with in-memory MongoDB + seeded services, no .env needed
+npm run dev:memory   # API on :3000 with in-memory MongoDB + seeded services, no .env needed; prints the Compass connection line (random port; local :27017 is another project's MongoDB)
 npm test             # Vitest + Supertest on an in-memory replica set
 npm run typecheck    # tsc --noEmit (root ESLint ignores server/)
 ```

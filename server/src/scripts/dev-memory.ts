@@ -24,7 +24,12 @@ const tg = telegramConfig(env)
 const telegram = tg ? createTelegram(tg) : null
 
 const app = createApp({ env, telegram, telegramWebhook: false })
-const server = app.listen(env.PORT, () => logger.info({ port: env.PORT, telegram: Boolean(telegram) }, 'Booking API (in-memory MongoDB) listening'))
+const server = app.listen(env.PORT, () => {
+  logger.info({ port: env.PORT, telegram: Boolean(telegram) }, 'Booking API (in-memory MongoDB) listening')
+  /* Plain text, not a log record: the port changes on every start, and this line is meant to be copied into Compass or mongosh */
+  const port = new URL(replSet.getUri()).port
+  console.log(`\nMongoDB for Compass (database irenbeauty-dev, gone when this process stops):\n  mongodb://127.0.0.1:${port}/irenbeauty-dev?directConnection=true\n`)
+})
 const jobs = startJobs(telegram?.notifier ?? null)
 if (telegram) void telegram.bot.start({ drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] })
 
