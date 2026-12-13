@@ -107,9 +107,11 @@ Phase 2 is done: every booking arrives in the artist's Telegram as a card with b
 
 Phase 3 is done: a manual event in the artist's Google Calendar blocks that time on the site, and a confirmed booking creates exactly one calendar event (moved on reschedule, deleted on cancel).
 
+Phase 4 is done: the client gets emails through Resend in the language she used on the site (request received, booking confirmed with `.ics`, time not available, booking moved with an updated `.ics`), each sent once, with retries for failed sends.
+
 The site form is connected to the API (see above).
 
-Next phases: client emails with `.ics`, 24-hour reminders, deployment.
+Next phases: 24-hour reminders for the artist, deployment (with a verified sender domain in Resend).
 
 ## Design notes
 

@@ -211,7 +211,7 @@ const uk: Dict = {
     updated: 'Оновлено: 13 грудня 2026',
     paragraphs: [
       'Сайт не використовує cookies, аналітику чи рекламні трекери. У вашому браузері він запам’ятовує лише вибрану мову. Шрифти завантажуються з цього ж сайту. Відео в блоці «Процедури на відео» показує плеєр Instagram, на який поширюється політика конфіденційності Meta.',
-      'Ім’я, телефон, email, послуга, дата й час візиту та коментар, які ви вказуєте у формі запису, зберігаються на сервері онлайн-запису цього сайту. Майстер отримує заявку повідомленням у Telegram, а підтверджений візит потрапляє в її Google Календар. Ці дані потрібні лише для того, щоб записати вас і зв’язатися з вами щодо візиту. Нікому іншому вони не передаються, а видалити їх можна на ваше прохання через будь-який контакт на сайті. Перехід у WhatsApp, Telegram чи Instagram відбувається тільки після вашого натискання; далі діють правила відповідного сервісу.',
+      'Ім’я, телефон, email, послуга, дата й час візиту та коментар, які ви вказуєте у формі запису, зберігаються на сервері онлайн-запису цього сайту. Майстер отримує заявку повідомленням у Telegram, а підтверджений візит потрапляє в її Google Календар. Листи про стан заявки приходять на вказаний email через поштовий сервіс Resend. Ці дані потрібні лише для того, щоб записати вас і зв’язатися з вами щодо візиту. Нікому іншому вони не передаються, а видалити їх можна на ваше прохання через будь-який контакт на сайті. Перехід у WhatsApp, Telegram чи Instagram відбувається тільки після вашого натискання; далі діють правила відповідного сервісу.',
     ],
     back: 'На головну',
   },
@@ -362,7 +362,7 @@ const en: Dict = {
     updated: 'Updated: 13 December 2026',
     paragraphs: [
       'This site uses no cookies, analytics or advertising trackers. The only thing it remembers in your browser is your chosen language. Fonts are loaded from this site itself. Videos in the “Treatments on video” section are shown in the Instagram player, which is covered by Meta’s privacy policy.',
-      'The name, phone number, email, treatment, date and time of the visit and the comment you enter in the booking form are stored on this site’s booking server. The artist receives the request as a Telegram message, and a confirmed visit is added to her Google Calendar. The data is used only to book your visit and contact you about it. It is not shared with anyone else, and you can ask for it to be deleted through any contact on this site. WhatsApp, Telegram or Instagram open only when you tap them; from then on, that service’s own rules apply.',
+      'The name, phone number, email, treatment, date and time of the visit and the comment you enter in the booking form are stored on this site’s booking server. The artist receives the request as a Telegram message, and a confirmed visit is added to her Google Calendar. Emails about your booking reach the address you give through the Resend email service. The data is used only to book your visit and contact you about it. It is not shared with anyone else, and you can ask for it to be deleted through any contact on this site. WhatsApp, Telegram or Instagram open only when you tap them; from then on, that service’s own rules apply.',
     ],
     back: 'Back to home',
   },
@@ -513,7 +513,7 @@ const it: Dict = {
     updated: 'Aggiornata il 13 dicembre 2026',
     paragraphs: [
       'Il sito non usa cookie, strumenti di analisi o tracker pubblicitari. Nel tuo browser ricorda solo la lingua scelta. I caratteri tipografici vengono caricati da questo stesso sito. I video della sezione «Trattamenti in video» sono mostrati tramite il player di Instagram, soggetto all’informativa sulla privacy di Meta.',
-      'Il nome, il numero di telefono, l’email, il trattamento, la data e l’orario della visita e il commento che inserisci nel modulo di prenotazione vengono conservati sul server di prenotazione del sito. La specialista riceve la richiesta come messaggio Telegram e la visita confermata viene aggiunta al suo Google Calendar. I dati servono solo a fissare l’appuntamento e a ricontattarti. Non vengono condivisi con nessun altro e puoi chiederne la cancellazione tramite uno qualsiasi dei contatti del sito. WhatsApp, Telegram o Instagram si aprono solo quando li tocchi tu; da quel momento valgono le regole del rispettivo servizio.',
+      'Il nome, il numero di telefono, l’email, il trattamento, la data e l’orario della visita e il commento che inserisci nel modulo di prenotazione vengono conservati sul server di prenotazione del sito. La specialista riceve la richiesta come messaggio Telegram e la visita confermata viene aggiunta al suo Google Calendar. Le email sullo stato della prenotazione arrivano all’indirizzo indicato tramite il servizio di invio Resend. I dati servono solo a fissare l’appuntamento e a ricontattarti. Non vengono condivisi con nessun altro e puoi chiederne la cancellazione tramite uno qualsiasi dei contatti del sito. WhatsApp, Telegram o Instagram si aprono solo quando li tocchi tu; da quel momento valgono le regole del rispettivo servizio.',
     ],
     back: 'Torna alla home',
   },

@@ -37,6 +37,12 @@ const EnvSchema = z.object({
       if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'required with the other GOOGLE_* variables' })
     }
   }
+  /* Client emails need the key and the sender together */
+  if (Boolean(env.EMAIL_PROVIDER_API_KEY) !== Boolean(env.EMAIL_FROM)) {
+    for (const name of ['EMAIL_PROVIDER_API_KEY', 'EMAIL_FROM'] as const) {
+      if (!env[name]) ctx.addIssue({ code: 'custom', path: [name], message: 'required with the other EMAIL_* variable' })
+    }
+  }
   /* The bot needs all three Telegram variables together */
   if (env.TELEGRAM_BOT_TOKEN) {
     for (const name of ['MASTER_TELEGRAM_CHAT_ID', 'TELEGRAM_WEBHOOK_SECRET'] as const) {
@@ -73,6 +79,17 @@ export function googleConfig(env: Env): { clientId: string; clientSecret: string
   const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret, GOOGLE_REFRESH_TOKEN: refreshToken, GOOGLE_CALENDAR_ID: calendarId } = env
   if (!clientId || !clientSecret || !refreshToken || !calendarId) return null
   return { clientId, clientSecret, refreshToken, calendarId }
+}
+
+/* Resend settings, or null when client emails are not configured */
+export function emailConfig(env: Env): { apiKey: string; from: string } | null {
+  if (!env.EMAIL_PROVIDER_API_KEY || !env.EMAIL_FROM) return null
+  return { apiKey: env.EMAIL_PROVIDER_API_KEY, from: env.EMAIL_FROM }
+}
+
+/* The first CLIENT_PUBLIC_URL entry as written (with its path): the site address used in client emails */
+export function siteUrl(env: Pick<Env, 'CLIENT_PUBLIC_URL'>): string {
+  return (env.CLIENT_PUBLIC_URL.split(',')[0] ?? '').trim()
 }
 
 /* The site origins (from CLIENT_PUBLIC_URL) plus the Vite dev server */

@@ -20,6 +20,25 @@ const auditEntrySchema = new Schema(
   { _id: false },
 )
 
+/* Client emails (spec §9). One entry per email, keyed so a repeat (double tap, retry) never sends twice */
+export const EMAIL_KINDS = ['received', 'confirmed', 'rejected', 'rescheduled'] as const
+export type EmailKind = (typeof EMAIL_KINDS)[number]
+
+const emailLogSchema = new Schema(
+  {
+    /* kind plus the visit start it was about, e.g. "rescheduled:2026-12-16T12:00:00.000Z" */
+    key: { type: String, required: true },
+    kind: { type: String, enum: EMAIL_KINDS, required: true },
+    /* sending: claimed by a sender; failed: the retry job picks it up; sent: done; dropped: outdated, never sent */
+    status: { type: String, enum: ['sending', 'sent', 'failed', 'dropped'], required: true },
+    attempts: { type: Number, required: true, default: 0 },
+    /* Last attempt (claim) */
+    at: { type: Date, required: true },
+    sentAt: { type: Date, default: null },
+  },
+  { _id: false },
+)
+
 const bookingSchema = new Schema(
   {
     serviceId: { type: Schema.Types.ObjectId, ref: 'Service', required: true },
@@ -44,12 +63,15 @@ const bookingSchema = new Schema(
     reminderSentAt: { type: Date, default: null },
     locale: { type: String, enum: LOCALES, required: true },
     auditHistory: { type: [auditEntrySchema], default: [] },
+    emails: { type: [emailLogSchema], default: [] },
   },
   { timestamps: true },
 )
 
 bookingSchema.index({ status: 1, holdExpiresAt: 1 })
 bookingSchema.index({ status: 1, startsAt: 1 })
+/* The retry job looks for failed or stuck emails */
+bookingSchema.index({ 'emails.status': 1 })
 
 export type BookingAttrs = InferSchemaType<typeof bookingSchema>
 export type BookingDoc = HydratedDocument<BookingAttrs>

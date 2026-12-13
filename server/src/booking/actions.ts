@@ -8,6 +8,7 @@ import { MASTER_CALENDAR_ID } from '../config/schedule.js'
 import { CalendarError, getCalendar } from '../calendar/gateway.js'
 import { eventFor } from '../calendar/event.js'
 import { logger } from '../logger.js'
+import { emailClient } from '../email/notify.js'
 import { isDuplicateKey, releaseStaleLocks } from './locks.js'
 import { expireBookings } from './expire.js'
 
@@ -161,6 +162,8 @@ export async function confirmBooking(
     await Booking.updateOne({ _id: bookingId, status: 'pending' }, { $set: { processingUntil: null } })
     throw err
   }
+  /* Spec §7 step 6: confirmation email with .ics; sent in the background */
+  emailClient('confirmed', bookingId)
   return { booking: await load(bookingId), already: false }
 }
 
@@ -194,7 +197,12 @@ async function closeBooking(
 }
 
 /* Reject a pending booking (spec §7 "Відхилення") */
-export const rejectBooking = (id: string, now = new Date()) => closeBooking(id, 'pending', 'rejected', 'rejected', now)
+export async function rejectBooking(id: string, now = new Date()): Promise<BookingLean> {
+  const b = await closeBooking(id, 'pending', 'rejected', 'rejected', now)
+  /* Spec §7: a neutral "the time is not available" email; a repeat tap finds it already sent */
+  emailClient('rejected', b._id)
+  return b
+}
 
 /*
   Cancel a confirmed booking after talking to the client. The calendar event goes first: if Google
@@ -245,9 +253,9 @@ export async function rescheduleBooking(id: string, date: string, time: string, 
     }
     throw err
   }
+  /* Spec §7 step 5: the new time with an updated .ics */
+  emailClient('rescheduled', current._id)
   return load(current._id)
-
-  /* Phase 4: email the client the new time with an updated .ics */
 
   async function moveBooking() {
     await run(async (session) => {

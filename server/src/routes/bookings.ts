@@ -6,6 +6,7 @@ import type { MasterNotifier } from '../telegram/bot.js'
 import { LOCALES } from '../models/Booking.js'
 import { AppError } from '../http/errors.js'
 import { logger } from '../logger.js'
+import { emailClient } from '../email/notify.js'
 
 /* Same rule as the phone field on the site (Contact.tsx) */
 const PHONE_RE = /^\+?[0-9\s()-]{7,20}$/
@@ -62,6 +63,9 @@ export function bookingsRouter(opts: { holdMinutes: number; limiter: RequestHand
         throw new AppError('notify_failed', 502)
       }
     }
+
+    /* "Request received" (spec §6 step 9), only once the artist has the card */
+    emailClient('received', booking._id)
 
     res.status(201).json({
       ok: true,

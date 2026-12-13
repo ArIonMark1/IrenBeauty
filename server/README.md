@@ -11,7 +11,7 @@ Stack: Node.js ≥ 22.12, TypeScript, Express 5, Mongoose 9 (MongoDB Atlas), Zod
 | 1 | Models, availability, pending holds, `services` / `availability` / `bookings` API, tests | done |
 | 2 | Telegram bot: new-booking card, confirm / reject / reschedule / cancel (only `MASTER_TELEGRAM_CHAT_ID`, signed callback data) | done |
 | 3 | Google Calendar: busy time from the artist's calendar, one event per confirmed booking | done |
-| 4 | Client emails (received, confirmed + `.ics`, rejected, rescheduled) in the client's language | todo |
+| 4 | Client emails (received, confirmed + `.ics`, rejected, rescheduled) in the client's language | done |
 | 5 | Telegram reminder 24 h before a confirmed visit (`reminderSentAt`) | todo |
 | 6 | Site form: service-aware calendar from the API, required date and time, consent checkbox, Privacy texts | done |
 | 7 | Deployment (Atlas, Render or Railway, Telegram webhook) and a full test booking | todo |
@@ -116,6 +116,29 @@ The artist's calendar is the source of outside busy time (spec §8):
 6. Start the server: the log says `Google Calendar connected`. If it says the check failed, the token was revoked or expired: repeat step 4.
 
 The four `GOOGLE_*` variables go together; with none of them the server runs without the calendar.
+
+## Client emails (phase 4)
+
+Clients get an email in the language they used on the site (spec §9), sent through Resend (`src/email/`):
+
+| Email | When | Attachment |
+|---|---|---|
+| Request received (status: waiting for the artist) | the booking is created and the artist has the Telegram card | none |
+| Booking confirmed (with duration and the artist's contacts) | the artist confirms | `.ics` |
+| The time you chose is not available (link back to the site) | the artist rejects | none |
+| Your booking has moved | the artist reschedules | updated `.ics` |
+
+- The `.ics` holds the procedure only, without the 30-minute buffer. Its UID is the booking id and SEQUENCE grows with each reschedule, so calendar apps update the visit instead of adding a second one.
+- No duplicates: each email is claimed in `booking.emails` under a key (kind + visit start) before it is sent, and Resend gets the same key as its idempotency key. A repeated tap finds the email already claimed.
+- Emails go out in the background, so Telegram buttons and the form do not wait for Resend. A failed email is retried every 5 minutes (node-cron), up to 5 attempts within 24 hours, and only while it still matches the booking: a "confirmed" email that failed before a reschedule is dropped, not sent late.
+- Cancel and expiry send no email (not in the spec).
+- Service names come from `SERVICE_TITLES` and the contacts from `STUDIO` in `src/config/studio.ts`; keep both in step with the site's translations.
+
+### Setup
+
+1. Create an account at [resend.com](https://resend.com) and an API key (**API Keys → Create**, permission "Sending access"). Put it into `.env` as `EMAIL_PROVIDER_API_KEY`.
+2. Set `EMAIL_FROM`, e.g. `IrenBeauty <booking@your-domain.it>`. The domain must be verified in Resend (**Domains → Add**, then the SPF and DKIM DNS records). Until there is a domain, `IrenBeauty <onboarding@resend.dev>` works, but Resend then delivers only to the address of the Resend account itself, which is enough for testing.
+3. Start the server: the log says `Client emails via Resend enabled`. Both variables go together; without them clients get no emails and booking works as before.
 
 ## How double booking is prevented
 

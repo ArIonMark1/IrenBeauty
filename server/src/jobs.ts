@@ -2,6 +2,7 @@ import { schedule, type ScheduledTask } from 'node-cron'
 import { expirePending } from './booking/expire.js'
 import type { MasterNotifier } from './telegram/bot.js'
 import { logger } from './logger.js'
+import { retryFailedEmails } from './email/notify.js'
 
 const errMessage = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
@@ -32,5 +33,14 @@ export function startJobs(notifier: MasterNotifier | null): ScheduledTask[] {
       logger.error({ errMessage: errMessage(err) }, 'Expiry job failed')
     }
   })
-  return [expiry]
+  /* Client emails the provider refused or that timed out (spec §9) */
+  const emails = schedule('*/5 * * * *', async () => {
+    try {
+      const sent = await retryFailedEmails()
+      if (sent > 0) logger.info({ count: sent }, 'Retried client emails sent')
+    } catch (err) {
+      logger.error({ errMessage: errMessage(err) }, 'Email retry job failed')
+    }
+  })
+  return [expiry, emails]
 }
