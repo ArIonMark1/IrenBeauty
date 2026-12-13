@@ -33,6 +33,17 @@ export default function DateTimeField({ enabled, date, time, onDate, onTime, ava
   /* Paging range and displayed month; set each time the calendar opens */
   const [view, setView] = useState<{ first: Date; last: Date; month: Date } | null>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const restoreFocus = useRef(false)
+
+  /*
+    Focus returns to the button only after the popover is gone. Doing it in the Escape handler raced with
+    the calendar's autoFocus (the lazy chunk can finish loading right then) and left focus on the page body.
+  */
+  useEffect(() => {
+    if (open || !restoreFocus.current) return
+    restoreFocus.current = false
+    triggerRef.current?.focus()
+  }, [open, triggerRef])
 
   /* Close on Escape (focus goes back to the button) and on a click outside the field */
   useEffect(() => {
@@ -40,8 +51,8 @@ export default function DateTimeField({ enabled, date, time, onDate, onTime, ava
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.preventDefault()
+      restoreFocus.current = true
       setOpen(false)
-      triggerRef.current?.focus()
     }
     const onPointer = (e: PointerEvent) => {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false)

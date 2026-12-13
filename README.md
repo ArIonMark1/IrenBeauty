@@ -113,6 +113,8 @@ The site form is connected to the API (see above).
 
 Next phases: 24-hour reminders for the artist, deployment (with a verified sender domain in Resend).
 
+Before go-live the Telegram bot, the Google consent and the Resend account must move from the developer to the artist; the steps are in [`server/README.md`](server/README.md#handover-to-the-artist).
+
 ## Design notes
 
 - **Palette and tokens:** defined in `src/index.css` (`--primary`, `--bg`, `--on-dark`, fonts and so on).
@@ -135,7 +137,10 @@ Next phases: 24-hour reminders for the artist, deployment (with a verified sende
 
 ## TODO
 
-1. **Booking:** finish the remaining phases of the booking API (`server/`) and deploy it, then set `VITE_BOOKING_API` for the GitHub Pages build. Until then the form on the published site cannot load free times.
+1. **Booking:** finish the remaining phases of the booking API (`server/`: 24-hour reminder, deployment) and deploy it, then set `VITE_BOOKING_API` for the GitHub Pages build. Until then the form on the published site cannot load free times.
+   - **Handover:** move the Telegram bot, the Google Cloud project and consent and the Resend account to the artist (see `server/README.md`).
+   - **Domain:** the artist has none yet, so clients cannot receive emails (Resend's test sender reaches only the account owner). Buy a domain and verify it in Resend (SPF and DKIM).
+   - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking or when a request expires after 30 minutes; decide whether to add them.
 2. **Reviews:** `reviews.items` now holds 7 real client messages (uk: original wording, en/it: translations). The `procedure` field is optional and currently unused. Add more reviews in all three languages; get the clients' consent to publish their messages and names.
 3. **Reels 1 and 4** point to the same video (`DcLvyG_ovYh`). Confirm whether one should be different.
 4. **Safari** has not been tested.

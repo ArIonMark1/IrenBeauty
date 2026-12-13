@@ -140,6 +140,19 @@ Clients get an email in the language they used on the site (spec §9), sent thro
 2. Set `EMAIL_FROM`, e.g. `IrenBeauty <booking@your-domain.it>`. The domain must be verified in Resend (**Domains → Add**, then the SPF and DKIM DNS records). Until there is a domain, `IrenBeauty <onboarding@resend.dev>` works, but Resend then delivers only to the address of the Resend account itself, which is enough for testing.
 3. Start the server: the log says `Client emails via Resend enabled`. Both variables go together; without them clients get no emails and booking works as before.
 
+## Handover to the artist
+
+During development the Telegram bot, the Google Cloud project, the Google consent and the Resend account belong to the developer. Before go-live each one must end up under the artist's own account, so she can rotate keys and keep working without the developer. The code does not change; only the values and the account owners do. Never pass secrets in chat or commit them.
+
+| Service | Where it lives | Handover |
+|---|---|---|
+| Telegram bot | @BotFather of whoever ran `/newbot` | The artist creates her own bot (or the developer creates it and she takes over the BotFather account), sends it `/start` and `/id`; the answer is her `MASTER_TELEGRAM_CHAT_ID`. Set a new `TELEGRAM_WEBHOOK_SECRET` (old card buttons stop working, so check that no booking is pending) and run `npm run telegram:webhook`. The old token is revoked with `/revoke`. |
+| Google Calendar | Cloud project and OAuth client of the developer; the refresh token belongs to the account that consented | Run `npm run google:auth` while signed in **as the artist** (the refresh token is tied to her primary calendar, `GOOGLE_CALENDAR_ID=primary`). Make her an Owner of the Cloud project and rotate the client secret, then the developer leaves the project and removes the old grant at myaccount.google.com/permissions. |
+| Resend | Account and API key of whoever registered | The artist takes the account over (her email, password, 2FA) and creates her own API key; the developer's key is deleted. A sender domain must belong to her (SPF and DKIM at her registrar). |
+| API host and MongoDB Atlas | Created at deploy | Created under the artist's account before go-live; all variables above are entered in the host's settings. |
+
+Until she has a domain, `EMAIL_FROM=IrenBeauty <onboarding@resend.dev>` delivers only to the email of the Resend account owner, so clients receive no mail. After the switch check the log lines `Google Calendar connected` and `Client emails via Resend enabled`, make one test booking (card in her Telegram, one event in her calendar, email at the test address), and confirm that an old card button answers with an error.
+
 ## How double booking is prevented
 
 A booking occupies its service time plus the buffer. That time is cut into 30-minute chunks, and each chunk gets a `SlotLock` document. `SlotLock` has a unique index on `(calendarId, slotStartsAt)`. The booking and its locks are written in one transaction, so of two requests that touch the same chunk only one can commit; the other gets `409 slot_taken`.
