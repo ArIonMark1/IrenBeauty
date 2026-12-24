@@ -65,7 +65,7 @@ describe('client emails', () => {
     await confirmBooking(id)
     await confirmBooking(id) // repeated tap
     await emailsSettled()
-    expect(mail.subjects).toEqual([expect.stringMatching(/^Request received/), expect.stringMatching(/^Booking confirmed: Permanent makeup, /)])
+    expect(mail.subjects).toEqual([expect.stringMatching(/^Request received/), expect.stringMatching(/^Appointment confirmed: Permanent makeup, /)])
     const e = mail.sent[1]!
     expect(e.text).toContain('Duration: 90 min')
     expect(e.attachments![0]!.filename).toBe('irenbeauty.ics')
@@ -96,7 +96,7 @@ describe('client emails', () => {
     await emailsSettled()
     expect(mail.sent).toHaveLength(3)
     const e = mail.sent[2]!
-    expect(e.subject).toMatch(/^Prenotazione spostata: /)
+    expect(e.subject).toMatch(/^Appuntamento spostato: /)
     expect(e.text).toContain('14:00')
     expect(icsOf(2)).toContain(`UID:${id}@irenbeauty`)
     expect(icsOf(2)).toContain('SEQUENCE:1')
@@ -133,7 +133,7 @@ describe('client emails', () => {
     await rescheduleBooking(id, date, '14:00')
     await emailsSettled()
     await retryFailedEmails()
-    expect(mail.sent.map((e) => e.subject.split(':')[0])).toEqual(['Richiesta ricevuta', 'Prenotazione spostata'])
+    expect(mail.sent.map((e) => e.subject.split(':')[0])).toEqual(['Richiesta ricevuta', 'Appuntamento spostato'])
     const kinds = (await Booking.findById(id).lean())!.emails.map((x) => [x.kind, x.status])
     expect(kinds).toEqual([['received', 'sent'], ['confirmed', 'dropped'], ['rescheduled', 'sent']])
   })

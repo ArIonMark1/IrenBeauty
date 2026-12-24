@@ -1,11 +1,12 @@
-import { test, expect, LANGS, openSite, scrollThrough } from './fixtures'
+import type { Page } from '@playwright/test'
+import { test, expect, LANGS, openSite, scrollThrough, settleLayout } from './fixtures'
 
 /*
   Верстка: те саме перевіряється на трьох ширинах (desktop 1440, tablet 820, mobile 390)
   і в усіх трьох мовах (італійські й українські рядки довші за англійські, на них верстка ламається першою).
 */
 
-const SECTIONS = ['home', 'needs', 'services', 'cases', 'about', 'process', 'reviews', 'prices', 'portfolio', 'faq', 'contact', 'booking']
+const SECTIONS = ['home', 'needs', 'services', 'cases', 'about', 'certificates', 'reviews', 'portfolio', 'process', 'prices', 'faq', 'contact', 'booking']
 
 for (const lang of LANGS) {
   test.describe(`мова ${lang}`, () => {
@@ -15,6 +16,8 @@ for (const lang of LANGS) {
 
     test('усі блоки лендінгу на місці, помилок у консолі немає', async ({ page, problems }) => {
       for (const id of SECTIONS) await expect(page.locator(`#${id}`), `#${id}`).toHaveCount(1)
+      const order = await page.evaluate((ids) => [...document.querySelectorAll('[id]')].map((el) => el.id).filter((id) => ids.includes(id)), SECTIONS)
+      expect(order, 'порядок блоків з ТЗ').toEqual(SECTIONS)
       await expect(page.locator('footer.site-footer')).toHaveCount(1)
       await scrollThrough(page)
       expect(problems).toEqual([])
@@ -51,6 +54,11 @@ for (const lang of LANGS) {
       expect(offenders).toEqual([])
     })
 
+    test('сусідні блоки не наїжджають один на одного, вміст не виходить за рамки', async ({ page }) => {
+      await scrollThrough(page)
+      expect(await layoutProblems(page)).toEqual([])
+    })
+
     test('футер: списки не виходять за межі своїх колонок', async ({ page }) => {
       const footer = page.locator('footer.site-footer')
       await footer.scrollIntoViewIfNeeded()
@@ -77,6 +85,24 @@ for (const lang of LANGS) {
           .map((img) => img.getAttribute('src') ?? '(без src)'),
       )
       expect(broken).toEqual([])
+    })
+
+    test('сертифікати: однакові картки, назви й дати на одних лініях', async ({ page }, info) => {
+      await scrollThrough(page)
+      const deck = info.project.name !== 'desktop'
+      await expect(page.locator('.cert-deck')).toHaveCount(deck ? 1 : 0)
+      const cards = await page.locator('.cert-card').evaluateAll((els) => els.map((el) => {
+        const box = (node: Element) => ({ w: (node as HTMLElement).offsetWidth, h: (node as HTMLElement).offsetHeight, top: (node as HTMLElement).getBoundingClientRect().top })
+        return { card: box(el), photo: box(el.querySelector('.cert-photo')!), title: box(el.querySelector('h3')!), date: box(el.querySelector('.cert-date')!) }
+      }))
+      expect(cards).toHaveLength(5)
+      const spread = (values: number[]) => Math.max(...values) - Math.min(...values)
+      for (const get of [(c: typeof cards[0]) => c.card.w, (c: typeof cards[0]) => c.card.h, (c: typeof cards[0]) => c.photo.w, (c: typeof cards[0]) => c.photo.h]) {
+        expect(spread(cards.map(get))).toBeLessThanOrEqual(1)
+      }
+      if (deck) return
+      expect(spread(cards.map((c) => c.title.top))).toBeLessThanOrEqual(1)
+      expect(spread(cards.map((c) => c.date.top))).toBeLessThanOrEqual(1)
     })
 
     test('доступність: один h1, у посилань і кнопок є назва, поля форми мають підписи', async ({ page }) => {
@@ -107,6 +133,37 @@ for (const lang of LANGS) {
   })
 }
 
+/* Sections stacked without overlap; text, buttons and photos inside their section; text inside its card */
+function layoutProblems(page: Page) {
+  return page.evaluate(() => {
+    const bad: string[] = []
+    const name = (el: Element) => `${el.tagName.toLowerCase()}.${el.className} «${el.textContent?.trim().slice(0, 30)}»`
+    const outside = (el: Element, box: Element) => {
+      const a = el.getBoundingClientRect(), b = box.getBoundingClientRect()
+      return a.width > 0 && a.height > 0 && (a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1)
+    }
+    const blocks = [...document.querySelectorAll('main > section, main > footer')]
+    blocks.slice(1).forEach((el, i) => {
+      if (el.getBoundingClientRect().top < blocks[i].getBoundingClientRect().bottom - 1) bad.push(`overlap: #${blocks[i].id} / #${el.id}`)
+    })
+    for (const block of blocks) {
+      /* the video block moves content out of view on purpose */
+      if (block.id === 'portfolio') continue
+      for (const el of block.querySelectorAll('h1, h2, h3, p, a, button, img, dt, dd')) {
+        if (el.closest('.form-trap, [inert], [aria-hidden="true"], dialog, details:not([open])')) continue
+        if (outside(el, block)) bad.push(`outside #${block.id}: ${name(el)}`)
+      }
+    }
+    for (const card of document.querySelectorAll('.card, .booking-form, .case-label, .review, .about-detail, .cert-card')) {
+      if (card.closest('[inert]')) continue
+      for (const el of card.querySelectorAll('h2, h3, p, a, button, blockquote, label, input, select, img')) {
+        if (!el.closest('.form-trap') && outside(el, card)) bad.push(`outside card ${card.className}: ${name(el)}`)
+      }
+    }
+    return bad.slice(0, 10)
+  })
+}
+
 test('<html lang> і title збігаються з мовою сайту', async ({ page }) => {
   for (const lang of LANGS) {
     await page.goto('')
@@ -121,17 +178,19 @@ test('<html lang> і title збігаються з мовою сайту', async
 test.describe('ширини з ТЗ', () => {
   test.beforeEach(() => { test.skip(test.info().project.name !== 'desktop', 'вікно тут задається вручну, достатньо одного проєкту') })
 
-  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1161, 1201, 1440]) {
     test(`${width} px: без горизонтального скролу, шапка вміщується`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
       for (const lang of LANGS) {
         await openSite(page, lang)
+        await settleLayout(page)
         const overflow = await page.evaluate(() => {
           const root = document.documentElement
           const tools = document.querySelector('.header-tools')!.getBoundingClientRect()
           return Math.max(root.scrollWidth - root.clientWidth, tools.right - root.clientWidth)
         })
         expect(overflow, lang).toBeLessThanOrEqual(1)
+        expect(await layoutProblems(page), `${lang} ${width}`).toEqual([])
       }
     })
   }

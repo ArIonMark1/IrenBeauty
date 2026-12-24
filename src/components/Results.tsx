@@ -35,7 +35,7 @@ export default function Results() {
     <section className="results section-pad" id="services" aria-labelledby="services-title">
       <div className="section-heading" data-reveal>
         <h2 id="services-title"><Accent lead={s.title} em={s.titleEm} /></h2>
-        <p className="section-lead">{s.lead}</p>
+        <a className="pill pill-outline" href="#booking" onClick={() => setTopic('general')}>{s.advice}<span className="pill-arrow" aria-hidden="true">→</span></a>
       </div>
 
       <div className="results-stage" data-reveal>
@@ -61,7 +61,7 @@ export default function Results() {
               const isActive = item.key === openService
               return (
                 <li key={item.key} className={isActive ? 'is-active' : undefined}>
-                  <button type="button" className="results-item" aria-expanded={isActive} onClick={() => showService(item.key)}>
+                  <button type="button" id={`service-${item.key}`} className="results-item" aria-expanded={isActive} onClick={() => showService(item.key)}>
                     <span className="results-name">{item.title}</span>
                   </button>
                   <div className="results-detail" inert={!isActive}>

@@ -46,15 +46,15 @@ const TEXTS: Record<Locale, Texts> = {
   uk: {
     subject: {
       received: 'Заявку отримано: {service}, {date}',
-      confirmed: 'Запис підтверджено: {service}, {date}',
+      confirmed: 'Зустріч підтверджено: {service}, {date}',
       rejected: 'Вибраний час недоступний',
-      rescheduled: 'Час запису змінено: {service}, {date}',
+      rescheduled: 'Час зустрічі змінено: {service}, {date}',
     },
     hello: 'Вітаємо, {name}!',
     lead: {
-      received: 'Дякую, я отримала ваш запит на консультацію. Я зв’яжуся з вами, щоб підтвердити день і час. Жодну процедуру ви не бронювали.',
+      received: 'Дякую, я отримала ваш запит. Я зв’яжуся з вами, щоб підтвердити день і час консультації.',
       confirmed: 'Вашу консультацію підтверджено: {day} о {time}.',
-      rejected: 'Цей час недоступний. Може, разом оберемо іншу дату?',
+      rejected: 'Не можу підтвердити цей час. Напишіть мені, щоб знайти іншу дату.',
       rescheduled: 'Я перенесла вашу консультацію. Новий час нижче, його підтверджено.',
     },
     status: 'Статус',
@@ -76,15 +76,15 @@ const TEXTS: Record<Locale, Texts> = {
   en: {
     subject: {
       received: 'Request received: {service}, {date}',
-      confirmed: 'Booking confirmed: {service}, {date}',
+      confirmed: 'Appointment confirmed: {service}, {date}',
       rejected: 'The time you chose is not available',
-      rescheduled: 'Your booking has moved: {service}, {date}',
+      rescheduled: 'Your appointment has moved: {service}, {date}',
     },
     hello: 'Hello {name},',
     lead: {
-      received: 'Thank you, I have received your consultation request. I will get in touch to confirm the day and time. You have not booked any treatment.',
+      received: 'Thank you, I have received your request. I will get in touch to confirm the day and time of the consultation.',
       confirmed: 'Your consultation is confirmed for {day} at {time}.',
-      rejected: 'This time is not available. Shall we choose another date together?',
+      rejected: 'I can’t confirm this time. Write to me to find another date.',
       rescheduled: 'I have moved your consultation to the new time below. It is confirmed.',
     },
     status: 'Status',
@@ -106,15 +106,15 @@ const TEXTS: Record<Locale, Texts> = {
   it: {
     subject: {
       received: 'Richiesta ricevuta: {service}, {date}',
-      confirmed: 'Prenotazione confermata: {service}, {date}',
+      confirmed: 'Appuntamento confermato: {service}, {date}',
       rejected: 'L’orario scelto non è disponibile',
-      rescheduled: 'Prenotazione spostata: {service}, {date}',
+      rescheduled: 'Appuntamento spostato: {service}, {date}',
     },
     hello: 'Ciao {name},',
     lead: {
-      received: 'Grazie, ho ricevuto la tua richiesta di consulenza. Ti contatterò per confermare giorno e orario. Non hai prenotato alcun trattamento.',
+      received: 'Grazie, ho ricevuto la tua richiesta. Ti contatterò per confermare giorno e orario della consulenza.',
       confirmed: 'La tua consulenza è confermata per il {day} alle {time}.',
-      rejected: 'Questo orario non è disponibile. Possiamo scegliere insieme un’altra data?',
+      rejected: 'Non posso confermare questo orario. Scrivimi per trovare un’altra data.',
       rescheduled: 'Ho spostato la tua consulenza al nuovo orario indicato qui sotto. È confermata.',
     },
     status: 'Stato',

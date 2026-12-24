@@ -34,7 +34,7 @@ test.describe('форма запиту на консультацію', () => {
     const select = page.locator('#booking-topic')
     await expect(select).toHaveValue('general')
     expect(await select.locator('option').evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value))).toEqual(TOPIC_VALUES)
-    await expect(page.locator('#booking-topic-hint')).toContainText('Vorrei un consiglio')
+    await expect(select.locator('option').first()).toHaveText('Vorrei un consiglio')
   })
 
   test('порожня форма показує помилки текстом, фокус на першій, нічого не надсилає', async ({ page }) => {
@@ -70,9 +70,9 @@ test.describe('форма запиту на консультацію', () => {
     await fillContact(page)
     await page.locator('#booking-topic').selectOption('microneedling')
     const day = await pickSlot(page, '10:30')
-    await expect(page.locator('.form-summary')).toContainText('Consulenza · Microneedling ·')
+    await expect(page.locator('.form-summary')).toHaveText(`Consulenza · Microneedling · ${day.split('-').reverse().join('/')} · 10:30`)
     await page.locator('button[type="submit"]').click()
-    await expect(page.locator('.form-status')).toContainText('Non hai prenotato alcun trattamento.')
+    await expect(page.locator('.form-status')).toContainText('Grazie, ho ricevuto la tua richiesta.')
     await expect(page.locator('.form-status')).toContainText('· 10:30')
     expect(api.posted).toEqual([{
       serviceId: CONSULTATION_ID, topic: 'microneedling', date: day, time: '10:30',
@@ -92,6 +92,8 @@ test.describe('форма запиту на консультацію', () => {
     await pickSlot(page, '10:00')
     await page.locator('button[type="submit"]').click()
     await expect(page.locator('.form-status')).toContainText('no longer available')
+    await page.locator('.form-status button').click()
+    await expect(page.locator('#booking-time')).toBeFocused()
     await expect(page.locator('#booking-time')).toHaveValue('')
     await expect(page.locator('#booking-topic')).toHaveValue('pmu')
     await expect(page.locator('.date-clear')).toHaveCount(1)
@@ -106,7 +108,11 @@ test.describe('форма запиту на консультацію', () => {
     await page.locator('button[type="submit"]').click()
     await expect(page.locator('.form-status')).toHaveClass(/is-error/)
     await expect(page.locator('.form-status a')).toHaveAttribute('href', /wa\.me\/393921145460\?text=/)
+    await mockBookingApi(page)
     await expect(page.locator('#booking-name')).toHaveValue('Тест')
+    /* «Спробувати ще» надсилає ті самі дані */
+    await page.locator('.form-status button').click()
+    await expect(page.locator('.form-status')).toContainText('Дякую')
   })
 
   test('API недоступний: пояснення, «Riprova» і WhatsApp', async ({ page }) => {
@@ -176,11 +182,11 @@ test.describe('форма запиту на консультацію', () => {
 
 test.describe('перший екран', () => {
   for (const [width, height] of [[360, 740], [390, 844]] as const) {
-    test(`${width}×${height}: місто й основна кнопка видимі без прокрутки`, async ({ page }) => {
+    test(`${width}×${height}: обидві кнопки видимі без прокрутки`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       for (const lang of ['it', 'uk', 'en'] as const) {
         await openSite(page, lang)
-        for (const selector of ['.hero-overline', '.hero-actions .pill-primary']) {
+        for (const selector of ['.hero-overline', '.hero-actions .pill-primary', '.hero-actions .pill-outline']) {
           const box = (await page.locator(selector).boundingBox())!
           expect(box.y + box.height, `${lang} ${selector}`).toBeLessThanOrEqual(height)
         }
@@ -322,26 +328,40 @@ test('послуги: першим відкрито догляд; ні час, �
   await expect(openName(page)).toHaveText('Microneedling')
 })
 
-test('запитання: перше відкрите; «про процедуру» відкриває послугу, «порада» веде до форми', async ({ page }) => {
+test('запитання: кожне відкриває свою послугу з фокусом; тема доходить до форми, «порада» скидає її', async ({ page }) => {
   await openSite(page, 'it')
   const questions = page.locator('#needs details')
-  await expect(questions).toHaveCount(6)
+  await expect(questions).toHaveCount(5)
   await expect(questions.first()).toHaveAttribute('open', '')
   await questions.nth(3).locator('summary').click()
-  await questions.nth(3).locator('.qa-link').click()
-  await expect(openName(page)).toHaveText('Trucco permanente')
+  await expect(page.locator('#needs details[open]')).toHaveCount(1)
+  await expect(questions.first()).not.toHaveAttribute('open')
+  for (const [i, key] of ['skincare', 'skincare', 'pmu', 'acne', 'body'].entries()) {
+    if (!(await questions.nth(i).getAttribute('open').then((v) => v !== null))) await questions.nth(i).locator('summary').click()
+    await questions.nth(i).locator('.qa-link').click()
+    const heading = page.locator(`#service-${key}`)
+    await expect(heading).toBeFocused()
+    await expect(heading).toHaveAttribute('aria-expanded', 'true')
+    /* the heading stops below the sticky header, inside the window */
+    await expect.poll(async () => {
+      const [top, bottom] = await page.evaluate((id) => [
+        document.getElementById(id)!.getBoundingClientRect().top, document.querySelector('.site-header')!.getBoundingClientRect().bottom,
+      ], `service-${key}`)
+      return top >= bottom - 1 && top < bottom + 60
+    }).toBe(true)
+  }
   await expect(page.locator('#booking-topic')).toHaveValue('general')
-
-  await page.locator('#booking-topic').selectOption('body')
-  await questions.nth(4).locator('summary').click()
-  await questions.nth(4).locator('.qa-link').click()
+  await page.locator('.results-list li.is-active .results-book').click()
+  await expect(page.locator('#booking-topic')).toHaveValue('body')
+  await page.locator('#services .section-heading .pill').click()
   await expect(page.locator('#booking-topic')).toHaveValue('general')
 })
 
-test('FAQ: десять запитань, кілька відповідей відкриті одночасно', async ({ page }) => {
+test('FAQ: вісім запитань, усі згорнуті, кілька відповідей відкриті одночасно', async ({ page }) => {
   await openSite(page, 'uk')
   const items = page.locator('#faq details')
-  await expect(items).toHaveCount(10)
+  await expect(items).toHaveCount(8)
+  await expect(page.locator('#faq details[open]')).toHaveCount(0)
   await items.nth(0).locator('summary').press('Enter')
   await items.nth(1).locator('summary').press('Enter')
   await expect(page.locator('#faq details[open]')).toHaveCount(2)
@@ -349,12 +369,114 @@ test('FAQ: десять запитань, кілька відповідей ві
 
 test('приклад робіт: збільшення, Esc закриває й повертає фокус на фото', async ({ page }) => {
   await openSite(page, 'it')
+  const segments = page.locator('#cases .slider-dot')
+  await segments.nth(1).click()
   const photo = page.locator('.case-photo').nth(1)
   await photo.click()
-  await expect(page.locator('.case-zoom img')).toBeVisible()
+  await expect(page.locator('#cases .photo-zoom img')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.locator('.case-zoom')).not.toBeVisible()
+  await expect(page.locator('#cases .photo-zoom')).not.toBeVisible()
   await expect(photo).toBeFocused()
-  await page.locator('.case .qa-link').nth(2).click()
+  await segments.nth(0).click()
+  await page.locator('.case .qa-link').nth(0).click()
   await expect(page.locator('#booking-topic')).toHaveValue('removal')
+})
+
+test('відгуки: сім карток, гортання стрілками, поділками й клавішами', async ({ page }) => {
+  await openSite(page, 'uk')
+  const deck = page.locator('#reviews .slider')
+  const current = deck.locator('.slider-slide.is-active strong')
+  await expect(deck.locator('.slider-slide')).toHaveCount(7)
+  await expect(current).toHaveText('Катя')
+  await deck.getByRole('button', { name: 'Наступний слайд' }).click()
+  await expect(current).toHaveText('Наташа')
+  await page.keyboard.press('ArrowLeft')
+  await expect(current).toHaveText('Катя')
+  await deck.locator('.slider-dot').nth(6).click()
+  await expect(current).toHaveText('Катя Гафтон')
+})
+
+test('слайд-шоу не гортаються самі', async ({ page }) => {
+  await openSite(page, 'it')
+  for (const id of ['cases', 'reviews']) {
+    await page.locator(`#${id} .slider`).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(8000)
+    await expect(page.locator(`#${id} .slider-counter b`)).toHaveText('01')
+  }
+})
+
+test('сертифікати: п’ять, кожен збільшується, Esc повертає фокус', async ({ page }) => {
+  await openSite(page, 'it')
+  const photos = page.locator('.cert-photo')
+  await expect(photos).toHaveCount(5)
+  const counter = page.locator('#certificates .slider-counter b')
+  const deck = (await counter.count()) > 0
+  for (let i = 0; i < 5; i++) {
+    if (deck) await expect(counter).toHaveText(`0${i + 1}`)
+    const photo = photos.nth(i)
+    await photo.click()
+    await expect(page.locator('#certificates .photo-zoom img')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#certificates .photo-zoom')).not.toBeVisible()
+    await expect(photo).toBeFocused()
+    if (deck) await page.locator('#certificates .slider-arrows button').last().click()
+  }
+})
+
+test('сертифікати на телефоні: свайп гортає і не відкриває фото', async ({ page }, info) => {
+  test.skip(info.project.name === 'desktop', 'на ПК картки стоять у ряд')
+  await openSite(page, 'it')
+  const photo = page.locator('.cert-photo').first()
+  await photo.scrollIntoViewIfNeeded()
+  const box = (await photo.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2, { steps: 5 })
+  await page.mouse.up()
+  await expect(page.locator('#certificates .slider-counter b')).toHaveText('02')
+  await expect(page.locator('#certificates .photo-zoom')).not.toBeVisible()
+})
+
+test('«Про мене»: п’ять абзаців, кнопка веде до форми, посилання у WhatsApp', async ({ page }) => {
+  await openSite(page, 'uk')
+  await expect(page.locator('.about-text')).toHaveCount(5)
+  await expect(page.locator('.about-text strong')).toHaveText('«Що вам найбільше подобається у своєму обличчі?»')
+  await expect(page.locator('#about .pill-primary')).toHaveAttribute('href', '#booking')
+  await expect(page.locator('#about .qa-link')).toHaveAttribute('href', /wa\.me/)
+})
+
+test('кроки консультації: на телефоні тінь є одразу, на ПК лише під курсором', async ({ page }, info) => {
+  await openSite(page, 'it')
+  const shadow = await page.locator('.process-steps .card').first().evaluate((el) => getComputedStyle(el).boxShadow)
+  if (info.project.name === 'desktop') expect(shadow).toBe('none')
+  else expect(shadow).not.toBe('none')
+})
+
+test('меню: шість пунктів у порядку сторінки, Escape закриває його', async ({ page }) => {
+  await openSite(page, 'it')
+  const hrefs = await page.locator('#main-nav a').evaluateAll((els) => els.map((el) => el.getAttribute('href')))
+  expect(hrefs).toEqual(['#services', '#cases', '#about', '#reviews', '#process', '#faq'])
+  const toggle = page.locator('.menu-toggle')
+  if (!(await toggle.isVisible())) return
+  await toggle.click()
+  await expect(page.locator('#main-nav')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#main-nav')).not.toBeVisible()
+  await expect(toggle).toBeFocused()
+})
+
+test('календар: у місяці без вільного часу є перехід до наступного', async ({ page }) => {
+  const now = new Date()
+  const closedDates = Array.from({ length: 62 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth(), 1 + i)
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  })
+  await mockBookingApi(page, { closedDates })
+  await openSite(page, 'it')
+  await page.locator('#booking-date').click()
+  await expect(page.locator('.date-note')).toContainText('Non ci sono orari disponibili')
+  const caption = page.locator('.rdp-caption_label')
+  const before = await caption.textContent()
+  await page.getByRole('button', { name: 'Vai al mese successivo', exact: true }).last().click()
+  await expect(caption).not.toHaveText(before!)
 })

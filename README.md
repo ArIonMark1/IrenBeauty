@@ -43,15 +43,15 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 |---|---|---|
 | Header | `Header.tsx` | Logo, navigation, IT / EN / UA switcher (`LanguageSwitcher.tsx`), booking button, burger menu on small screens |
 | Hero | `Hero.tsx` | Headline, short description, consultation and WhatsApp buttons, portrait in an arch frame. Looping muted video behind it on screens wider than 767px |
-| Needs | `Needs.tsx` | "Where would you like to start?": six questions that lead to a treatment, the form or the prices |
+| Needs | `Needs.tsx` | "Where would you like to start?": five questions (one open at a time), each leading to its treatment |
 | Results | `Results.tsx` | Six treatments with photos. Nothing changes by itself; a click opens a row with details and a button that puts that topic into the form. On narrow screens the photo sits inside the open row |
-| Cases | `Cases.tsx` | Three before/after examples with a zoom dialog. `published: false` hides a case; optional facts are shown only when filled in |
-| About | `About.tsx` | Photo, first-person text, WhatsApp button, signature |
-| Process | `Process.tsx` | The first consultation in three cards |
-| Reviews | `Reviews.tsx` | Three static excerpts from client messages, no rating |
-| Prices | `Prices.tsx` | Consultation price (`ConsultationPrice.tsx`, values in `src/config/prices.ts`) and treatment durations |
+| Cases | `Cases.tsx` | Three before/after examples as a slideshow (no autoplay) with a zoom dialog (`PhotoZoom.tsx`, shared with Certificates). `published: false` hides a case; optional facts are shown only when filled in |
+| About | `About.tsx` | Photo, speciality line, first-person text in five paragraphs, consultation button, WhatsApp link |
+| Certificates | `Certificates.tsx` | Five training certificates as equal cards in one row (up to 980px a swipeable deck, the same `Slider` as Reviews), zoom on click |
+| Reviews | `Reviews.tsx` | Seven client messages as a deck of cards beside the artist's photo, no rating, no autoplay |
 | Portfolio | `Portfolio.tsx` | "In the studio": a hand-made 3D coverflow of Instagram Reels (details below) |
-| FAQ | `Faq.tsx` | Ten questions; several can be open at once |
+| Process | `Process.tsx` | The first consultation in three cards, then `Prices.tsx` (`#prices`: consultation price from `src/config/prices.ts`, treatment durations) and the request button |
+| FAQ | `Faq.tsx` | Eight questions, all closed at first; several can be open at once |
 | Contact | `Contact.tsx` | Consultation request: topic, day and a free time from the booking API, contacts, message, consent |
 | Footer | `Footer.tsx` | Logo, treatments (each opens its row), contacts, link to the Privacy Policy |
 
@@ -84,7 +84,8 @@ All text lives in `src/i18n/translations.ts`: the `Dict` type plus three diction
 | Treatments (name, description, details) | `services.items` in `translations.ts`; used by Results, the form and the footer |
 | Treatment photos | `photos` in `Results.tsx`, by service key |
 | Before / after cases | `CASES` in `Cases.tsx` and `cases.items` in `translations.ts` |
-| Consultation price | `src/config/prices.ts` (and the second FAQ answer) |
+| Consultation price | `src/config/prices.ts`, plus what it includes in `contact.priceApproved` |
+| Certificates | `CERTIFICATES` in `Certificates.tsx` and `certificates.items` in `translations.ts` |
 | Instagram Reels | `reelIds` in `Portfolio.tsx` plus captions in `portfolio.reels`, in the same order |
 | Portraits | `src/assets/master.jpg` (hero), `src/assets/master2.jpg` (About) |
 
@@ -126,7 +127,7 @@ Before go-live the Telegram bot, the Google consent and the Resend account must 
 - **Typography:** Cormorant Garamond for headings, Jost for body text, Pinyon Script / Great Vibes for calligraphic accents.
 - **Spacing between blocks uses `padding` only.** `margin` is kept for resets and centring (a request from the client).
 - **Container:** `--gutter` keeps the content in a 1280px column on very wide screens while section backgrounds run full width.
-- **Breakpoints:** 1180px, 980px (tablet and below, one-column Hero with the portrait first) and 640px (phone).
+- **Breakpoints:** 1200px (header button hidden), 1160px (menu), 1180px, 980px (tablet and below, one-column Hero with the portrait first) and 640px (phone).
 - **No gradient fills** on the Portfolio background; the client considers them cheap. The only gradient is the metallic shine on the gold leaves.
 - **Motion:** `prefers-reduced-motion` is respected; background videos show their first frame only.
 
@@ -146,6 +147,6 @@ Before go-live the Telegram bot, the Google consent and the Resend account must 
    - **Handover:** move the Telegram bot, the Google Cloud project and consent and the Resend account to the artist (see `server/README.md`).
    - **Domain:** the artist has none yet, so clients cannot receive emails (Resend's test sender reaches only the account owner). Buy a domain and verify it in Resend (SPF and DKIM).
    - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking or when a request expires after 30 minutes; decide whether to add them.
-2. **Before publishing:** the artist has to confirm the consultation price and length, treatment durations, consent for the case photos and review excerpts, reel titles and the Italian texts.
+2. **Before publishing:** the artist has to confirm the consultation price and length, treatment durations, consent for the case photos, review excerpts and names, and the portraits on the Beauty Study Space certificate, reel titles and the Italian texts.
 3. **Case photos:** the removal photo shows the skin right after a session, and the microneedling collage has different light in its two halves. Replace them if better ones exist.
 4. **Safari** has not been tested.

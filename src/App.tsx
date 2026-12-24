@@ -5,9 +5,9 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import Needs from './components/Needs'
 import Cases from './components/Cases'
-import Prices from './components/Prices'
 import Faq from './components/Faq'
 import About from './components/About'
+import Certificates from './components/Certificates'
 import Results from './components/Results'
 import Process from './components/Process'
 import Portfolio from './components/Portfolio'
@@ -62,10 +62,10 @@ function App() {
               <Results />
               <Cases />
               <About />
-              <Process />
+              <Certificates />
               <Reviews />
-              <Prices />
               <Portfolio />
+              <Process />
               <Faq />
               <Contact />
               <Footer />

@@ -5,9 +5,9 @@ import { useBooking } from '../booking/context'
 import Accent from './Accent'
 import { BookingError, TOPICS, createBooking, type Topic } from '../booking/api'
 import { useAvailability } from '../booking/useAvailability'
-import { formatDay, toDateKey, toMonthKey } from '../booking/schedule'
+import { formatShortDate, toDateKey, toMonthKey } from '../booking/schedule'
 import DateTimeField from './booking/DateTimeField'
-import ConsultationPrice from './ConsultationPrice'
+import { PRICE_APPROVED } from '../config/prices'
 
 type Status = 'idle' | 'sending' | 'success' | 'error' | 'taken'
 
@@ -36,6 +36,7 @@ export default function Contact() {
   const [errors, setErrors] = useState<Errors>({})
   const [sent, setSent] = useState<Sent | null>(null)
   const dateRef = useRef<HTMLButtonElement>(null)
+  const timeRef = useRef<HTMLSelectElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const phoneRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
@@ -43,7 +44,7 @@ export default function Contact() {
   const availability = useAvailability()
 
   const topicLabel = (key: Topic) => t.services.items.find((item) => item.key === key)?.title ?? c.formTopicGeneral
-  const summary = (s: Sent) => `${c.formSummaryLabel} · ${topicLabel(s.topic)} · ${formatDay(s.date, lang)} · ${s.time}`
+  const summary = (s: Sent) => `${c.formSummaryLabel} · ${topicLabel(s.topic)} · ${formatShortDate(s.date)} · ${s.time}`
 
   /* Після правки поля прибираємо його помилку й повідомлення про попереднє надсилання */
   const touched = (field?: keyof Errors) => {
@@ -119,8 +120,7 @@ export default function Contact() {
         <div className="form-head field-wide">
           <h2 id="contact-title"><Accent lead={c.title} em={c.titleEm} /></h2>
           <p className="contact-text">{c.text}</p>
-          <ConsultationPrice />
-          <a className="qa-link form-faq" href="#faq">{t.faq.title} {t.faq.titleEm}<span className="pill-arrow" aria-hidden="true">→</span></a>
+          <a className="qa-link" href="#prices">{PRICE_APPROVED ? c.priceTitle : c.priceAsk}<span className="pill-arrow" aria-hidden="true">→</span></a>
         </div>
         <div className="field field-wide">
           <label htmlFor="booking-topic">{c.formTopic}</label>
@@ -129,14 +129,11 @@ export default function Contact() {
               id="booking-topic"
               name="topic"
               value={topic}
-              aria-describedby="booking-topic-hint"
               onChange={(e) => { setTopic(e.target.value as Topic); touched() }}
             >
               {TOPICS.map((key) => <option key={key} value={key}>{topicLabel(key)}</option>)}
             </select>
           </div>
-          {/* Long topics are cut inside a narrow select, so the choice is repeated in full here */}
-          <p className="field-hint" id="booking-topic-hint">{topicLabel(topic)}. {c.formTopicHint}</p>
         </div>
         <DateTimeField
           date={date}
@@ -146,6 +143,7 @@ export default function Contact() {
           availability={availability}
           error={errors.slot ? c.formSlotRequired : ''}
           triggerRef={dateRef}
+          timeRef={timeRef}
         />
         <p className="field-hint field-wide">{c.formRequiredHint}</p>
         <div className="field">
@@ -249,13 +247,13 @@ export default function Contact() {
         {date && time && (
           <div className="form-summary field-wide">
             <p><strong>{summary({ topic, date, time })}</strong></p>
-            <p>{c.formSummaryNote}</p>
           </div>
         )}
         <div className="form-actions field-wide">
           <button className="pill pill-primary pill-lg" type="submit" disabled={sending}>
             {sending ? c.formSending : c.formSubmit}
           </button>
+          <p className="field-hint">{c.formSummaryNote}</p>
           <div className={`form-status${status === 'error' || status === 'taken' ? ' is-error' : ''}`} role="status" aria-live="polite">
             {status === 'success' && sent && (
               <>
@@ -263,12 +261,20 @@ export default function Contact() {
                 <p><strong>{summary(sent)}</strong></p>
               </>
             )}
-            {status === 'taken' && <p>{c.formSlotTaken}</p>}
+            {status === 'taken' && (
+              <>
+                <p>{c.formSlotTaken}</p>
+                <p><button type="button" onClick={() => timeRef.current?.focus()}>{c.formPickOther}</button></p>
+              </>
+            )}
             {status === 'error' && (
-              <p>
-                {c.formError}{' '}
-                <a href={whatsappLink(c.waAdvice)} target="_blank" rel="noreferrer">{t.hero.ctaSecondary}</a>
-              </p>
+              <>
+                <p>{c.formError}</p>
+                <p>
+                  <button type="submit">{c.formRetry}</button>
+                  <a href={whatsappLink(c.waAdvice)} target="_blank" rel="noreferrer">{t.hero.ctaSecondary}</a>
+                </p>
+              </>
             )}
           </div>
         </div>
@@ -278,7 +284,6 @@ export default function Contact() {
         <p className="contact-quick-label">{c.quick}</p>
         <div className="contact-quick">
           <a className="pill pill-outline" href={whatsappLink(c.waAdvice)} target="_blank" rel="noreferrer">{c.whatsapp}</a>
-          <a className="pill pill-outline" href={CONTACTS.telegram} target="_blank" rel="noreferrer">Telegram</a>
           <a className="pill pill-outline" href={CONTACTS.phoneHref}>{CONTACTS.phoneDisplay}</a>
         </div>
       </div>

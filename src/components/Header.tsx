@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/context'
 import LanguageSwitcher from './LanguageSwitcher'
 
@@ -12,7 +12,7 @@ export function Brand({ className = '' }: { className?: string }) {
   )
 }
 
-const SECTIONS = ['services', 'about', 'process', 'reviews', 'prices', 'faq', 'contact']
+const SECTIONS = ['services', 'cases', 'about', 'reviews', 'process', 'faq']
 
 /*
   Шапка: з'являється зверху при завантаженні, стискається й отримує тінь під час прокрутки,
@@ -23,15 +23,15 @@ export default function Header() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState<string | null>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   const close = () => setOpen(false)
   const links: [string, string][] = [
     ['services', t.nav.services],
+    ['cases', t.nav.cases],
     ['about', t.nav.about],
-    ['process', t.nav.process],
     ['reviews', t.nav.reviews],
-    ['prices', t.nav.prices],
+    ['process', t.nav.process],
     ['faq', t.nav.faq],
-    ['contact', t.nav.contact],
   ]
 
   /* Стиснута шапка після 24px прокрутки */
@@ -48,6 +48,18 @@ export default function Header() {
       window.removeEventListener('scroll', onScroll)
     }
   }, [])
+
+  /* Escape closes the open menu and gives focus back to its button */
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      toggleRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
 
   /* Активний пункт меню: розділ, що перетинає середину екрана */
   useEffect(() => {
@@ -84,6 +96,7 @@ export default function Header() {
           {t.nav.book}<span className="pill-arrow" aria-hidden="true">→</span>
         </a>
         <button
+          ref={toggleRef}
           className="menu-toggle"
           type="button"
           aria-label={open ? t.nav.menuClose : t.nav.menuOpen}

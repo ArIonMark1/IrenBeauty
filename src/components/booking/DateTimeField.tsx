@@ -17,6 +17,7 @@ type Props = {
   /* Message of a submit without day and time; empty otherwise */
   error: string
   triggerRef: React.RefObject<HTMLButtonElement | null>
+  timeRef: React.RefObject<HTMLSelectElement | null>
 }
 
 /*
@@ -24,7 +25,7 @@ type Props = {
   that still have free slots, plus a select with the free start times of the chosen day.
   The time select stays disabled until a date is chosen.
 */
-export default function DateTimeField({ date, time, onDate, onTime, availability, error, triggerRef }: Props) {
+export default function DateTimeField({ date, time, onDate, onTime, availability, error, triggerRef, timeRef }: Props) {
   const { t, lang } = useI18n()
   const c = t.contact
   const [open, setOpen] = useState(false)
@@ -88,10 +89,12 @@ export default function DateTimeField({ date, time, onDate, onTime, availability
   const timeOptions = time && !daySlots.includes(time) ? [time, ...daySlots] : daySlots
 
   const failed = shown?.status === 'error'
+  const empty = shown?.status === 'ready' && Object.keys(shown.days).length === 0
+  const nextMonth = view && new Date(view.month.getFullYear(), view.month.getMonth() + 1, 1)
   const note =
     shown?.status === 'loading' ? c.formSlotsLoading
       : failed ? c.formSlotsError
-        : shown?.status === 'ready' && Object.keys(shown.days).length === 0 ? c.formSlotsNone
+        : empty ? c.formSlotsNone
           : ''
 
   const dateText = date ? formatDay(date, lang) : c.formDatePlaceholder
@@ -153,6 +156,11 @@ export default function DateTimeField({ date, time, onDate, onTime, availability
                 />
               </Suspense>
               <p className={`date-note${failed ? ' is-error' : ''}`} role="status" aria-live="polite">{note}</p>
+              {empty && nextMonth && nextMonth <= view.last && (
+                <div className="date-fallback">
+                  <button type="button" className="pill pill-outline" onClick={() => changeMonth(nextMonth)}>{c.formNextMonth}</button>
+                </div>
+              )}
               {failed && view && (
                 <div className="date-fallback">
                   <button type="button" className="pill pill-outline" onClick={() => availability.load(toMonthKey(view.month))}>
@@ -171,6 +179,7 @@ export default function DateTimeField({ date, time, onDate, onTime, availability
         <label htmlFor="booking-time">{c.formTime}</label>
         <div className="select-wrap">
           <select
+            ref={timeRef}
             id="booking-time"
             name="time"
             required

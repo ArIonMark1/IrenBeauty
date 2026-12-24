@@ -3,7 +3,6 @@ import { useI18n } from '../i18n/context'
 import { CONTACTS, whatsappLink } from '../i18n/translations'
 import { useBooking } from '../booking/context'
 import { Brand } from './Header'
-import Accent from './Accent'
 
 const Icon = {
   phone: <svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" /></svg>,
@@ -24,7 +23,7 @@ type Item = { href: string; label: string; value: string; icon: ReactNode; exter
 export default function Footer() {
   const { t } = useI18n()
   const c = t.contact
-  const { showService } = useBooking()
+  const { goToService } = useBooking()
   const contacts: Item[] = [
     { href: whatsappLink(c.waDirections), label: t.footer.place, value: t.footer.directions, icon: Icon.pin, external: true },
     { href: CONTACTS.phoneHref, label: c.phone, value: CONTACTS.phoneDisplay, icon: Icon.phone, external: false },
@@ -35,10 +34,6 @@ export default function Footer() {
 
   return (
     <footer className="site-footer">
-      <div className="footer-cta">
-        <h2><Accent lead={t.footer.ctaTitle} em={t.footer.ctaTitleEm} /></h2>
-        <a className="pill pill-primary" href="#booking">{t.footer.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
-      </div>
       <div className="footer-main">
         <div className="footer-brand">
           <Brand className="brand-footer" />
@@ -50,7 +45,7 @@ export default function Footer() {
           <ul className="footer-services">
             {t.services.items.map((item, i) => (
               <li key={i}>
-                <a href="#services" onClick={() => showService(item.key)}>
+                <a href="#services" onClick={(e) => { e.preventDefault(); goToService(item.key) }}>
                   {item.title}
                 </a>
               </li>

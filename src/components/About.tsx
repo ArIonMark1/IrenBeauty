@@ -21,11 +21,13 @@ export default function About() {
       </div>
       <div className="about-copy" data-reveal>
         <h2 id="about-title"><Accent lead={a.title} em={a.titleEm} /></h2>
-        {a.paragraphs.map((p, i) => <p className="about-text" key={i}>{p}</p>)}
-        <div className="about-actions">
-          <a className="pill pill-primary" href={whatsappLink(t.contact.waAdvice)} target="_blank" rel="noreferrer">{a.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
-          <div className="signature">{a.signature}</div>
-        </div>
+        <p className="about-role">{a.role}</p>
+        {a.paragraphs.map((p, i) => (
+          <p className="about-text" key={i}>{i === 0 && <><strong>{a.question}</strong>{' '}</>}{p}</p>
+        ))}
+        <a className="pill pill-primary" href="#booking">{a.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
+        <p className="about-note">{a.note}</p>
+        <a className="qa-link" href={whatsappLink(t.contact.waAdvice)} target="_blank" rel="noreferrer">{a.whatsapp}<span className="pill-arrow" aria-hidden="true">→</span></a>
       </div>
     </section>
   )

@@ -111,3 +111,16 @@ export async function scrollThrough(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0))
   await page.waitForTimeout(200)
 }
+
+/*
+  Shows every data-reveal block, then waits for the fonts and the reveal transitions, so measurements
+  see the final layout. Sets the class directly: scrolling the page in three languages exceeds the test timeout.
+*/
+export async function settleLayout(page: Page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    const blocks = [...document.querySelectorAll('[data-reveal]')]
+    blocks.forEach((el) => el.classList.add('is-visible'))
+    await Promise.allSettled(blocks.flatMap((el) => el.getAnimations()).map((a) => a.finished))
+  })
+}

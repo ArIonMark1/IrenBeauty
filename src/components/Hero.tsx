@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import master from '../assets/master.jpg'
+import portrait from '../assets/hero_portrait.jpg'
 import heroVideo from '../assets/hero_video.mp4'
 import { useI18n } from '../i18n/context'
 import { whatsappLink } from '../i18n/translations'
@@ -51,12 +51,13 @@ export default function Hero() {
           <a className="pill pill-outline pill-lg" href={whatsappLink(t.contact.waAdvice)} target="_blank" rel="noreferrer">{h.ctaSecondary}</a>
         </div>
         <p className="hero-note">{h.note}</p>
+        <a className="qa-link" href="#process">{h.how}<span className="pill-arrow" aria-hidden="true">→</span></a>
       </div>
 
       <div className="hero-visual">
         <span className="hero-frame" aria-hidden="true" />
         <figure className="arch hero-arch">
-          <img src={master} alt={h.photoAlt} fetchPriority="high" />
+          <img src={portrait} alt={h.photoAlt} fetchPriority="high" />
         </figure>
         <div className="hero-badge">
           <p className="script">{h.badge}</p>

@@ -19,6 +19,9 @@ export const addDays = (d: Date, days: number) => new Date(d.getFullYear(), d.ge
 
 const DATE_LOCALES = { uk: 'uk-UA', en: 'en-GB', it: 'it-IT' } as const
 
+/* dd/mm/yyyy, the same in every language (summary of the request) */
+export const formatShortDate = (d: Date) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`
+
 /* "mercoledì 16 dicembre" in the site language */
 export const formatDay = (d: Date, lang: keyof typeof DATE_LOCALES) =>
   new Intl.DateTimeFormat(DATE_LOCALES[lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(d)
