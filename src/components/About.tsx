@@ -2,8 +2,9 @@ import master from '../assets/master2.jpg'
 import detail from '../../img_beauty/master_at_work.jpg'
 import { useI18n } from '../i18n/context'
 import Accent from './Accent'
+import { whatsappLink } from '../i18n/translations'
 
-/* «Привіт, я Ірина»: арка з портретом і маленьке фото процедури, що заходить на її край */
+/* "Hi, I'm Irina": арка з портретом і маленьке фото процедури, що заходить на її край */
 export default function About() {
   const { t } = useI18n()
   const a = t.about
@@ -19,11 +20,11 @@ export default function About() {
         </figure>
       </div>
       <div className="about-copy" data-reveal>
-        <h2 id="about-title"><Accent lead={a.title} em={a.titleEm} />{a.titleTail}</h2>
+        <h2 id="about-title"><Accent lead={a.title} em={a.titleEm} /></h2>
         {a.paragraphs.map((p, i) => <p className="about-text" key={i}>{p}</p>)}
         <div className="about-actions">
-          <a className="pill pill-primary" href="#booking">{a.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
-          <div className="signature">{a.signature}<span>{a.role}</span></div>
+          <a className="pill pill-primary" href={whatsappLink(t.contact.waAdvice)} target="_blank" rel="noreferrer">{a.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
+          <div className="signature">{a.signature}</div>
         </div>
       </div>
     </section>

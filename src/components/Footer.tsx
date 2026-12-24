@@ -19,14 +19,14 @@ type Item = { href: string; label: string; value: string; icon: ReactNode; exter
 
 /*
   Футер: ліворуч логотип і вислів «Твоя краса. Твій ритм.», посередині послуги
-  (клік — перехід до форми з уже вибраною темою), праворуч контакти.
+  (клік відкриває її опис у списку), праворуч контакти.
 */
 export default function Footer() {
   const { t } = useI18n()
   const c = t.contact
-  const { setTopic } = useBooking()
+  const { showService } = useBooking()
   const contacts: Item[] = [
-    { href: CONTACTS.mapsUrl, label: c.address, value: CONTACTS.address, icon: Icon.pin, external: true },
+    { href: whatsappLink(c.waDirections), label: t.footer.place, value: t.footer.directions, icon: Icon.pin, external: true },
     { href: CONTACTS.phoneHref, label: c.phone, value: CONTACTS.phoneDisplay, icon: Icon.phone, external: false },
     { href: CONTACTS.instagram, label: c.instagram, value: CONTACTS.instagramHandle, icon: Icon.instagram, external: true },
     { href: CONTACTS.telegram, label: c.telegram, value: CONTACTS.telegramHandle, icon: Icon.telegram, external: true },
@@ -50,7 +50,7 @@ export default function Footer() {
           <ul className="footer-services">
             {t.services.items.map((item, i) => (
               <li key={i}>
-                <a href="#booking" onClick={() => setTopic(item.key)}>
+                <a href="#services" onClick={() => showService(item.key)}>
                   {item.title}
                 </a>
               </li>

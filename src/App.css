@@ -18,13 +18,13 @@ p{margin:0}
 ul,ol{margin:0;padding:0;list-style:none}
 figure{margin:0}
 [id]{scroll-margin-top:72px}
-.section-pad{padding:112px var(--gutter)}
-h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
+.section-pad{padding:96px var(--gutter)}
+h2{font-size:clamp(36px,3.6vw,52px);line-height:1.12}
 .script{font-family:var(--font-script);font-style:normal;font-weight:400;color:var(--primary);letter-spacing:0;font-size:1.12em;line-height:1}
 .section-lead{max-width:440px;font-size:17px;line-height:1.7;color:var(--muted-fg)}
 
 /* ---------- Кнопки ---------- */
-.pill{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 24px;border:1px solid transparent;border-radius:999px;font:500 14px/1.2 var(--font-body);letter-spacing:.025em;white-space:nowrap;cursor:pointer;transition:transform .25s,background .25s,color .25s,border-color .25s,box-shadow .25s}
+.pill{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border:1px solid transparent;border-radius:999px;font:500 14px/1.2 var(--font-body);letter-spacing:.025em;white-space:nowrap;cursor:pointer;transition:transform .25s,background .25s,color .25s,border-color .25s,box-shadow .25s}
 .pill:hover{transform:translateY(-2px)}
 .pill-lg{min-height:54px;padding:0 32px;font-size:16px}
 .pill-primary{background:var(--primary-strong);color:var(--primary-fg);box-shadow:var(--shadow)}
@@ -124,18 +124,6 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 /* ---------- Картки (спільне) ---------- */
 .card{border-radius:24px;border:1px solid color-mix(in oklab,var(--border) 60%,transparent);background:color-mix(in oklab,var(--card) 75%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:30px}
 
-/* ---------- Як працює Ірина ---------- */
-.highlights{position:relative;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:center;padding:104px var(--gutter)}
-.highlights-intro p{padding-top:20px;font-size:17px;line-height:1.7;color:var(--muted-fg);max-width:26em}
-.highlights-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.highlight-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--blush);transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
-.highlights-list li:nth-child(2) .highlight-icon{background:var(--sage)}
-.highlights-list li:nth-child(3) .highlight-icon{background:var(--lav)}
-.highlight-icon svg{width:22px;height:22px;fill:none;stroke:var(--fg);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.lift:hover .highlight-icon{transform:rotate(-10deg) scale(1.1)}
-.highlights-list h3{padding-top:26px;font-size:28px;line-height:1.15}
-.highlights-list p{padding-top:10px;font-size:16px;line-height:1.6;color:var(--muted-fg)}
-
 /* ---------- Послуги та результати (компактна сцена: вміщується в один екран) ---------- */
 .results.section-pad{padding-top:88px;padding-bottom:88px}
 .section-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;padding-bottom:36px}
@@ -165,13 +153,14 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .results-detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s ease}
 .is-active .results-detail{grid-template-rows:1fr}
 .results-detail-inner{overflow:hidden;display:flex;flex-direction:column;gap:12px;padding-left:44px}
-.results-text{margin:0;font-size:15px;line-height:1.6;color:var(--muted-fg);max-width:420px}
+.results-text{margin:0;font-size:18px;line-height:1.55;color:var(--muted-fg);max-width:420px}
+.results-inline{display:none}
+.results-how summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;list-style:none;cursor:pointer;font-size:16px;font-weight:500;color:var(--primary-strong);text-decoration:underline;text-underline-offset:5px}
 .results-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-bottom:14px;font-size:14px;color:var(--muted-fg)}
-.results-book{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 16px;border-radius:999px;background:var(--primary-strong);color:var(--primary-fg);font-weight:500;box-shadow:var(--shadow);transition:background .25s}
+.results-book{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--primary-strong);color:var(--primary-fg);font-weight:500;box-shadow:var(--shadow);transition:background .25s}
 .results-book:hover,.results-book:focus-visible{background:var(--primary)}
 .results-book:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .results-book:hover .pill-arrow{transform:translateX(4px)}
-.results-progress{position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--primary);animation:dot-progress linear forwards}
 
 /* ---------- Привіт, я Ірина ---------- */
 .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:7%;align-items:center}
@@ -182,12 +171,11 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .about-detail{position:absolute;right:0;bottom:0;width:44%;padding:10px 10px 12px;border-radius:24px;background:var(--card);box-shadow:var(--shadow-lg);transform:rotate(3deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .about-detail:hover{transform:rotate(0) translateY(-6px)}
 .about-detail img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 30%;border-radius:16px}
-.about-detail figcaption{padding:10px 4px 0;font-size:13px;line-height:1.4;color:var(--muted-fg)}
+.about-detail figcaption{padding:10px 4px 0;font-size:15px;line-height:1.4;color:var(--muted-fg)}
 .about-copy h2{padding-bottom:24px}
 .about-text{font-size:17px;line-height:1.75;color:var(--muted-fg);max-width:36em;padding-bottom:14px}
 .about-actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px;padding-top:24px}
 .signature{display:flex;flex-direction:column;font:46px/1 var(--font-script);color:var(--primary)}
-.signature span{font:500 12px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted-fg);padding-top:6px;text-wrap:balance}
 
 /* ---------- Як проходить перший візит ---------- */
 .process-head{display:flex;justify-content:space-between;align-items:end;gap:40px;padding-bottom:48px}
@@ -198,36 +186,6 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .process-steps li:nth-child(4) .process-num{background:oklch(.93 .03 70)}
 .process-steps h3{padding-top:24px;font-size:28px;line-height:1.1}
 .process-steps p{padding-top:10px;font-size:16px;line-height:1.6;color:var(--muted-fg)}
-
-/* ---------- Слайдер (спільне: відгуки, Reels) ---------- */
-.slider{position:relative}
-.slider-track{display:grid;touch-action:pan-y;user-select:none}
-.slider-slide{grid-area:1/1;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(10px);
-  transition:opacity .8s cubic-bezier(.22,.61,.36,1),transform .8s cubic-bezier(.22,.61,.36,1),visibility 0s linear .8s}
-.slider-slide.is-active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
-.slider-controls{display:flex;align-items:center;gap:28px;padding-top:36px}
-.slider-counter{font-size:14px;letter-spacing:.08em;color:var(--muted-fg);min-width:64px}
-.slider-counter b{font-weight:500;color:var(--fg)}
-.slider-dots{display:flex;gap:8px;flex:1}
-.slider-dot{position:relative;width:40px;height:24px;border:0;background:none;padding:0;cursor:pointer}
-.slider-dot:before,.slider-dot-progress{content:'';position:absolute;left:0;top:50%;height:2px;width:100%;border-radius:2px;background:var(--border);transform:translateY(-50%)}
-.slider-dot.is-active:before{background:color-mix(in oklab,var(--primary) 35%,transparent)}
-.slider-dot-progress{background:var(--primary);width:0;animation:dot-progress linear forwards}
-.slider-dot.is-active:not(:has(.slider-dot-progress)):before{background:var(--primary)}
-.slider-arrows{display:flex;gap:12px}
-/* Перегортання сторінок (Reels): нова сторінка повертається навколо лівого краю, як у книжці */
-.slider-flip .slider-track{perspective:1800px}
-.slider-flip .slider-slide{transform:none;transition:visibility 0s linear .9s;backface-visibility:hidden}
-.slider-flip .slider-slide.is-active{transition-delay:0s}
-.slider-flip.is-moved .slider-slide.is-active{animation:flip-in-next .9s cubic-bezier(.6,.05,.25,1) both}
-.slider-flip.is-moved .slider-slide.is-leaving{visibility:visible;animation:flip-out-next .9s cubic-bezier(.6,.05,.25,1) both}
-.slider-flip.is-moved.dir-prev .slider-slide.is-active{animation-name:flip-in-prev}
-.slider-flip.is-moved.dir-prev .slider-slide.is-leaving{animation-name:flip-out-prev}
-@keyframes flip-in-next{from{transform-origin:left center;transform:rotateY(-78deg);opacity:0;filter:brightness(.55)}60%{opacity:1}to{transform-origin:left center;transform:none;opacity:1;filter:none}}
-@keyframes flip-out-next{from{transform-origin:left center;transform:none;opacity:1}to{transform-origin:left center;transform:rotateY(78deg) translateZ(-60px);opacity:0;filter:brightness(.55)}}
-@keyframes flip-in-prev{from{transform-origin:right center;transform:rotateY(78deg);opacity:0;filter:brightness(.55)}60%{opacity:1}to{transform-origin:right center;transform:none;opacity:1;filter:none}}
-@keyframes flip-out-prev{from{transform-origin:right center;transform:none;opacity:1}to{transform-origin:right center;transform:rotateY(-78deg) translateZ(-60px);opacity:0;filter:brightness(.55)}}
-@keyframes dot-progress{to{width:100%}}
 
 /* ---------- Процедури на відео ---------- */
 /* За прикладом замовниці: винний кабінет з відео процедури, розмите золоте листя, скляні бульбашки,
@@ -341,22 +299,58 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .reels-seg:last-child:before{border-radius:0 2px 2px 0}
 .reels-seg.is-filled:before{background:var(--gold);box-shadow:0 0 8px color-mix(in oklab,var(--gold) 60%,transparent)}
 .reels-seg:hover:not(.is-filled):before{background:rgba(255,255,255,.4)}
-.reviews .slider-controls{justify-content:center}
-.reviews .slider-dots{flex:0 1 auto}
 .portfolio :focus-visible{outline-color:var(--gold-light)}
 
-/* ---------- Відгуки ---------- */
-.reviews{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px;align-items:center;padding:112px var(--gutter)}
-.reviews-main{padding:48px 52px 40px;border-radius:40px;background:color-mix(in oklab,var(--card) 80%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid color-mix(in oklab,var(--border) 60%,transparent);box-shadow:var(--shadow)}
-.reviews h2{padding-bottom:30px}
-.review{position:relative;padding-top:48px}
-.review-quote{position:absolute;left:-4px;top:-18px;font:96px/1 var(--font-script);color:color-mix(in oklab,var(--primary) 40%,transparent)}
-.review blockquote{margin:0;font:italic 400 clamp(22px,2vw,28px)/1.45 var(--font-display);color:var(--fg);max-width:32em}
-.review figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-top:24px}
-.review strong{font:400 34px/1 var(--font-script);color:var(--primary-strong)}
-.review small{font-size:13px;letter-spacing:.06em;color:var(--muted-fg)}
-.reviews-visual{position:relative;aspect-ratio:4/5;max-width:420px;width:100%;justify-self:center;overflow:hidden;border-radius:999px 999px 40px 40px;box-shadow:var(--shadow-lg)}
-.reviews-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 24%}
+/* ---------- Questions and answers (needs, FAQ) ---------- */
+.qa details{border-bottom:1px solid var(--border)}
+.qa details:first-child{border-top:1px solid var(--border)}
+.qa summary{position:relative;display:block;list-style:none;cursor:pointer;padding:18px 44px 18px 0;font-size:19px;font-weight:500;line-height:1.45}
+.qa summary::-webkit-details-marker,.results-how summary::-webkit-details-marker{display:none}
+.qa summary:after{content:'+';position:absolute;right:6px;top:50%;transform:translateY(-50%);font:400 28px/1 var(--font-body);color:var(--primary-strong)}
+.qa details[open]>summary:after{content:'−'}
+.qa-body{padding:0 44px 20px 0}
+.qa-body p{font-size:18px;line-height:1.55;color:var(--muted-fg);max-width:36em}
+.qa-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;font-weight:500;color:var(--primary-strong)}
+.qa-link:hover{text-decoration:underline;text-underline-offset:5px}
+.needs{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:72px;align-items:start}
+.needs h2{padding-bottom:18px}
+.faq{display:grid;grid-template-columns:minmax(0,820px);justify-content:center;gap:32px}
+.faq h2{text-align:center}
+
+/* ---------- Before and after ---------- */
+.cases-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.card.case{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 16px 14px}
+.case-photo{display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;border-radius:16px;overflow:hidden;background:none;cursor:zoom-in}
+.case-photo img{width:100%;height:100%;object-fit:contain}
+.case h3{font-size:28px;line-height:1.2}
+.case-note,.case-facts{margin:0;font-size:15px;line-height:1.5;color:var(--muted-fg)}
+.case-facts div{display:flex;gap:6px}
+.case-facts dd{margin:0}
+.case .qa-link{margin-top:auto}
+.case-zoom{margin:auto;padding:16px;border:0;border-radius:24px;background:var(--card);max-width:min(94vw,900px);max-height:94vh}
+.case-zoom[open]{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.case-zoom img{max-width:100%;max-height:calc(94vh - 110px);height:auto;object-fit:contain;align-self:center}
+.case-zoom::backdrop{background:color-mix(in oklab,var(--cocoa) 82%,transparent)}
+
+/* ---------- Reviews ---------- */
+.reviews-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.card.review{padding:28px 22px}
+.review figcaption{display:flex;align-items:center;gap:14px}
+.review-initial{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blush);font:400 22px/1 var(--font-display)}
+.review strong{display:block;font-size:18px;font-weight:500;line-height:1.3}
+.review small{display:block;font-size:15px;line-height:1.4;color:var(--muted-fg)}
+.review blockquote{margin:0;padding-top:20px;font-size:18px;line-height:28px}
+
+/* ---------- Prices ---------- */
+.prices h2{text-align:center;padding-bottom:36px}
+.prices-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;align-items:center;max-width:1000px;margin:0 auto}
+.prices-first{text-align:center}
+.prices-first .price-box{padding:0}
+.prices-treatments dl{margin:0}
+.prices-treatments dl div{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}
+.prices-treatments dt{font:400 28px/1.2 var(--font-display)}
+.prices-treatments dd{margin:0;white-space:nowrap;font-size:17px}
+.prices-treatments p{padding-top:16px;font-size:16px;line-height:1.55;color:var(--muted-fg)}
 
 /* ---------- Запис на консультацію ---------- */
 .contact{display:grid;grid-template-columns:minmax(0,760px);justify-content:center;gap:32px}
@@ -499,15 +493,13 @@ nav.footer-col{width:calc(100% + 20px)}
   .site-header{gap:20px}
   .nav{gap:20px}
   .nav a{font-size:13px}
-  .highlights{grid-template-columns:1fr;gap:40px}
   .footer-main{grid-template-columns:1fr 1fr;gap:43px calc(8% - 5px)}
   .footer-brand,.footer-main>.footer-col{grid-column:1 / -1}
   nav.footer-col{width:auto}
 }
 
-@media(max-width:980px){
-  :root{--header:72px}
-  .site-header.is-scrolled{height:64px}
+/* Header: the seven links collapse into the menu */
+@media(max-width:1279px){
   .header-tools{margin-left:auto}
   .menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;width:44px;height:44px;border:0;background:none;padding:10px;cursor:pointer}
   .menu-toggle span{width:22px;height:1.5px;background:var(--fg);transition:transform .35s,opacity .25s}
@@ -519,6 +511,11 @@ nav.footer-col{width:calc(100% + 20px)}
     opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s linear .3s}
   .is-open .nav{opacity:1;visibility:visible;transform:none;transition-delay:0s}
   .nav a{font-size:20px;font-family:var(--font-display);padding:8px 0;animation:none}
+}
+
+@media(max-width:980px){
+  :root{--header:72px}
+  .site-header.is-scrolled{height:64px}
   /* Hero до 980px: спершу слоган, опис і кнопки по центру, під ними арка з портретом */
   .hero-word,.hero-script,.hero-description{animation:none}
   .hero{grid-template-columns:1fr;gap:52px;padding:56px var(--gutter) 88px}
@@ -536,15 +533,25 @@ nav.footer-col{width:calc(100% + 20px)}
   .hero-actions{justify-content:center;padding-top:32px}
   .hero-badge{left:-14px;bottom:22px;text-align:left}
   .results-stage{grid-template-columns:1fr}
-  .results-stage:before{top:180px;bottom:0;left:0}
-  .results-media{height:auto;min-height:0;width:min(78%,420px);justify-self:center}
+  .results-stage:before{top:0;bottom:0;left:0}
+  /* the whole photo sits inside the open row */
+  .results-media{display:none}
+  .results-inline{display:block;width:auto;height:auto;max-width:100%;max-height:420px;align-self:center;border-radius:20px}
+  .needs{grid-template-columns:1fr;gap:32px}
   .results-panel{padding:40px 6% 40px}
   .about{grid-template-columns:1fr;gap:56px}
   .about-media{max-width:540px;width:100%;justify-self:center}
-  .reviews{grid-template-columns:1fr}
-  .reviews-visual{order:-1;max-width:320px}
   .process-head{display:block}
   .process-head .section-lead{padding-top:16px}
+}
+
+@media(max-width:767px){
+  .cases-list,.reviews-list,.prices-grid{grid-template-columns:1fr}
+  .prices-grid{gap:28px}
+}
+
+@media(max-width:340px){
+  :root{--gutter:16px}
 }
 
 @media(max-width:640px){
@@ -559,8 +566,11 @@ nav.footer-col{width:calc(100% + 20px)}
   .bubble-l{--d:56px;left:4%;bottom:10%}
   .reels-controls{gap:14px}
   .portfolio .reels-arrow{width:44px;height:44px}
-  :root{--gutter:6vw}
-  .section-pad{padding:76px var(--gutter)}
+  :root{--gutter:20px}
+  .section-pad{padding:56px var(--gutter)}
+  .qa summary{font-size:17px}
+  .qa-body{padding-right:0}
+  .qa-body p,.results-text{font-size:17px}
   .site-header{padding:0 5%;gap:10px}
   .brand-script{font-size:32px}
   .brand-word{font-size:10px;letter-spacing:.28em}
@@ -579,9 +589,6 @@ nav.footer-col{width:calc(100% + 20px)}
   .hero-description{max-width:30em;padding-top:18px;font-size:17px;line-height:1.55}
   .hero-actions{padding-top:22px}
   .hero-actions .pill{flex:1 1 100%;white-space:normal;text-align:center;justify-content:center}
-  .highlights{padding:76px var(--gutter)}
-  .highlights-list{grid-template-columns:1fr}
-  .results-media{width:86%}
   .results-name{font-size:28px}
   .results-detail-inner{padding-left:0}
   .about-media{padding-right:8%}
@@ -589,12 +596,6 @@ nav.footer-col{width:calc(100% + 20px)}
   .about-detail{width:50%}
   .about-text{font-size:16px}
   .process-steps{grid-template-columns:1fr}
-  .slider-controls{flex-wrap:wrap;gap:16px 20px;padding-top:24px}
-  .slider-dots{order:3;flex-basis:100%}
-  .slider-arrows{margin-left:auto}
-  .slider-dot{width:30px}
-  .reviews{padding:76px var(--gutter);gap:40px}
-  .reviews-main{padding:34px 24px 28px;border-radius:28px}
   .booking-form{grid-template-columns:1fr;padding:26px 20px;border-radius:26px}
   .date-popover{padding:10px 10px 12px}
   .date-popover .rdp-root{--rdp-day-width:38px;--rdp-day-height:38px;--rdp-day_button-width:36px;--rdp-day_button-height:36px}

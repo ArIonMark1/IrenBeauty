@@ -1,12 +1,22 @@
 import { createContext, useContext } from 'react'
 import type { Topic } from './api'
 
-/*
-  What the client wants to talk about at the consultation. A click on a treatment (services list,
-  footer) sets it and the form shows it; without a choice it stays "general" (I would like advice).
-*/
-export type Booking = { topic: Topic; setTopic: (topic: Topic) => void }
+export type ServiceKey = Exclude<Topic, 'general'>
 
-export const BookingContext = createContext<Booking>({ topic: 'general', setTopic: () => {} })
+/*
+  topic: what the client wants to talk about at the consultation; a click on "talk about it" sets it and
+  the form shows it; without a choice it stays "general" (I would like advice).
+  openService: the open row of the treatments list; showService also serves links from other blocks.
+*/
+export type Booking = {
+  topic: Topic
+  setTopic: (topic: Topic) => void
+  openService: ServiceKey
+  showService: (key: ServiceKey) => void
+}
+
+export const BookingContext = createContext<Booking>({
+  topic: 'general', setTopic: () => {}, openService: 'skincare', showService: () => {},
+})
 
 export const useBooking = () => useContext(BookingContext)

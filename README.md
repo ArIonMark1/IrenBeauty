@@ -25,7 +25,7 @@ npm test           # Playwright tests: layout, behaviour, performance
 npm run test:perf  # performance tests only
 ```
 
-Automated tests live in `tests/` (Playwright, Chromium). They run against the production build at three viewport widths and in all three languages, and cover layout (overflow, footer columns, images, accessibility), behaviour (language, booking form and its date picker, privacy page, the Results autoplay) and performance (bundle budgets: 120 KB gzip for the entry chunk, 40 KB for each lazy chunk; FCP/LCP/CLS, initial load size, third-party requests, video pausing). Run `npx playwright install chromium` once if the browser is missing. Changes are also checked in the browser (dev server), with `npx tsc -b` and with ESLint.
+Automated tests live in `tests/` (Playwright, Chromium). They run against the production build at three viewport widths and in all three languages, and cover layout (overflow, footer columns, images, accessibility), behaviour (language, booking form and its date picker, privacy page, questions, treatments list and case photos) and performance (bundle budgets: 120 KB gzip for the entry chunk, 40 KB for each lazy chunk; FCP/LCP/CLS, initial load size, third-party requests, video pausing). Run `npx playwright install chromium` once if the browser is missing. Changes are also checked in the browser (dev server), with `npx tsc -b` and with ESLint.
 
 ## Deployment
 
@@ -42,15 +42,18 @@ Every push to `main` builds the site and publishes it to GitHub Pages through `.
 | Block | File | Notes |
 |---|---|---|
 | Header | `Header.tsx` | Logo, navigation, IT / EN / UA switcher (`LanguageSwitcher.tsx`), booking button, burger menu on small screens |
-| Hero | `Hero.tsx` | Headline, short description, call-to-action buttons, service names as plain text, portrait in an arch frame. Looping muted video behind it (`LoopVideo.tsx`). Up to 980px wide the portrait goes on top and the text is centred below it |
-| Highlights | `Highlights.tsx` | Short list of what makes the approach different |
-| Results | `Results.tsx` | Services list with photos; clicking an item opens its description and a button that leads to the form with that service preselected |
-| About | `About.tsx` | Photo, text and signature |
-| Process | `Process.tsx` | How a visit works |
-| Portfolio | `Portfolio.tsx` | "Procedures on video": a hand-made 3D coverflow of Instagram Reels (details below) |
-| Reviews | `Reviews.tsx` | Fade slider (`Slider.tsx`) with reviews and a photo |
-| Contact | `Contact.tsx` | Booking form: name, phone, email, service, date and a free time from the booking API (`booking/DateTimeField.tsx`), message, consent |
-| Footer | `Footer.tsx` | Logo, services, contacts, link to the Privacy Policy |
+| Hero | `Hero.tsx` | Headline, short description, consultation and WhatsApp buttons, portrait in an arch frame. Looping muted video behind it on screens wider than 767px |
+| Needs | `Needs.tsx` | "Where would you like to start?": six questions that lead to a treatment, the form or the prices |
+| Results | `Results.tsx` | Six treatments with photos. Nothing changes by itself; a click opens a row with details and a button that puts that topic into the form. On narrow screens the photo sits inside the open row |
+| Cases | `Cases.tsx` | Three before/after examples with a zoom dialog. `published: false` hides a case; optional facts are shown only when filled in |
+| About | `About.tsx` | Photo, first-person text, WhatsApp button, signature |
+| Process | `Process.tsx` | The first consultation in three cards |
+| Reviews | `Reviews.tsx` | Three static excerpts from client messages, no rating |
+| Prices | `Prices.tsx` | Consultation price (`ConsultationPrice.tsx`, values in `src/config/prices.ts`) and treatment durations |
+| Portfolio | `Portfolio.tsx` | "In the studio": a hand-made 3D coverflow of Instagram Reels (details below) |
+| FAQ | `Faq.tsx` | Ten questions; several can be open at once |
+| Contact | `Contact.tsx` | Consultation request: topic, day and a free time from the booking API, contacts, message, consent |
+| Footer | `Footer.tsx` | Logo, treatments (each opens its row), contacts, link to the Privacy Policy |
 
 Other pieces:
 
@@ -71,17 +74,19 @@ All text lives in `src/i18n/translations.ts`: the `Dict` type plus three diction
 - Components read text through `useI18n()` (`src/i18n/context.ts`); `fill()` substitutes `{n}` placeholders.
 - `LanguageProvider` remembers the language in `localStorage` (`irenbeauty-lang`), defaults to Italian, the primary language of the site, whatever the browser language is, and sets `<html lang>`, the page title and the meta description.
 - Multi-line strings use `\n` for a line break and `\n\n` for a paragraph break.
-- In running text the specialist is referred to as "the artist" (UK: «майстер», IT: «la specialista»). The name Iryna stays in the signature, photo alt texts, the "About" menu item, reviews and the meta description.
+- The site speaks in Irina's voice (first person) and addresses the client with "tu" in Italian.
 
 | To change | Where |
 |---|---|
 | Any text | `src/i18n/translations.ts` (all three languages) |
 | Phone and social links | `CONTACTS` in `translations.ts` |
 | Reviews | `reviews.items` in `translations.ts` |
-| Services (name, description) | `services.items` in `translations.ts`; used by Results, the form and the footer |
-| Service photos | `photos` array in `Results.tsx`, in the same order as `services.items` |
+| Treatments (name, description, details) | `services.items` in `translations.ts`; used by Results, the form and the footer |
+| Treatment photos | `photos` in `Results.tsx`, by service key |
+| Before / after cases | `CASES` in `Cases.tsx` and `cases.items` in `translations.ts` |
+| Consultation price | `src/config/prices.ts` (and the second FAQ answer) |
 | Instagram Reels | `reelIds` in `Portfolio.tsx` plus captions in `portfolio.reels`, in the same order |
-| Portraits | `src/assets/master.jpg` (hero, reviews), `src/assets/master2.jpg` (About) |
+| Portraits | `src/assets/master.jpg` (hero), `src/assets/master2.jpg` (About) |
 
 Compress new photos to about 1200px wide before adding them.
 
@@ -141,6 +146,6 @@ Before go-live the Telegram bot, the Google consent and the Resend account must 
    - **Handover:** move the Telegram bot, the Google Cloud project and consent and the Resend account to the artist (see `server/README.md`).
    - **Domain:** the artist has none yet, so clients cannot receive emails (Resend's test sender reaches only the account owner). Buy a domain and verify it in Resend (SPF and DKIM).
    - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking or when a request expires after 30 minutes; decide whether to add them.
-2. **Reviews:** `reviews.items` now holds 7 real client messages (uk: original wording, en/it: translations). The `procedure` field is optional and currently unused. Add more reviews in all three languages; get the clients' consent to publish their messages and names.
-3. **Reels 1 and 4** point to the same video (`DcLvyG_ovYh`). Confirm whether one should be different.
+2. **Before publishing:** the artist has to confirm the consultation price and length, treatment durations, consent for the case photos and review excerpts, reel titles and the Italian texts.
+3. **Case photos:** the removal photo shows the skin right after a session, and the microneedling collage has different light in its two halves. Replace them if better ones exist.
 4. **Safari** has not been tested.

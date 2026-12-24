@@ -7,6 +7,7 @@ import { BookingError, TOPICS, createBooking, type Topic } from '../booking/api'
 import { useAvailability } from '../booking/useAvailability'
 import { formatDay, toDateKey, toMonthKey } from '../booking/schedule'
 import DateTimeField from './booking/DateTimeField'
+import ConsultationPrice from './ConsultationPrice'
 
 type Status = 'idle' | 'sending' | 'success' | 'error' | 'taken'
 
@@ -118,11 +119,8 @@ export default function Contact() {
         <div className="form-head field-wide">
           <h2 id="contact-title"><Accent lead={c.title} em={c.titleEm} /></h2>
           <p className="contact-text">{c.text}</p>
-          <div className="price-box">
-            <h3>{c.priceTitle}</h3>
-            <p>{c.priceText}</p>
-            <a className="pill pill-outline" href={whatsappLink(c.waPrice)} target="_blank" rel="noreferrer">{c.priceCta}</a>
-          </div>
+          <ConsultationPrice />
+          <a className="qa-link form-faq" href="#faq">{t.faq.title} {t.faq.titleEm}<span className="pill-arrow" aria-hidden="true">→</span></a>
         </div>
         <div className="field field-wide">
           <label htmlFor="booking-topic">{c.formTopic}</label>

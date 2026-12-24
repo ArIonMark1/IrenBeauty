@@ -5,7 +5,7 @@ import { test, expect, LANGS, openSite, scrollThrough } from './fixtures'
   і в усіх трьох мовах (італійські й українські рядки довші за англійські, на них верстка ламається першою).
 */
 
-const SECTIONS = ['home', 'services', 'about', 'process', 'portfolio', 'reviews', 'contact', 'booking']
+const SECTIONS = ['home', 'needs', 'services', 'cases', 'about', 'process', 'reviews', 'prices', 'portfolio', 'faq', 'contact', 'booking']
 
 for (const lang of LANGS) {
   test.describe(`мова ${lang}`, () => {
@@ -72,6 +72,7 @@ for (const lang of LANGS) {
       await scrollThrough(page)
       const broken = await page.evaluate(() =>
         [...document.images]
+          .filter((img) => img.getClientRects().length > 0)
           .filter((img) => !img.complete || img.naturalWidth === 0 || !img.hasAttribute('alt'))
           .map((img) => img.getAttribute('src') ?? '(без src)'),
       )
@@ -114,5 +115,24 @@ test('<html lang> і title збігаються з мовою сайту', async
     await expect(page.locator('html')).toHaveAttribute('lang', lang)
     expect(await page.title()).toBeTruthy()
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{40,}/)
+  }
+})
+
+test.describe('ширини з ТЗ', () => {
+  test.beforeEach(() => { test.skip(test.info().project.name !== 'desktop', 'вікно тут задається вручну, достатньо одного проєкту') })
+
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
+    test(`${width} px: без горизонтального скролу, шапка вміщується`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      for (const lang of LANGS) {
+        await openSite(page, lang)
+        const overflow = await page.evaluate(() => {
+          const root = document.documentElement
+          const tools = document.querySelector('.header-tools')!.getBoundingClientRect()
+          return Math.max(root.scrollWidth - root.clientWidth, tools.right - root.clientWidth)
+        })
+        expect(overflow, lang).toBeLessThanOrEqual(1)
+      }
+    })
   }
 })

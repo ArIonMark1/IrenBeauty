@@ -3,7 +3,10 @@ import LanguageProvider from './i18n/LanguageProvider'
 import BookingProvider from './booking/BookingProvider'
 import Header from './components/Header'
 import Hero from './components/Hero'
-import Highlights from './components/Highlights'
+import Needs from './components/Needs'
+import Cases from './components/Cases'
+import Prices from './components/Prices'
+import Faq from './components/Faq'
 import About from './components/About'
 import Results from './components/Results'
 import Process from './components/Process'
@@ -55,12 +58,15 @@ function App() {
             <>
               <Header />
               <Hero />
-              <Highlights />
+              <Needs />
               <Results />
+              <Cases />
               <About />
               <Process />
-              <Portfolio />
               <Reviews />
+              <Prices />
+              <Portfolio />
+              <Faq />
               <Contact />
               <Footer />
             </>

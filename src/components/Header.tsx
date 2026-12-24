@@ -12,7 +12,7 @@ export function Brand({ className = '' }: { className?: string }) {
   )
 }
 
-const SECTIONS = ['services', 'about', 'process', 'reviews', 'contact']
+const SECTIONS = ['services', 'about', 'process', 'reviews', 'prices', 'faq', 'contact']
 
 /*
   Шапка: з'являється зверху при завантаженні, стискається й отримує тінь під час прокрутки,
@@ -29,6 +29,8 @@ export default function Header() {
     ['about', t.nav.about],
     ['process', t.nav.process],
     ['reviews', t.nav.reviews],
+    ['prices', t.nav.prices],
+    ['faq', t.nav.faq],
     ['contact', t.nav.contact],
   ]
 

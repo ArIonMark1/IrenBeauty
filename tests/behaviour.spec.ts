@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect, openSite, mockBookingApi, BOOKING_API, CONSULTATION_ID, SLOTS } from './fixtures'
 
-/* Поведінка: мова, форма запису, сторінка Privacy, автозміна в «Результатах» */
+/* Поведінка: мова, форма запису, сторінка Privacy, запитання, послуги, приклади робіт */
 
 test('без збереженої мови сайт відкривається італійською', async ({ page }) => {
   await page.goto('')
@@ -141,24 +141,27 @@ test.describe('форма запиту на консультацію', () => {
     expect(calls).toEqual([])
   })
 
-  test('кожна послуга у футері підставляє свою тему', async ({ page }) => {
+  test('послуга у футері відкриває її опис і не міняє тему форми', async ({ page }) => {
     await openSite(page, 'uk')
     const links = page.locator('.footer-services a')
     await expect(links).toHaveCount(6)
     for (const link of await links.all()) {
       const title = (await link.textContent())!.trim()
       await link.click()
-      await expect(page.locator('#booking-topic option:checked')).toHaveText(title)
+      await expect(page.locator('.results-list li.is-active .results-name')).toHaveText(title)
     }
+    await expect(page.locator('#booking-topic')).toHaveValue('general')
   })
 
-  test('кнопка в «Послугах» веде до форми з темою', async ({ page }) => {
+  test('кнопка в кожній послузі веде до форми з її темою', async ({ page }) => {
     await openSite(page, 'it')
-    /* focus + Enter: moving the mouse over the list would switch the open item (see CLAUDE.md) */
-    const row = page.locator('.results-list li').filter({ hasText: 'Cura del viso' })
-    await row.locator('.results-item').focus()
-    await row.locator('.results-book').press('Enter')
-    await expect(page.locator('#booking-topic')).toHaveValue('skincare')
+    const rows = page.locator('.results-list li')
+    await expect(rows).toHaveCount(6)
+    for (const [i, topic] of TOPIC_VALUES.slice(1).entries()) {
+      await rows.nth(i).locator('.results-item').click()
+      await rows.nth(i).locator('.results-book').click()
+      await expect(page.locator('#booking-topic')).toHaveValue(topic)
+    }
   })
 
   test('поле-пастка для ботів сховане від людей', async ({ page }) => {
@@ -306,22 +309,52 @@ test('посилання з футера відкриває Privacy, а «наз
   await expect(page.locator('#home')).toHaveCount(1)
 })
 
-test.describe('«Результати»: автозміна пунктів', () => {
-  test.skip(({ isMobile }) => !!isMobile, 'на телефоні блок гортається свайпом, а таймер той самий; достатньо десктопа й планшета')
+const openName = (page: Page) => page.locator('.results-list li.is-active .results-name')
 
-  const active = (page: import('@playwright/test').Page) =>
-    page.evaluate(() => [...document.querySelectorAll('.results-list li')].findIndex((li) => li.classList.contains('is-active')))
+test('послуги: першим відкрито догляд; ні час, ні наведення не міняють пункт', async ({ page }) => {
+  await openSite(page, 'it')
+  await expect(openName(page)).toHaveText('Cura del viso')
+  await page.locator('.results-item').nth(2).hover()
+  await page.locator('.results-stage').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(7000)
+  await expect(openName(page)).toHaveText('Cura del viso')
+  await page.locator('.results-item').nth(2).press('Enter')
+  await expect(openName(page)).toHaveText('Microneedling')
+})
 
-  test('пункти змінюються лише тоді, коли блок у полі зору', async ({ page }) => {
-    test.slow()
-    await openSite(page, 'uk')
-    /* блок поза екраном: за час, більший за INTERVAL (6,5 с), активний пункт не міняється */
-    const before = await active(page)
-    await page.waitForTimeout(7500)
-    expect(await active(page), 'змінився поза полем зору').toBe(before)
-    expect(await page.locator('.results-progress').count()).toBe(0)
+test('запитання: перше відкрите; «про процедуру» відкриває послугу, «порада» веде до форми', async ({ page }) => {
+  await openSite(page, 'it')
+  const questions = page.locator('#needs details')
+  await expect(questions).toHaveCount(6)
+  await expect(questions.first()).toHaveAttribute('open', '')
+  await questions.nth(3).locator('summary').click()
+  await questions.nth(3).locator('.qa-link').click()
+  await expect(openName(page)).toHaveText('Trucco permanente')
+  await expect(page.locator('#booking-topic')).toHaveValue('general')
 
-    await page.locator('.results-stage').scrollIntoViewIfNeeded()
-    await expect.poll(() => active(page), { timeout: 10_000, message: 'не змінився у полі зору' }).not.toBe(before)
-  })
+  await page.locator('#booking-topic').selectOption('body')
+  await questions.nth(4).locator('summary').click()
+  await questions.nth(4).locator('.qa-link').click()
+  await expect(page.locator('#booking-topic')).toHaveValue('general')
+})
+
+test('FAQ: десять запитань, кілька відповідей відкриті одночасно', async ({ page }) => {
+  await openSite(page, 'uk')
+  const items = page.locator('#faq details')
+  await expect(items).toHaveCount(10)
+  await items.nth(0).locator('summary').press('Enter')
+  await items.nth(1).locator('summary').press('Enter')
+  await expect(page.locator('#faq details[open]')).toHaveCount(2)
+})
+
+test('приклад робіт: збільшення, Esc закриває й повертає фокус на фото', async ({ page }) => {
+  await openSite(page, 'it')
+  const photo = page.locator('.case-photo').nth(1)
+  await photo.click()
+  await expect(page.locator('.case-zoom img')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.case-zoom')).not.toBeVisible()
+  await expect(photo).toBeFocused()
+  await page.locator('.case .qa-link').nth(2).click()
+  await expect(page.locator('#booking-topic')).toHaveValue('removal')
 })

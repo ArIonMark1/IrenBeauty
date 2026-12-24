@@ -7,9 +7,8 @@ import Accent from './Accent'
 import LoopVideo, { type Segment } from './LoopVideo'
 import GoldDust from './reels/GoldDust'
 
-/* ID Reels з Instagram у тому ж порядку, що й portfolio.reels у translations.ts.
-   Посилання 1 і 4 однакові: так було в початковому списку. */
-const reelIds = ['DcLvyG_ovYh', 'Dc6js1TR4Il', 'DdCWK82oLSx', 'DcLvyG_ovYh', 'DeaDdPro1Ki', 'Ddv2s7mo8rF', 'DfCOroCIGj5']
+/* Instagram Reel ids in the same order as portfolio.reels in translations.ts */
+const reelIds = ['DcLvyG_ovYh', 'Dc6js1TR4Il', 'DdCWK82oLSx', 'DeaDdPro1Ki', 'Ddv2s7mo8rF', 'DfCOroCIGj5']
 
 /* Наскільки треба потягнути (частка ширини картки), щоб перейти до сусідньої */
 const SWIPE_THRESHOLD = 0.18
@@ -157,8 +156,8 @@ export default function Portfolio() {
         <GoldDust className="reels-dust" />
       </div>
       <div className="reels-heading" data-reveal>
-        <h2 id="reels-title"><Accent lead={p.reelsTitle} em={p.reelsTitleEm} /></h2>
-        <p>{p.reelsNote}</p>
+        <h2 id="reels-title"><Accent lead={p.title} em={p.titleEm} /></h2>
+        <p>{p.lead}</p>
       </div>
 
       <div
@@ -167,7 +166,7 @@ export default function Portfolio() {
         data-reveal
         role="region"
         aria-roledescription={t.slider.carousel}
-        aria-label={`${p.reelsTitle} ${p.reelsTitleEm}`}
+        aria-label={`${p.title} ${p.titleEm}`}
         onKeyDown={onKeyDown}
       >
         <div
