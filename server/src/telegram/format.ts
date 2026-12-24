@@ -3,6 +3,7 @@ import { InlineKeyboard } from 'grammy'
 import type { BookingLean } from '../booking/actions.js'
 import type { BookingStatus } from '../models/Booking.js'
 import { TIMEZONE } from '../config/schedule.js'
+import { TOPIC_TITLES } from '../config/studio.js'
 import { ACTIONS, encodeCallback, packDate, packTime } from './callbackData.js'
 
 /* Texts the artist sees in Telegram. Ukrainian, like the old Worker messages. */
@@ -34,10 +35,12 @@ export function cardText(b: BookingLean): string {
   const duration = (b.appointmentEndsAt.getTime() - b.startsAt.getTime()) / 60_000
   const buffer = (b.occupiedEndsAt.getTime() - b.appointmentEndsAt.getTime()) / 60_000
   const lines = [
-    `<b>Заявка №${shortId(b)}</b>`,
+    `<b>${b.topic ? 'Запит на консультацію' : 'Заявка'} №${shortId(b)}</b>`,
     STATUS_LINE[b.status],
     '',
-    `<b>Послуга:</b> ${escapeHtml(b.serviceNameSnapshot)}`,
+    b.topic
+      ? `<b>Тема:</b> ${escapeHtml(TOPIC_TITLES[b.topic].uk)}`
+      : `<b>Послуга:</b> ${escapeHtml(b.serviceNameSnapshot)}`,
     `<b>Дата і час:</b> ${formatWhen(b)}`,
     `<b>Тривалість:</b> ${duration} хв (+${buffer} хв перерва)`,
     '',

@@ -1,7 +1,7 @@
 import type { Types } from 'mongoose'
 import { Booking, type BookingAttrs, type EmailKind } from '../models/Booking.js'
 import { Service } from '../models/Service.js'
-import { SERVICE_TITLES } from '../config/studio.js'
+import { SERVICE_TITLES, TOPIC_TITLES } from '../config/studio.js'
 import { logger } from '../logger.js'
 import { getMailer } from './gateway.js'
 import { renderEmail } from './templates.js'
@@ -101,6 +101,7 @@ export async function sendClientEmail(kind: EmailKind, bookingId: Types.ObjectId
       locale: b.locale,
       clientName: b.clientName,
       service: title,
+      topic: b.topic ? TOPIC_TITLES[b.topic][b.locale] : '',
       startsAt: b.startsAt,
       durationMinutes,
       siteUrl: site,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../i18n/context'
-import { CONTACTS } from '../i18n/translations'
+import { CONTACTS, whatsappLink } from '../i18n/translations'
 import { useBooking } from '../booking/context'
 import { Brand } from './Header'
 import Accent from './Accent'
@@ -19,25 +19,25 @@ type Item = { href: string; label: string; value: string; icon: ReactNode; exter
 
 /*
   Футер: ліворуч логотип і вислів «Твоя краса. Твій ритм.», посередині послуги
-  (клік — перехід до форми з уже вибраною послугою), праворуч контакти.
+  (клік — перехід до форми з уже вибраною темою), праворуч контакти.
 */
 export default function Footer() {
   const { t } = useI18n()
   const c = t.contact
-  const { setService } = useBooking()
+  const { setTopic } = useBooking()
   const contacts: Item[] = [
     { href: CONTACTS.mapsUrl, label: c.address, value: CONTACTS.address, icon: Icon.pin, external: true },
     { href: CONTACTS.phoneHref, label: c.phone, value: CONTACTS.phoneDisplay, icon: Icon.phone, external: false },
     { href: CONTACTS.instagram, label: c.instagram, value: CONTACTS.instagramHandle, icon: Icon.instagram, external: true },
     { href: CONTACTS.telegram, label: c.telegram, value: CONTACTS.telegramHandle, icon: Icon.telegram, external: true },
-    { href: CONTACTS.whatsapp, label: c.whatsapp, value: CONTACTS.phoneDisplay, icon: Icon.whatsapp, external: true },
+    { href: whatsappLink(c.waAdvice), label: c.whatsapp, value: CONTACTS.phoneDisplay, icon: Icon.whatsapp, external: true },
   ]
 
   return (
     <footer className="site-footer">
       <div className="footer-cta">
         <h2><Accent lead={t.footer.ctaTitle} em={t.footer.ctaTitleEm} /></h2>
-        <a className="pill pill-primary" href="#contact">{t.footer.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
+        <a className="pill pill-primary" href="#booking">{t.footer.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
       </div>
       <div className="footer-main">
         <div className="footer-brand">
@@ -50,7 +50,7 @@ export default function Footer() {
           <ul className="footer-services">
             {t.services.items.map((item, i) => (
               <li key={i}>
-                <a href="#booking" onClick={() => setService(i)}>
+                <a href="#booking" onClick={() => setTopic(item.key)}>
                   {item.title}
                 </a>
               </li>

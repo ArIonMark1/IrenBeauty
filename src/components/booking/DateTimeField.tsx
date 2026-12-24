@@ -1,32 +1,30 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/context'
-import type { Lang } from '../../i18n/translations'
+import { whatsappLink } from '../../i18n/translations'
 import type { Availability } from '../../booking/useAvailability'
-import { MAX_DAYS_AHEAD, addDays, toDateKey, toMonthKey } from '../../booking/schedule'
+import { MAX_DAYS_AHEAD, addDays, formatDay, toDateKey, toMonthKey } from '../../booking/schedule'
 
 const BookingCalendar = lazy(() => import('./BookingCalendar'))
-
-const DATE_LOCALES: Record<Lang, string> = { uk: 'uk-UA', en: 'en-GB', it: 'it-IT' }
 
 const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
 
 type Props = {
-  /* False until a service is chosen: free times depend on the service's duration */
-  enabled: boolean
   date: Date | undefined
   time: string
   onDate: (date: Date | undefined) => void
   onTime: (time: string) => void
   availability: Availability
+  /* Message of a submit without day and time; empty otherwise */
+  error: string
   triggerRef: React.RefObject<HTMLButtonElement | null>
 }
 
 /*
-  "Date & time" row of the booking form: a button that opens a calendar popover with the days
+  "Day & time" row of the booking form: a button that opens a calendar popover with the days
   that still have free slots, plus a select with the free start times of the chosen day.
   The time select stays disabled until a date is chosen.
 */
-export default function DateTimeField({ enabled, date, time, onDate, onTime, availability, triggerRef }: Props) {
+export default function DateTimeField({ date, time, onDate, onTime, availability, error, triggerRef }: Props) {
   const { t, lang } = useI18n()
   const c = t.contact
   const [open, setOpen] = useState(false)
@@ -89,17 +87,14 @@ export default function DateTimeField({ enabled, date, time, onDate, onTime, ava
   /* The chosen time stays listed even while its month reloads, so the select keeps showing it */
   const timeOptions = time && !daySlots.includes(time) ? [time, ...daySlots] : daySlots
 
+  const failed = shown?.status === 'error'
   const note =
     shown?.status === 'loading' ? c.formSlotsLoading
-      : shown?.status === 'error' ? c.formSlotsError
+      : failed ? c.formSlotsError
         : shown?.status === 'ready' && Object.keys(shown.days).length === 0 ? c.formSlotsNone
           : ''
 
-  const dateText = !enabled
-    ? c.formDateNeedService
-    : date
-      ? new Intl.DateTimeFormat(DATE_LOCALES[lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
-      : c.formDatePlaceholder
+  const dateText = date ? formatDay(date, lang) : c.formDatePlaceholder
 
   /* Two grid cells of the form: date (left) and time (right); stacked on narrow screens */
   return (
@@ -112,7 +107,8 @@ export default function DateTimeField({ enabled, date, time, onDate, onTime, ava
             type="button"
             id="booking-date"
             className={`date-trigger${date ? ' has-value' : ''}`}
-            disabled={!enabled}
+            aria-invalid={error && !date ? true : undefined}
+            aria-describedby={error ? 'booking-slot-error' : undefined}
             /* name = field label + chosen date, e.g. "Date: Wednesday 17 December" */
             aria-labelledby="booking-date-label booking-date-text"
             aria-haspopup="dialog"
@@ -156,7 +152,17 @@ export default function DateTimeField({ enabled, date, time, onDate, onTime, ava
                   }}
                 />
               </Suspense>
-              <p className={`date-note${shown?.status === 'error' ? ' is-error' : ''}`} role="status" aria-live="polite">{note}</p>
+              <p className={`date-note${failed ? ' is-error' : ''}`} role="status" aria-live="polite">{note}</p>
+              {failed && view && (
+                <div className="date-fallback">
+                  <button type="button" className="pill pill-outline" onClick={() => availability.load(toMonthKey(view.month))}>
+                    {c.formRetry}
+                  </button>
+                  <a className="pill pill-primary" href={whatsappLink(c.waSlots)} target="_blank" rel="noreferrer">
+                    {t.hero.ctaSecondary}
+                  </a>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -169,6 +175,8 @@ export default function DateTimeField({ enabled, date, time, onDate, onTime, ava
             name="time"
             required
             disabled={!date}
+            aria-invalid={error && !time ? true : undefined}
+            aria-describedby={error ? 'booking-slot-error' : undefined}
             value={time}
             onChange={(e) => onTime(e.target.value)}
           >
@@ -177,6 +185,7 @@ export default function DateTimeField({ enabled, date, time, onDate, onTime, ava
           </select>
         </div>
       </div>
+      {error && <p className="field-error field-wide" id="booking-slot-error">{error}</p>}
     </>
   )
 }

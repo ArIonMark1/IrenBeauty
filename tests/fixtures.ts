@@ -60,7 +60,7 @@ export async function openSite(page: Page, lang: SiteLang, hash = '') {
 */
 export const BOOKING_API = 'http://localhost:3999'
 export const SLOTS = ['10:00', '10:30', '11:00']
-const SERVICE_KEYS = ['pmu', 'skincare', 'microneedling', 'body', 'acne', 'removal']
+export const CONSULTATION_ID = 'a'.repeat(24)
 
 export async function mockBookingApi(page: Page, opts: { bookingStatus?: number; closedDates?: string[] } = {}) {
   const posted: unknown[] = []
@@ -76,7 +76,7 @@ export async function mockBookingApi(page: Page, opts: { bookingStatus?: number;
     if (req.method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'GET, POST' } })
     } else if (url.pathname === '/api/services') {
-      await route.fulfill(json({ ok: true, services: SERVICE_KEYS.map((key, i) => ({ id: `${'a'.repeat(23)}${i}`, key, name: key, durationMinutes: 60, bufferMinutes: 30 })) }))
+      await route.fulfill(json({ ok: true, services: [{ id: CONSULTATION_ID, key: 'consultation', name: 'consultation', durationMinutes: 30, bufferMinutes: 30 }] }))
     } else if (url.pathname === '/api/availability') {
       const [y, m] = url.searchParams.get('month')!.split('-').map(Number)
       const now = new Date()

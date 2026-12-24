@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { createPendingBooking } from '../booking/createPending.js'
 import { discardUndelivered } from '../booking/expire.js'
 import type { MasterNotifier } from '../telegram/bot.js'
-import { LOCALES } from '../models/Booking.js'
+import { LOCALES, TOPICS } from '../models/Booking.js'
 import { AppError } from '../http/errors.js'
 import { logger } from '../logger.js'
 import { emailClient } from '../email/notify.js'
@@ -21,6 +21,7 @@ const BookingSchema = z.object({
   comment: z.string().trim().max(1000).default(''),
   consent: z.literal(true),
   locale: z.enum(LOCALES),
+  topic: z.enum(TOPICS).optional(),
   website: z.string().max(200).optional(),
 })
 

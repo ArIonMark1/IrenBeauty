@@ -97,22 +97,12 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .hero-dot{margin-left:.14em}
 .hero-script{display:block;padding:.1em .25em .12em 0;font-size:1.05em;line-height:1.12;animation:write 1.6s cubic-bezier(.6,.1,.2,1) .95s backwards}
 @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -10% 0 0)}}
-.hero-description p+p{margin-top:14px}
 .hero-description{max-width:34em;padding-top:28px;font-size:18px;line-height:1.65;color:var(--muted-fg);animation:fade-up .9s ease 1.3s both}
-.hero-actions{display:flex;flex-wrap:wrap;gap:14px;padding-top:36px;animation:fade-up .9s ease 1.45s both}
+/* the first action is never animated in: it must be there at once */
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;padding-top:36px}
+.hero-overline{padding-bottom:18px;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-strong)}
+.hero-note{padding-top:16px;font-size:15px;line-height:1.5;color:var(--muted-fg)}
 @keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.hero-directions,.hero-stats{max-width:470px;margin-top:44px;padding-top:22px;border-top:1px solid var(--border);animation:fade-up .9s ease 1.6s both}
-/* напрямки: просто текст у сітці 2×2, між клітинками тонкі лінії фірмового кольору */
-/* ширина як у опису над блоком (34em при 18px), щоб краї збігалися з текстом */
-.hero-directions{font-size:18px;max-width:34em}
-.hero-directions ul{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}
-.hero-directions li{position:relative;padding-left:22px;font:400 19px/1.25 var(--font-display);color:var(--fg);text-wrap:balance}
-/* замість ліній між пунктами: маленький ромб-маркер у фірмовому кольорі */
-.hero-directions li:before{content:'';position:absolute;left:2px;top:.5em;width:7px;height:7px;background:var(--primary);transform:rotate(45deg)}
-.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.hero-stats div{display:flex;flex-direction:column-reverse}
-.hero-stats dd{margin:0;font:400 30px/1.2 var(--font-display)}
-.hero-stats dt{font-size:12px;color:var(--muted-fg)}
 .hero-visual{position:relative;z-index:1;width:100%;max-width:448px;justify-self:center;animation:float 8s ease-in-out 2s infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .hero-frame{position:absolute;inset:-16px;border-radius:999px 999px 0 0;border:1px solid color-mix(in oklab,var(--primary) 35%,transparent);animation:frame-in 1.4s ease .6s both}
@@ -201,7 +191,7 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 
 /* ---------- Як проходить перший візит ---------- */
 .process-head{display:flex;justify-content:space-between;align-items:end;gap:40px;padding-bottom:48px}
-.process-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-bottom:44px}
+.process-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:44px}
 .process-num{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--blush);font:400 24px/1 var(--font-display)}
 .process-steps li:nth-child(2) .process-num{background:var(--sage)}
 .process-steps li:nth-child(3) .process-num{background:var(--lav)}
@@ -363,18 +353,31 @@ h2{font-size:clamp(38px,4.6vw,60px);line-height:1.02}
 .review-quote{position:absolute;left:-4px;top:-18px;font:96px/1 var(--font-script);color:color-mix(in oklab,var(--primary) 40%,transparent)}
 .review blockquote{margin:0;font:italic 400 clamp(22px,2vw,28px)/1.45 var(--font-display);color:var(--fg);max-width:32em}
 .review figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding-top:24px}
-.review-stars{width:100%;font-size:15px;letter-spacing:4px;color:var(--primary)}
 .review strong{font:400 34px/1 var(--font-script);color:var(--primary-strong)}
 .review small{font-size:13px;letter-spacing:.06em;color:var(--muted-fg)}
 .reviews-visual{position:relative;aspect-ratio:4/5;max-width:420px;width:100%;justify-self:center;overflow:hidden;border-radius:999px 999px 40px 40px;box-shadow:var(--shadow-lg)}
 .reviews-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 24%}
 
 /* ---------- Запис на консультацію ---------- */
-.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
-.contact-intro h2{padding-bottom:20px}
-.contact-text{font-size:17px;line-height:1.7;color:var(--muted-fg);max-width:28em}
-.contact-quick-label{padding-top:32px;font-size:14px;color:var(--muted-fg)}
-.contact-quick{display:flex;flex-wrap:wrap;gap:10px;padding-top:12px}
+.contact{display:grid;grid-template-columns:minmax(0,760px);justify-content:center;gap:32px}
+.form-head{text-align:center}
+.form-head h2{padding-bottom:16px}
+.contact-text{font-size:17px;line-height:1.7;color:var(--muted-fg)}
+.price-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 0 6px}
+.price-box h3{font-size:24px;line-height:1.3}
+.price-box p{max-width:34em;font-size:16px;line-height:1.55;color:var(--muted-fg)}
+.price-box .pill{white-space:normal;text-align:center}
+.contact-intro{text-align:center}
+.contact-quick-label{font-size:15px;color:var(--muted-fg)}
+.contact-quick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-top:12px}
+.field-hint{font-size:14px;line-height:1.45;color:var(--muted-fg)}
+.field-error{font-size:14px;line-height:1.45;color:#a5483c}
+.field input[aria-invalid="true"],.field select[aria-invalid="true"],.date-trigger[aria-invalid="true"]{border-color:#a5483c}
+.form-summary{padding:14px 18px;border:1px solid var(--border);border-radius:16px;background:color-mix(in oklab,var(--card) 70%,transparent);font-size:15px;line-height:1.55}
+.form-status p+p{margin-top:6px}
+.form-status a{text-decoration:underline;text-underline-offset:3px}
+.date-fallback{display:flex;flex-direction:column;gap:8px;width:0;min-width:100%;padding-top:10px}
+.date-fallback .pill{justify-content:center;white-space:normal;text-align:center}
 .booking-form{scroll-margin-top:110px;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:40px;border-radius:32px;background:color-mix(in oklab,var(--card) 82%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:var(--shadow-lg)}
 .field{display:flex;flex-direction:column;gap:6px}
 .field-wide{grid-column:1 / -1}
@@ -497,7 +500,6 @@ nav.footer-col{width:calc(100% + 20px)}
   .nav{gap:20px}
   .nav a{font-size:13px}
   .highlights{grid-template-columns:1fr;gap:40px}
-  .process-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .footer-main{grid-template-columns:1fr 1fr;gap:43px calc(8% - 5px)}
   .footer-brand,.footer-main>.footer-col{grid-column:1 / -1}
   nav.footer-col{width:auto}
@@ -517,11 +519,12 @@ nav.footer-col{width:calc(100% + 20px)}
     opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s linear .3s}
   .is-open .nav{opacity:1;visibility:visible;transform:none;transition-delay:0s}
   .nav a{font-size:20px;font-family:var(--font-display);padding:8px 0;animation:none}
-  /* Hero до 980px: спершу арка з портретом, під нею слоган і опис по центру */
+  /* Hero до 980px: спершу слоган, опис і кнопки по центру, під ними арка з портретом */
+  .hero-word,.hero-script,.hero-description{animation:none}
   .hero{grid-template-columns:1fr;gap:52px;padding:56px var(--gutter) 88px}
   /* текст іде над відео на всю ширину, тож вуаль рівномірніша */
   .hero-veil{background:linear-gradient(180deg,transparent 80%,var(--bg) 100%),color-mix(in oklab,var(--bg) 80%,transparent)}
-  .hero-visual{order:-1;max-width:380px}
+  .hero-visual{max-width:380px}
   .hero-copy{text-align:center}
   .hero-title{font-size:clamp(44px,7vw,64px)}
   .hero-script{padding:.1em .12em .12em}
@@ -530,15 +533,7 @@ nav.footer-col{width:calc(100% + 20px)}
     -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;
     mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 10'%3E%3Cpath d='M0 5h38M58 5h38' stroke='%23000'/%3E%3Cpath d='M48 1l4 4-4 4-4-4z' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat}
   .hero-description{max-width:34em;margin:0 auto;padding-top:26px;font-size:17px;line-height:1.7}
-  /* перший абзац (що саме робить майстер) — лідом, шрифтом заголовків */
-  .hero-description p:first-child{font:400 22px/1.4 var(--font-display);color:var(--fg)}
-  .hero-description p+p{margin-top:16px}
   .hero-actions{justify-content:center;padding-top:32px}
-  .hero-directions,.hero-stats{margin-left:auto;margin-right:auto}
-  /* ширина як у опису (34em при 17px); пункти по центру своїх стовпчиків */
-  .hero-directions{font-size:17px}
-  .hero-directions li{padding-left:0;text-align:center}
-  .hero-directions li:before{position:static;display:block;margin:0 auto 8px}
   .hero-badge{left:-14px;bottom:22px;text-align:left}
   .results-stage{grid-template-columns:1fr}
   .results-stage:before{top:180px;bottom:0;left:0}
@@ -548,7 +543,6 @@ nav.footer-col{width:calc(100% + 20px)}
   .about-media{max-width:540px;width:100%;justify-self:center}
   .reviews{grid-template-columns:1fr}
   .reviews-visual{order:-1;max-width:320px}
-  .contact{grid-template-columns:1fr;gap:40px}
   .process-head{display:block}
   .process-head .section-lead{padding-top:16px}
 }
@@ -578,14 +572,13 @@ nav.footer-col{width:calc(100% + 20px)}
   .section-heading .section-lead{padding-top:16px}
   .section-lead{font-size:16px}
   /* Hero на телефоні: компактніше за планшетну версію (решта правил у блоці 980px) */
-  .hero{padding:44px var(--gutter) 72px;gap:44px}
+  .hero{padding:28px var(--gutter) 72px;gap:44px}
+  .hero-overline{padding-bottom:12px;font-size:12px}
   .hero-visual{max-width:min(78vw,320px)}
   .hero-title{font-size:clamp(40px,11.5vw,54px)}
-  .hero-description{max-width:30em;font-size:16px}
-  .hero-description p:first-child{font-size:21px}
+  .hero-description{max-width:30em;padding-top:18px;font-size:17px;line-height:1.55}
+  .hero-actions{padding-top:22px}
   .hero-actions .pill{flex:1 1 100%;white-space:normal;text-align:center;justify-content:center}
-  .hero-directions{font-size:16px;max-width:30em}
-  .hero-directions li{font-size:19px}
   .highlights{padding:76px var(--gutter)}
   .highlights-list{grid-template-columns:1fr}
   .results-media{width:86%}

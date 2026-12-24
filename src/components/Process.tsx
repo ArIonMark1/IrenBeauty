@@ -1,7 +1,7 @@
 import { useI18n } from '../i18n/context'
 import Accent from './Accent'
 
-/* «Як проходить перший візит»: чотири кроки по черзі, тому тут нумерація доречна */
+/* «Перша консультація»: три кроки по черзі, тому тут нумерація доречна */
 export default function Process() {
   const { t } = useI18n()
   const p = t.process
@@ -20,7 +20,7 @@ export default function Process() {
           </li>
         ))}
       </ol>
-      <a className="pill pill-primary" href="#contact">{p.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
+      <a className="pill pill-primary" href="#booking">{p.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
     </section>
   )
 }

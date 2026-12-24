@@ -28,8 +28,8 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
 /*
   «Результати, які говорять»: ліворуч фото, праворуч темна панель зі списком послуг.
   Фото й активний пункт змінюються самі (синхронно), але лише поки блок у полі зору; наведення/фокус на пункт показує його фото.
-  Клік (дотик) по пункту лише розкриває його опис; до форми запису з уже вибраною послугою веде
-  кнопка «Записатися» всередині розкритого пункту. Після першого кліку автозміна зупиняється,
+  Клік (дотик) по пункту лише розкриває його опис; до форми запиту з уже вибраною темою веде
+  кнопка «Обговорити на консультації» всередині розкритого пункту. Після першого кліку автозміна зупиняється,
   щоб не закрити опис, який людина читає.
 */
 export default function Results() {
@@ -37,7 +37,7 @@ export default function Results() {
   const p = t.portfolio
   const items = t.services.items
   const count = items.length
-  const { setService } = useBooking()
+  const { setTopic } = useBooking()
 
   const [active, setActive] = useState(0)
   const [hovered, setHovered] = useState(false)
@@ -137,7 +137,7 @@ export default function Results() {
                       <p className="results-text">{item.text}</p>
                       <div className="results-meta">
                         <span>{item.time}</span>
-                        <a className="results-book" href="#booking" onClick={() => setService(i)}>
+                        <a className="results-book" href="#booking" onClick={() => setTopic(item.key)}>
                           {t.services.book}<span className="pill-arrow" aria-hidden="true">→</span>
                         </a>
                       </div>

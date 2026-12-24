@@ -3,6 +3,8 @@
   Щоб змінити текст, правте його тут, у потрібній мові.
 */
 
+import type { Topic } from '../booking/api'
+
 export type Lang = 'uk' | 'en' | 'it'
 
 export const LANGS: { code: Lang; label: string; name: string }[] = [
@@ -22,18 +24,17 @@ export interface Dict {
     book: string; home: string; menuOpen: string; menuClose: string; mainNav: string; language: string
   }
   slider: { prev: string; next: string; goTo: string; slideOf: string; carousel: string }
-  /* H1 у два рядки: titleLead + title */
+  /* H1 у два рядки: titleLead + title; note — пояснення під кнопками */
   hero: {
-    titleLead: string; title: string; text: string; cta: string; ctaSecondary: string
-    directionsLabel: string; caption: string; photoAlt: string; badge: string; badgeNote: string
+    overline: string; titleLead: string; title: string; text: string; cta: string; ctaSecondary: string; note: string
+    photoAlt: string; badge: string; badgeNote: string
   }
-  /* Цифри довіри під кнопками hero; порожній масив = блок не показується */
-  stats: { value: string; label: string }[]
   highlights: { title: string; titleEm: string; text: string; items: Step[] }
   /* Послуги: список у блоці «Послуги», у формі запису та у футері; motto — вислів у футері (\n = новий рядок) */
   services: {
     motto: string; book: string
-    items: { title: string; text: string; time: string; alt: string }[]
+    /* key: тема консультації, яку підставляє у форму ця послуга */
+    items: { key: Exclude<Topic, 'general'>; title: string; text: string; time: string; alt: string }[]
   }
   about: {
     title: string; titleEm: string; titleTail: string; paragraphs: string[]; cta: string
@@ -45,21 +46,33 @@ export interface Dict {
     reels: { title: string; category: string }[]; openInstagram: string
   }
   process: { title: string; titleEm: string; lead: string; steps: Step[]; cta: string }
-  reviews: { title: string; titleEm: string; rating: string; items: Review[] }
+  reviews: { title: string; titleEm: string; items: Review[] }
   contact: {
     title: string; titleEm: string; text: string; quick: string
     phone: string; instagram: string; telegram: string; whatsapp: string; address: string
-    formTitle: string; formName: string; formPhone: string; formEmail: string; formService: string; formServicePlaceholder: string
-    formDate: string; formDatePlaceholder: string; formDateNeedService: string; formDateClear: string; formDateDialog: string
+    formTitle: string
+    /* Consultation topic: label, the label of "general" (other topics use services.items titles), hint */
+    formTopic: string; formTopicGeneral: string; formTopicHint: string
+    formName: string; formPhone: string; formEmail: string; formEmailHint: string; formRequiredHint: string
+    formDate: string; formDatePlaceholder: string; formDateClear: string; formDateDialog: string
     formTime: string; formTimePlaceholder: string
     /* Under the calendar while free times load, when they fail to load, and for a month with no free days */
-    formSlotsLoading: string; formSlotsError: string; formSlotsNone: string
+    formSlotsLoading: string; formSlotsError: string; formSlotsNone: string; formRetry: string
     /* Submit without day/time; the chosen time was taken meanwhile (API 409) */
     formSlotRequired: string; formSlotTaken: string
+    /* Messages under an invalid field */
+    formNameError: string; formPhoneError: string; formEmailError: string; formConsentError: string
     /* Required checkbox: text, then a link to #privacy */
     formConsent: string; formConsentLink: string
-    formMessage: string; formMessagePlaceholder: string; formSubmit: string; formSending: string
-    formSuccess: string; formError: string; made: string
+    formMessage: string; formMessagePlaceholder: string
+    /* Summary above the button: "{topic} · {date} · {time}" follows summaryLabel */
+    formSummaryLabel: string; formSummaryNote: string
+    formSubmit: string; formSending: string; formSuccess: string; formError: string
+    /* Price of the first consultation until there is an approved price list */
+    priceTitle: string; priceText: string; priceCta: string
+    /* Prefilled WhatsApp messages: advice (default), times not loading, price question */
+    waAdvice: string; waSlots: string; waPrice: string
+    made: string
   }
   footer: { services: string; contacts: string; ctaTitle: string; ctaTitleEm: string; cta: string; privacy: string }
   /* Сторінка #privacy. Якщо сайт почне збирати нові дані (аналітика, cookies, вбудовані сервіси), оновити ці тексти */
@@ -72,43 +85,42 @@ const uk: Dict = {
     description: 'Ірина робить перманентний макіяж брів і губ, мікронідлінг, догляд за шкірою та лікування пігментації й акне у Портогруаро. Запис на консультацію через сайт або WhatsApp.',
   },
   nav: {
-    services: 'Послуги', about: 'Про майстра', process: 'Як проходить візит', reviews: 'Відгуки', contact: 'Контакти',
-    book: 'Записатися', home: 'IrenBeauty, на головну', menuOpen: 'Відкрити меню', menuClose: 'Закрити меню',
+    services: 'Послуги', about: 'Про мене', process: 'Консультація', reviews: 'Відгуки', contact: 'Контакти',
+    book: 'Запит на консультацію', home: 'IrenBeauty, на головну', menuOpen: 'Відкрити меню', menuClose: 'Закрити меню',
     mainNav: 'Головна навігація', language: 'Мова сайту',
   },
   slider: { prev: 'Попередній слайд', next: 'Наступний слайд', goTo: 'Перейти до слайду {n}', slideOf: '{n} з {total}', carousel: 'слайдшоу' },
   hero: {
-    titleLead: 'Природна краса, яку помічають.',
-    title: 'Впевненість, яку відчуваєте Ви.',
-    text: 'Перманентний макіяж, мікронідлінг і турботливий догляд за шкірою.\nНіяких шаблонів та поспіху.\n\nПрофесійний підхід до потреб кожної клієнтки, впевнена майстерність і тепла атмосфера, у якій легко відчути справжню турботу.\nВаша природна краса, комфорт і спокій завжди на першому місці.',
-    cta: 'Записатися на консультацію',
+    overline: 'Догляд за обличчям і перманентний макіяж у Портогруаро',
+    titleLead: 'Свіжіший вигляд.',
+    title: 'Це все ще Ви.',
+    text: 'Я Ірина. Почнемо з того, що ви хотіли б покращити: від сяяння шкіри до форми брів. Разом вирішимо, з чого почати.',
+    cta: 'Запит на консультацію',
     ctaSecondary: 'Написати у WhatsApp',
-    directionsLabel: 'Послуги',
-    caption: 'Ірина, майстриня IrenBeauty',
+    note: 'Чи робити процедуру, ви вирішите після консультації.',
     photoAlt: 'Ірина, майстриня IrenBeauty',
-    badge: 'beauty with soul',
-    badgeNote: 'Індивідуальний підхід',
+    badge: 'Irina',
+    badgeNote: 'IrenBeauty · Portogruaro',
   },
-  stats: [],
   highlights: {
     title: 'Як працює', titleEm: 'майстер',
     text: 'Кожна процедура починається з консультації. Ви заздалегідь знаєте, що буде зроблено, скільки це триватиме і як доглядати за шкірою після.',
     items: [
       { title: 'План згідно запиту клієнта', text: 'Індивідуальний підбір методик саме під ваше завдання. У роботі — косметологія, догляд за тілом, перманентний макіяж та ремувер. Чіткий покроковий план до бажаного результату.' },
       { title: 'Сучасні методики', text: 'Працюю з професійними засобами та апаратними технологіями, стерильними інструментами та перевіреними техніками.' },
-      { title: 'Результат, який ви отримуєте', text: 'Моя мета — задовольнити Ваші запити і потреби, підкреслити вашу індивідуальність, а не змінювати вас. Гарантована якість або ж повернення коштів.' },
+      { title: 'Результат, який ви отримуєте', text: 'Моя мета — задовольнити Ваші запити і потреби, підкреслити вашу індивідуальність, а не змінювати вас.' },
     ],
   },
   services: {
     motto: 'Твоя краса.\nТвій ритм.',
-    book: 'Записатися',
+    book: 'Обговорити на консультації',
     items: [
-      { title: 'Перманентний макіяж', text: 'Брови, губи та міжвійкова лінія. Форму й відтінок підбираємо разом, щоб уранці не витрачати час на макіяж.', time: 'від 90 хв', alt: 'Перманентний макіяж брів' },
-      { title: 'Догляд за шкірою', text: 'Апаратні методики, гідропілінг, фонофорез, ультразвук, кріотерапія, мікроструми, пілінги, доглядові процедури космецевтикою.', time: 'від 60 хв', alt: 'Апаратний догляд за шкірою обличчя' },
-      { title: 'Мікронідлінг', text: 'Мікронідлінг обличчя, шиї та декольте відповідними сироватками відповідно до потреб шкіри. Мікронідлінг шкіри голови для відновлення густини волосся. Мікронідлінг проблемних зон (робота зі шрамами, розтяжками, рубцями).', time: 'від 60 хв', alt: 'Шкіра обличчя до та після курсу мікронідлінгу' },
-      { title: 'Естетика та корекція тіла', text: 'Антицелюлітні програми, обгортання, апаратні методики боротьби із зайвою вагою.', time: 'від 60 хв', alt: 'Фігура до та після процедур корекції тіла' },
-      { title: 'Лікування пігментації та АКНЕ', text: 'Визначення типу пігментації та АКНЕ, програма лікування космецевтикою, лікування апаратом TESLAMED.', time: 'від 60 хв', alt: 'Шкіра з акне до та після лікування' },
-      { title: 'Виведення перманентного макіяжу та тату', text: 'Видалення застарілого перманентного макіяжу та татуювань.', time: 'від 60 хв', alt: 'Брови до та після виведення перманентного макіяжу' },
+      { key: 'pmu', title: 'Перманентний макіяж', text: 'Виразніші брови, делікатний контур губ або яскравіший погляд. Форму й колір підбираємо разом, виходячи з ваших рис.', time: 'Тривалість процедури · від 90 хв', alt: 'Перманентний макіяж брів' },
+      { key: 'skincare', title: 'Догляд за обличчям', text: 'Шкіра стягнута або обличчя здається тьмяним? Розкажіть, як ви відчуваєте її протягом дня. Разом оберемо догляд у кабінеті та простий ритуал удома.', time: 'Тривалість процедури · від 60 хв', alt: 'Апаратний догляд за шкірою обличчя' },
+      { key: 'microneedling', title: 'Мікронідлінг', text: 'Якщо хочете покращити вигляд текстури шкіри чи дрібних слідів, разом з’ясуємо, чи підходить вам ця техніка.', time: 'Тривалість процедури · від 60 хв', alt: 'Шкіра обличчя до та після курсу мікронідлінгу' },
+      { key: 'body', title: 'Процедури для тіла', text: 'Хочете приділити більше уваги певній зоні тіла? Почнемо з того, як ви відчуваєте шкіру і скільки маєте часу.', time: 'Тривалість процедури · від 60 хв', alt: 'Фігура до та після процедур корекції тіла' },
+      { key: 'acne', title: 'Пігментація та недосконалості', text: 'Якщо помічаєте нерівний тон або сліди від висипань, разом переглянемо ваш догляд і косметику.', time: 'Тривалість процедури · від 60 хв', alt: 'Шкіра з акне до та після лікування' },
+      { key: 'removal', title: 'Видалення перманентного макіяжу та тату', text: 'Форма чи колір більше вам не пасують? Спершу оцінимо зону та пігмент, а тоді поговоримо про можливі варіанти.', time: 'Тривалість процедури · від 60 хв', alt: 'Брови до та після виведення перманентного макіяжу' },
     ],
   },
   about: {
@@ -119,7 +131,7 @@ const uk: Dict = {
       'Мій підхід — це професіоналізм, увага до деталей і стерильність, яка є моєю ключовою перевагою. Для кожної клієнтки я вибудовую індивідуальний підхід: оцінюю стан і потреби шкіри, підбираю оптимальні методики та пояснюю кожен крок.',
       'Постійна підтримка кожного клієнта — важлива частина моєї роботи: я залишаюся на зв’язку, відповідаю на запитання та супроводжую вас на шляху до гармонійного, впевненого результату.',
     ],
-    cta: 'Записатися до майстра',
+    cta: 'Запит на консультацію',
     photoAlt: 'Ірина, б’юті-майстриня IrenBeauty',
     detailAlt: 'Ірина в масці та рукавичках під час процедури перманентного макіяжу',
     detailCaption: 'Під час процедури перманентного макіяжу',
@@ -127,9 +139,9 @@ const uk: Dict = {
     signature: 'Ірина',
   },
   portfolio: {
-    title: 'Послуги та', titleEm: 'результати',
-    lead: 'Кожна шкіра різна, тому план і кількість сеансів майстер визначає на консультації. Оберіть послугу, і вона одразу з’явиться у формі запису.',
-    listLabel: 'Послуги: наведіть, щоб побачити фото, або оберіть для запису',
+    title: 'Процедури', titleEm: 'саме для вас',
+    lead: 'Подивіться, що ми можемо зробити разом. Запитати про консультацію можна, навіть якщо ви ще сумніваєтеся.',
+    listLabel: 'Послуги: оберіть, щоб дізнатися більше',
     reelsTitle: 'Процедури на', reelsTitleEm: 'відео',
     reelsNote: 'Короткі відео з Instagram. Натисніть ▶, щоб переглянути.',
     openInstagram: 'Відкрити в Instagram',
@@ -144,19 +156,17 @@ const uk: Dict = {
     ],
   },
   process: {
-    title: 'Як проходить', titleEm: 'перший візит',
-    lead: 'Від першого повідомлення до догляду вдома ви знаєте, що відбувається і навіщо.',
+    title: 'Перша', titleEm: 'консультація',
+    lead: 'Це розмова, не процедура. Ось що на ній відбувається.',
     steps: [
-      { title: 'Консультація', text: 'Ви розповідаєте, що хочете змінити. Майстер показує варіанти форми й відтінку або пояснює, яка процедура вам підійде.' },
-      { title: 'Діагностика шкіри', text: 'Майстер перевіряє тип і стан шкіри та можливі протипоказання, щоб процедура була безпечною.' },
-      { title: 'Процедура', text: 'Майстер працює спокійно, у вашому темпі, з перервами, якщо вони потрібні.' },
-      { title: 'Догляд після', text: 'Ви отримуєте рекомендації з догляду вдома. Після перманентного макіяжу домовляємося про корекцію.' },
+      { title: 'Я слухаю вас', text: 'Ви розповідаєте, що хотіли б підкреслити, а що залишити як є.' },
+      { title: 'Оцінюємо варіанти', text: 'Я пояснюю, що можна зробити, скільки це коштує, які можуть бути відчуття та скільки триває відновлення.' },
+      { title: 'Ви вирішуєте без поспіху', text: 'Думайте стільки, скільки потрібно. Якщо вирішите продовжити, домовимося про окрему зустріч.' },
     ],
-    cta: 'Записатися на консультацію',
+    cta: 'Запит на консультацію',
   },
   reviews: {
     title: 'Відгуки', titleEm: 'клієнток',
-    rating: 'Оцінка 5 з 5',
     // Реальні відгуки з листування. Тексти дослівні (uk: мовою оригіналу, укр. або рос.), en/it — переклади
     items: [
       { name: 'Катя', text: 'Добрий день. У мене все добре, лущення взагалі не було. Сподіваюся, що твій візит до Польщі також пройшов дуже плідно і ти дізналася багато нового та навчилася чогось цікавого.' },
@@ -169,49 +179,65 @@ const uk: Dict = {
     ],
   },
   contact: {
-    title: 'Запис на', titleEm: 'консультацію',
-    text: 'Оберіть послугу, день і вільний час, залиште ім’я, телефон і email. Майстер отримає заявку й зв’яжеться з вами, щоб підтвердити запис.',
-    quick: 'Якщо зручніше, напишіть одразу:',
+    title: 'Запит на',
+    titleEm: 'консультацію',
+    text: 'Оберіть тему, яка вас цікавить. Ви просите про зустріч зі мною, а не бронюєте процедуру.',
+    quick: 'Не хочете заповнювати форму? Напишіть або зателефонуйте.',
     phone: 'Телефон',
     instagram: 'Instagram',
     telegram: 'Telegram-канал',
     whatsapp: 'WhatsApp',
     address: 'Адреса',
-    formTitle: 'Заявка на запис',
+    formTitle: 'Запит на консультацію',
+    formTopic: 'Що хочете обговорити?',
+    formTopicGeneral: 'Хочу отримати пораду',
+    formTopicHint: 'Вибір означає лише тему розмови.',
     formName: 'Ім’я',
     formPhone: 'Телефон',
     formEmail: 'Електронна пошта',
-    formService: 'Послуга',
-    formServicePlaceholder: 'Оберіть послугу',
-    formMessage: 'Повідомлення',
-    formDate: 'Дата',
+    formEmailHint: 'Сюди прийдуть новини щодо запиту.',
+    formRequiredHint: 'Усі поля обов’язкові, крім повідомлення.',
+    formDate: 'День консультації',
     formDatePlaceholder: 'Оберіть день',
-    formDateNeedService: 'Спершу оберіть послугу',
     formDateClear: 'Прибрати дату',
-    formDateDialog: 'Календар: оберіть день візиту',
+    formDateDialog: 'Календар: оберіть день консультації',
     formTime: 'Час',
     formTimePlaceholder: 'Оберіть час',
-    formSlotsLoading: 'Завантажуємо вільний час…',
-    formSlotsError: 'Не вдалося завантажити вільний час. Спробуйте пізніше або зателефонуйте.',
-    formSlotsNone: 'У цьому місяці вільних днів немає. Перегляньте наступний.',
-    formSlotRequired: 'Оберіть день і час візиту.',
-    formSlotTaken: 'Цей час щойно зайняли. Оберіть, будь ласка, інший.',
-    formConsent: 'Погоджуюся на обробку моїх даних для запису.',
+    formSlotsLoading: 'Шукаю вільний час…',
+    formSlotsError: 'Не вдається показати вільний час. Спробуйте ще раз або напишіть мені у WhatsApp.',
+    formSlotsNone: 'У цьому місяці вільного часу немає. Подивіться наступний місяць або напишіть мені.',
+    formRetry: 'Спробувати ще',
+    formSlotRequired: 'Оберіть день і час.',
+    formSlotTaken: 'Цей час уже зайнятий. Оберіть інший.',
+    formNameError: 'Напишіть своє ім’я.',
+    formPhoneError: 'Введіть правильний номер телефону.',
+    formEmailError: 'Введіть правильну електронну адресу.',
+    formConsentError: 'Підтвердіть згоду, щоб надіслати запит.',
+    formConsent: 'Погоджуюся на обробку моїх даних для опрацювання запиту.',
     formConsentLink: 'Політика конфіденційності',
-    formMessagePlaceholder: 'Побажання або запитання',
-    formSubmit: 'Надіслати заявку',
+    formMessage: 'Повідомлення (необов’язково)',
+    formMessagePlaceholder: 'Що б ви хотіли в мене запитати?',
+    formSummaryLabel: 'Консультація',
+    formSummaryNote: 'Зустріч підтвердить Ірина.',
+    formSubmit: 'Надіслати запит',
     formSending: 'Надсилаємо…',
-    formSuccess: 'Дякуємо! Заявку отримано. Майстер зв’яжеться з вами, щоб підтвердити запис.',
-    formError: 'Заявка не надіслалася. Спробуйте ще раз або зателефонуйте.',
+    formSuccess: 'Дякую, я отримала ваш запит на консультацію. Я зв’яжуся з вами, щоб підтвердити день і час. Жодну процедуру ви не бронювали.',
+    formError: 'Запит не надіслано. Спробуйте ще раз або напишіть мені у WhatsApp.',
+    priceTitle: 'Скільки коштує перша консультація?',
+    priceText: 'Запитайте мене про вартість і тривалість, перш ніж обирати дату. Я також поясню, що входить у зустріч.',
+    priceCta: 'Запитати ціну у WhatsApp',
+    waAdvice: 'Добрий день, Ірино! Хочу попросити поради, перш ніж обирати процедуру.',
+    waSlots: 'Добрий день, Ірино! Не бачу вільного часу на сайті. Коли можна домовитися про консультацію?',
+    waPrice: 'Добрий день, Ірино! Скільки коштує перша консультація і скільки вона триває?',
     made: 'Зроблено з любов’ю до краси.',
   },
-  footer: { services: 'Послуги', contacts: 'Контакти', ctaTitle: 'Знайдіть час', ctaTitleEm: 'для себе', cta: 'Записатися на консультацію', privacy: 'Політика конфіденційності' },
+  footer: { services: 'Послуги', contacts: 'Контакти', ctaTitle: 'Знайдіть час', ctaTitleEm: 'для себе', cta: 'Запит на консультацію', privacy: 'Політика конфіденційності' },
   privacy: {
     title: 'Політика', titleEm: 'конфіденційності',
-    updated: 'Оновлено: 13 грудня 2026',
+    updated: 'Оновлено: 24 грудня 2026',
     paragraphs: [
       'Сайт не використовує cookies, аналітику чи рекламні трекери. У вашому браузері він запам’ятовує лише вибрану мову. Шрифти завантажуються з цього ж сайту. Відео в блоці «Процедури на відео» показує плеєр Instagram, на який поширюється політика конфіденційності Meta.',
-      'Ім’я, телефон, email, послуга, дата й час візиту та коментар, які ви вказуєте у формі запису, зберігаються на сервері онлайн-запису цього сайту. Майстер отримує заявку повідомленням у Telegram, а підтверджений візит потрапляє в її Google Календар. Листи про стан заявки приходять на вказаний email через поштовий сервіс Resend. Ці дані потрібні лише для того, щоб записати вас і зв’язатися з вами щодо візиту. Нікому іншому вони не передаються, а видалити їх можна на ваше прохання через будь-який контакт на сайті. Перехід у WhatsApp, Telegram чи Instagram відбувається тільки після вашого натискання; далі діють правила відповідного сервісу.',
+      'Ім’я, телефон, email, тема розмови, день і час консультації та повідомлення, які ви вказуєте у формі запиту, зберігаються на сервері онлайн-запису цього сайту. Майстер отримує заявку повідомленням у Telegram, а підтверджена консультація потрапляє в її Google Календар. Листи про стан заявки приходять на вказаний email через поштовий сервіс Resend. Ці дані потрібні лише для того, щоб записати вас і зв’язатися з вами щодо візиту. Нікому іншому вони не передаються, а видалити їх можна на ваше прохання через будь-який контакт на сайті. Перехід у WhatsApp, Telegram чи Instagram відбувається тільки після вашого натискання; далі діють правила відповідного сервісу.',
     ],
     back: 'На головну',
   },
@@ -223,43 +249,42 @@ const en: Dict = {
     description: 'Irina offers permanent brow and lip makeup, microneedling, skin care and pigmentation and acne treatment in Portogruaro. Book a consultation online or on WhatsApp.',
   },
   nav: {
-    services: 'Treatments', about: 'About the artist', process: 'Your visit', reviews: 'Reviews', contact: 'Contact',
-    book: 'Book now', home: 'IrenBeauty, back to top', menuOpen: 'Open menu', menuClose: 'Close menu',
+    services: 'Treatments', about: 'About me', process: 'Consultation', reviews: 'Reviews', contact: 'Contact',
+    book: 'Request a consultation', home: 'IrenBeauty, back to top', menuOpen: 'Open menu', menuClose: 'Close menu',
     mainNav: 'Main navigation', language: 'Site language',
   },
   slider: { prev: 'Previous slide', next: 'Next slide', goTo: 'Go to slide {n}', slideOf: '{n} of {total}', carousel: 'carousel' },
   hero: {
-    titleLead: 'Natural beauty that gets noticed.',
-    title: 'Confidence you can feel.',
-    text: 'Permanent makeup, microneedling and caring skin treatments.\nNo templates, no rush.\n\nA professional approach to meeting each client’s needs, confident skill and a warm atmosphere where it’s easy to feel genuinely cared for.\nYour natural beauty, comfort and peace of mind always come first.',
-    cta: 'Book a consultation',
+    overline: 'Facial treatments and permanent makeup in Portogruaro',
+    titleLead: 'A fresher face.',
+    title: 'Still you.',
+    text: 'I’m Irina. We start with what you would like to improve, from the glow of your skin to the shape of your brows. Then we choose together where to begin.',
+    cta: 'Request a consultation',
     ctaSecondary: 'Message on WhatsApp',
-    directionsLabel: 'Treatments',
-    caption: 'Irina, IrenBeauty artist',
+    note: 'You decide about a treatment after the consultation.',
     photoAlt: 'Irina, the IrenBeauty artist',
-    badge: 'beauty with soul',
-    badgeNote: 'A personal approach',
+    badge: 'Irina',
+    badgeNote: 'IrenBeauty · Portogruaro',
   },
-  stats: [],
   highlights: {
     title: 'How', titleEm: 'the artist works',
     text: 'Every treatment starts with a consultation. You know in advance what will be done, how long it takes and how to look after your skin afterwards.',
     items: [
       { title: 'A plan built around your request', text: 'Methods chosen individually for your specific goal. I work in cosmetology, body care, permanent makeup and removal. A clear step-by-step plan to the result you want.' },
       { title: 'Modern methods', text: 'I work with professional products and device-based technologies, sterile tools and proven techniques.' },
-      { title: 'The result you get', text: 'My goal is to meet your requests and needs and to highlight your individuality, not to change you. Guaranteed quality or your money back.' },
+      { title: 'The result you get', text: 'My goal is to meet your requests and needs and to highlight your individuality, not to change you.' },
     ],
   },
   services: {
     motto: 'Your beauty.\nYour pace.',
-    book: 'Book this',
+    book: 'Talk it over',
     items: [
-      { title: 'Permanent makeup', text: 'Brows, lips and lash line. We choose the shape and shade together, so you can skip makeup in the morning.', time: 'from 90 min', alt: 'Permanent brow makeup' },
-      { title: 'Skin care', text: 'Device-based treatments, hydro-peeling, phonophoresis, ultrasound, cryotherapy, microcurrents, peels and care treatments with cosmeceuticals.', time: 'from 60 min', alt: 'Facial skin care treatment' },
-      { title: 'Microneedling', text: 'Facial, neck and décolleté microneedling with serums chosen for your skin’s needs. Scalp microneedling to restore hair density. Microneedling for problem areas (work on scars, stretch marks and scarring).', time: 'from 60 min', alt: 'Facial skin before and after a course of microneedling' },
-      { title: 'Body aesthetics and contouring', text: 'Anti-cellulite programmes, body wraps and device-based methods for tackling excess weight.', time: 'from 60 min', alt: 'Figure before and after body contouring treatments' },
-      { title: 'Pigmentation and acne treatment', text: 'Identifying the type of pigmentation and acne, a treatment programme with cosmeceuticals, and treatment with the TESLAMED device.', time: 'from 60 min', alt: 'Acne-prone skin before and after treatment' },
-      { title: 'Removal of permanent makeup and tattoos', text: 'Removal of faded or unwanted permanent makeup and tattoos.', time: 'from 60 min', alt: 'Brows before and after permanent makeup removal' },
+      { key: 'pmu', title: 'Permanent makeup', text: 'More defined brows, a soft lip contour or a more intense look. We choose the shape and colour together, starting from your features.', time: 'Treatment length · from 90 min', alt: 'Permanent brow makeup' },
+      { key: 'skincare', title: 'Facial care', text: 'Does your skin feel tight or look dull? Tell me how it feels during the day. We choose a treatment in the studio and a simple routine for home.', time: 'Treatment length · from 60 min', alt: 'Facial skin care treatment' },
+      { key: 'microneedling', title: 'Microneedling', text: 'If you would like to improve the look of your skin texture or small marks, we will find out together whether this technique suits you.', time: 'Treatment length · from 60 min', alt: 'Facial skin before and after a course of microneedling' },
+      { key: 'body', title: 'Body treatments', text: 'Would you like to give an area of your body more attention? We start from how your skin feels and the time you have.', time: 'Treatment length · from 60 min', alt: 'Figure before and after body contouring treatments' },
+      { key: 'acne', title: 'Dark spots and blemishes', text: 'If you notice an uneven tone or marks left by blemishes, we will go through your routine and the products you use.', time: 'Treatment length · from 60 min', alt: 'Acne-prone skin before and after treatment' },
+      { key: 'removal', title: 'Removal of permanent makeup and tattoos', text: 'The shape or colour no longer feels like you? We look at the area and the pigment before talking about the options.', time: 'Treatment length · from 60 min', alt: 'Brows before and after permanent makeup removal' },
     ],
   },
   about: {
@@ -270,7 +295,7 @@ const en: Dict = {
       'I work professionally and pay close attention to detail, and sterility is my main strength. I plan each client’s treatment individually: I assess the condition and needs of the skin, choose the methods that suit it best and explain every step.',
       'Ongoing support is an important part of my work: I stay in touch, answer your questions and guide you towards a harmonious, confident result.',
     ],
-    cta: 'Book with the artist',
+    cta: 'Request a consultation',
     photoAlt: 'Irina, IrenBeauty beauty artist',
     detailAlt: 'Irina in a mask and gloves during a permanent makeup treatment',
     detailCaption: 'During a permanent makeup treatment',
@@ -278,9 +303,9 @@ const en: Dict = {
     signature: 'Irina',
   },
   portfolio: {
-    title: 'Treatments and', titleEm: 'results',
-    lead: 'Every skin is different, so the artist sets the plan and number of sessions at the consultation. Pick a treatment and it is added to the booking form.',
-    listLabel: 'Treatments: hover to see a photo or select one to book',
+    title: 'Treatments', titleEm: 'made for you',
+    lead: 'See what we can do together. You can ask for a consultation even if you still have doubts.',
+    listLabel: 'Treatments: select one to read more',
     reelsTitle: 'Treatments on', reelsTitleEm: 'video',
     reelsNote: 'Short videos from Instagram. Press ▶ to watch.',
     openInstagram: 'Open in Instagram',
@@ -295,19 +320,17 @@ const en: Dict = {
     ],
   },
   process: {
-    title: 'Your first', titleEm: 'visit',
-    lead: 'From your first message to aftercare at home, you know what happens and why.',
+    title: 'The first', titleEm: 'consultation',
+    lead: 'It is a conversation, not a treatment. This is what happens.',
     steps: [
-      { title: 'Consultation', text: 'You tell the artist what you would like to change. They show shape and shade options or explains which treatment suits you.' },
-      { title: 'Skin check', text: 'The artist checks your skin type, its condition and any contraindications so the treatment is safe.' },
-      { title: 'Treatment', text: 'The artist works calmly at your pace, with breaks whenever you need them.' },
-      { title: 'Aftercare', text: 'You get aftercare advice for home. After permanent makeup we book a touch-up session.' },
+      { title: 'I listen', text: 'You tell me what you would like to bring out and what you would rather leave as it is.' },
+      { title: 'We weigh the options', text: 'I explain what we can do, what it costs, what you may feel and how long recovery takes.' },
+      { title: 'You decide calmly', text: 'Take all the time you want. If you choose to go ahead, we arrange another appointment.' },
     ],
-    cta: 'Book a consultation',
+    cta: 'Request a consultation',
   },
   reviews: {
     title: 'What clients', titleEm: 'say',
-    rating: 'Rated 5 out of 5',
     // Real client messages, translated from the originals (see the uk dictionary)
     items: [
       { name: 'Katya', text: 'Hello. I’m doing well, there was no peeling at all. I hope your visit to Poland also went very fruitfully and that you learned a lot of new things and picked up something interesting.' },
@@ -320,49 +343,65 @@ const en: Dict = {
     ],
   },
   contact: {
-    title: 'Book a', titleEm: 'consultation',
-    text: 'Choose a treatment, a day and a free time, then leave your name, phone number and email. The artist gets your request and will contact you to confirm the booking.',
-    quick: 'Prefer to message right away?',
+    title: 'Request a',
+    titleEm: 'consultation',
+    text: 'Choose what you are interested in. You are asking to meet me, without booking a treatment.',
+    quick: 'Rather not fill in the form? Write or call.',
     phone: 'Phone',
     instagram: 'Instagram',
     telegram: 'Telegram channel',
     whatsapp: 'WhatsApp',
     address: 'Address',
-    formTitle: 'Booking request',
+    formTitle: 'Consultation request',
+    formTopic: 'What would you like to discuss?',
+    formTopicGeneral: 'I’d like advice',
+    formTopicHint: 'Your choice is only the topic of the conversation.',
     formName: 'Name',
     formPhone: 'Phone',
     formEmail: 'Email',
-    formService: 'Treatment',
-    formServicePlaceholder: 'Choose a treatment',
-    formMessage: 'Message',
-    formDate: 'Date',
+    formEmailHint: 'Updates about your request will arrive here.',
+    formRequiredHint: 'All fields are required except the message.',
+    formDate: 'Consultation day',
     formDatePlaceholder: 'Choose a day',
-    formDateNeedService: 'Choose a treatment first',
     formDateClear: 'Clear date',
-    formDateDialog: 'Calendar: choose the day of your visit',
+    formDateDialog: 'Calendar: choose the day of your consultation',
     formTime: 'Time',
     formTimePlaceholder: 'Choose a time',
-    formSlotsLoading: 'Loading free times…',
-    formSlotsError: 'Couldn’t load free times. Please try later or call.',
-    formSlotsNone: 'No free days this month. Try the next one.',
-    formSlotRequired: 'Choose the day and time of your visit.',
-    formSlotTaken: 'Someone has just booked that time. Please choose another.',
-    formConsent: 'I agree to my data being used for this booking.',
+    formSlotsLoading: 'Looking for free times…',
+    formSlotsError: 'I can’t show you the free times. Try again or write to me on WhatsApp.',
+    formSlotsNone: 'No free times this month. Try the next one or write to me.',
+    formRetry: 'Try again',
+    formSlotRequired: 'Choose a day and a time.',
+    formSlotTaken: 'This time is no longer available. Choose another one.',
+    formNameError: 'Enter your name.',
+    formPhoneError: 'Enter a valid phone number.',
+    formEmailError: 'Enter a valid email address.',
+    formConsentError: 'Give your consent to send the request.',
+    formConsent: 'I agree to my data being used to handle the request.',
     formConsentLink: 'Privacy Policy',
-    formMessagePlaceholder: 'Wishes or questions',
+    formMessage: 'Message (optional)',
+    formMessagePlaceholder: 'What would you like to ask me?',
+    formSummaryLabel: 'Consultation',
+    formSummaryNote: 'Irina will confirm the appointment.',
     formSubmit: 'Send request',
     formSending: 'Sending…',
-    formSuccess: 'Thank you! Your request is in. The artist will contact you to confirm the booking.',
-    formError: 'The request didn’t go through. Please try again or call.',
+    formSuccess: 'Thank you, I have received your consultation request. I will get in touch to confirm the day and time. You have not booked any treatment.',
+    formError: 'Your request was not sent. Try again or contact me on WhatsApp.',
+    priceTitle: 'How much is the first consultation?',
+    priceText: 'Ask me the price and length before choosing a date. I will also explain what the meeting includes.',
+    priceCta: 'Ask the price on WhatsApp',
+    waAdvice: 'Hi Irina, I would like your advice before choosing a treatment.',
+    waSlots: 'Hi Irina, I can’t see the free times. When could we arrange a consultation?',
+    waPrice: 'Hi Irina, how much is the first consultation and how long does it take?',
     made: 'Made with love for beauty.',
   },
-  footer: { services: 'Treatments', contacts: 'Contact', ctaTitle: 'Take a moment', ctaTitleEm: 'for yourself', cta: 'Book a consultation', privacy: 'Privacy Policy' },
+  footer: { services: 'Treatments', contacts: 'Contact', ctaTitle: 'Take a moment', ctaTitleEm: 'for yourself', cta: 'Request a consultation', privacy: 'Privacy Policy' },
   privacy: {
     title: 'Privacy', titleEm: 'Policy',
-    updated: 'Updated: 13 December 2026',
+    updated: 'Updated: 24 December 2026',
     paragraphs: [
       'This site uses no cookies, analytics or advertising trackers. The only thing it remembers in your browser is your chosen language. Fonts are loaded from this site itself. Videos in the “Treatments on video” section are shown in the Instagram player, which is covered by Meta’s privacy policy.',
-      'The name, phone number, email, treatment, date and time of the visit and the comment you enter in the booking form are stored on this site’s booking server. The artist receives the request as a Telegram message, and a confirmed visit is added to her Google Calendar. Emails about your booking reach the address you give through the Resend email service. The data is used only to book your visit and contact you about it. It is not shared with anyone else, and you can ask for it to be deleted through any contact on this site. WhatsApp, Telegram or Instagram open only when you tap them; from then on, that service’s own rules apply.',
+      'The name, phone number, email, topic, day and time of the consultation and the message you enter in the request form are stored on this site’s booking server. The artist receives the request as a Telegram message, and a confirmed consultation is added to her Google Calendar. Emails about your booking reach the address you give through the Resend email service. The data is used only to book your visit and contact you about it. It is not shared with anyone else, and you can ask for it to be deleted through any contact on this site. WhatsApp, Telegram or Instagram open only when you tap them; from then on, that service’s own rules apply.',
     ],
     back: 'Back to home',
   },
@@ -374,43 +413,42 @@ const it: Dict = {
     description: 'Irina esegue trucco permanente di sopracciglia e labbra, microneedling, trattamenti viso e trattamento di iperpigmentazione e acne a Portogruaro. Prenota una consulenza online o su WhatsApp.',
   },
   nav: {
-    services: 'Trattamenti', about: 'Chi è la specialista', process: 'La tua visita', reviews: 'Recensioni', contact: 'Contatti',
-    book: 'Prenota', home: 'IrenBeauty, torna all’inizio', menuOpen: 'Apri il menu', menuClose: 'Chiudi il menu',
+    services: 'Trattamenti', about: 'Chi sono', process: 'Consulenza', reviews: 'Recensioni', contact: 'Contatti',
+    book: 'Richiedi consulenza', home: 'IrenBeauty, torna all’inizio', menuOpen: 'Apri il menu', menuClose: 'Chiudi il menu',
     mainNav: 'Navigazione principale', language: 'Lingua del sito',
   },
   slider: { prev: 'Slide precedente', next: 'Slide successiva', goTo: 'Vai alla slide {n}', slideOf: '{n} di {total}', carousel: 'carosello' },
   hero: {
-    titleLead: 'Una bellezza naturale che si nota.',
-    title: 'Una sicurezza che senti Lei.',
-    text: 'Trucco permanente, microneedling e cura attenta della pelle.\nNiente schemi, niente fretta.\n\nUn approccio professionale alle esigenze di ogni cliente, una mano esperta e un’atmosfera calda in cui è facile sentirsi davvero accolta.\nLa tua bellezza naturale, il tuo comfort e la tua serenità vengono sempre al primo posto.',
-    cta: 'Prenota una consulenza',
+    overline: 'Trattamenti viso e trucco permanente a Portogruaro',
+    titleLead: 'Un viso più fresco.',
+    title: 'Sempre tu.',
+    text: 'Sono Irina. Partiamo da ciò che vorresti migliorare, dalla luminosità della pelle alla forma delle sopracciglia. Scegliamo insieme da dove iniziare.',
+    cta: 'Richiedi una consulenza',
     ctaSecondary: 'Scrivi su WhatsApp',
-    directionsLabel: 'Trattamenti',
-    caption: 'Irina, estetista di IrenBeauty',
+    note: 'Deciderai dopo la consulenza se fare un trattamento.',
     photoAlt: 'Irina, estetista di IrenBeauty',
-    badge: 'beauty with soul',
-    badgeNote: 'Approccio personale',
+    badge: 'Irina',
+    badgeNote: 'IrenBeauty · Portogruaro',
   },
-  stats: [],
   highlights: {
     title: 'Come lavora', titleEm: 'la specialista',
     text: 'Ogni trattamento inizia con una consulenza. Sai prima cosa verrà fatto, quanto durerà e come prenderti cura della pelle dopo.',
     items: [
       { title: 'Un piano in base alla tua richiesta', text: 'Una scelta personalizzata delle metodiche in base al tuo obiettivo. Mi occupo di cosmetologia, cura del corpo, trucco permanente e rimozione. Un piano chiaro, passo dopo passo, verso il risultato desiderato.' },
       { title: 'Metodiche moderne', text: 'Lavoro con prodotti professionali e tecnologie strumentali, strumenti sterili e tecniche collaudate.' },
-      { title: 'Il risultato che ottieni', text: 'Il mio obiettivo è soddisfare le tue richieste e le tue esigenze e valorizzare la tua individualità, senza cambiarti. Qualità garantita o rimborso.' },
+      { title: 'Il risultato che ottieni', text: 'Il mio obiettivo è soddisfare le tue richieste e le tue esigenze e valorizzare la tua individualità, senza cambiarti.' },
     ],
   },
   services: {
     motto: 'La tua bellezza.\nIl tuo ritmo.',
-    book: 'Prenota',
+    book: 'Parliamone in consulenza',
     items: [
-      { title: 'Trucco permanente', text: 'Sopracciglia, labbra e linea delle ciglia. Forma e tonalità le scegliamo insieme, così la mattina il trucco non serve.', time: 'da 90 min', alt: 'Trucco permanente delle sopracciglia' },
-      { title: 'Cura della pelle', text: 'Metodiche strumentali, idropeeling, fonoforesi, ultrasuoni, crioterapia, microcorrenti, peeling e trattamenti di cura con cosmeceutici.', time: 'da 60 min', alt: 'Trattamento viso' },
-      { title: 'Microneedling', text: 'Microneedling di viso, collo e décolleté con sieri adatti alle esigenze della pelle. Microneedling del cuoio capelluto per ripristinare la densità dei capelli. Microneedling delle zone problematiche (trattamento di cicatrici, smagliature ed esiti cicatriziali).', time: 'da 60 min', alt: 'Pelle del viso prima e dopo un ciclo di microneedling' },
-      { title: 'Estetica e rimodellamento del corpo', text: 'Programmi anticellulite, bendaggi e metodiche strumentali per contrastare il peso in eccesso.', time: 'da 60 min', alt: 'Silhouette prima e dopo i trattamenti di rimodellamento del corpo' },
-      { title: 'Trattamento di iperpigmentazione e acne', text: 'Individuazione del tipo di iperpigmentazione e di acne, programma di trattamento con cosmeceutici e trattamento con il dispositivo TESLAMED.', time: 'da 60 min', alt: 'Pelle con acne prima e dopo il trattamento' },
-      { title: 'Rimozione di trucco permanente e tatuaggi', text: 'Rimozione di trucco permanente e tatuaggi sbiaditi o indesiderati.', time: 'da 60 min', alt: 'Sopracciglia prima e dopo la rimozione del trucco permanente' },
+      { key: 'pmu', title: 'Trucco permanente', text: 'Sopracciglia più definite, labbra dal contorno delicato o uno sguardo più intenso. Scegliamo insieme forma e colore a partire dai tuoi lineamenti.', time: 'Durata del trattamento · da 90 min', alt: 'Trucco permanente delle sopracciglia' },
+      { key: 'skincare', title: 'Cura del viso', text: 'La pelle tira o il viso ti sembra spento? Raccontami come lo senti durante la giornata. Scegliamo insieme un gesto di cura in studio e una routine semplice da seguire a casa.', time: 'Durata del trattamento · da 60 min', alt: 'Trattamento viso' },
+      { key: 'microneedling', title: 'Microneedling', text: 'Se ti interessa migliorare l’aspetto della grana della pelle o di piccoli segni, scopriamo insieme se questa tecnica è adatta a te.', time: 'Durata del trattamento · da 60 min', alt: 'Pelle del viso prima e dopo un ciclo di microneedling' },
+      { key: 'body', title: 'Trattamenti corpo', text: 'Vuoi dedicare più attenzione a una zona del corpo? Partiamo da come senti la pelle e dal tempo che hai a disposizione.', time: 'Durata del trattamento · da 60 min', alt: 'Silhouette prima e dopo i trattamenti di rimodellamento del corpo' },
+      { key: 'acne', title: 'Macchie e imperfezioni', text: 'Se noti un colorito poco uniforme o segni lasciati dalle imperfezioni, rivediamo insieme la tua routine e i cosmetici che usi.', time: 'Durata del trattamento · da 60 min', alt: 'Pelle con acne prima e dopo il trattamento' },
+      { key: 'removal', title: 'Rimozione di trucco permanente e tatuaggi', text: 'La forma o il colore non ti rispecchiano più? Valutiamo la zona e il pigmento prima di parlare delle opzioni possibili.', time: 'Durata del trattamento · da 60 min', alt: 'Sopracciglia prima e dopo la rimozione del trucco permanente' },
     ],
   },
   about: {
@@ -421,7 +459,7 @@ const it: Dict = {
       'Lavoro con professionalità e attenzione ai dettagli, e la sterilità è il mio principale punto di forza. Per ogni cliente costruisco un percorso personalizzato: valuto lo stato e le esigenze della pelle, scelgo i metodi più adatti e ti spiego ogni passaggio.',
       'Il supporto costante è una parte importante del mio lavoro: resto in contatto, rispondo alle tue domande e ti accompagno verso un risultato armonioso e sicuro.',
     ],
-    cta: 'Prenota con la specialista',
+    cta: 'Richiedi una consulenza',
     photoAlt: 'Irina, estetista di IrenBeauty',
     detailAlt: 'Irina con mascherina e guanti durante un trattamento di trucco permanente',
     detailCaption: 'Durante un trattamento di trucco permanente',
@@ -429,9 +467,9 @@ const it: Dict = {
     signature: 'Irina',
   },
   portfolio: {
-    title: 'Trattamenti e', titleEm: 'risultati',
-    lead: 'Ogni pelle è diversa, perciò la specialista definisce piano e numero di sedute durante la consulenza. Scegli un trattamento e lo trovi già nel modulo di prenotazione.',
-    listLabel: 'Trattamenti: passa sopra per vedere la foto o seleziona per prenotare',
+    title: 'Trattamenti', titleEm: 'su misura',
+    lead: 'Scopri cosa possiamo fare insieme. Puoi chiedere una consulenza anche se hai ancora dei dubbi.',
+    listLabel: 'Trattamenti: scegli per saperne di più',
     reelsTitle: 'Trattamenti in', reelsTitleEm: 'video',
     reelsNote: 'Brevi video da Instagram. Premi ▶ per guardarli.',
     openInstagram: 'Apri su Instagram',
@@ -446,19 +484,17 @@ const it: Dict = {
     ],
   },
   process: {
-    title: 'La tua prima', titleEm: 'visita',
-    lead: 'Dal primo messaggio alla cura a casa sai sempre cosa succede e perché.',
+    title: 'La prima', titleEm: 'consulenza',
+    lead: 'È una conversazione, senza trattamento. Ecco cosa succede.',
     steps: [
-      { title: 'Consulenza', text: 'Racconti alla specialista cosa vorresti cambiare. Ti mostra forme e tonalità possibili o ti spiega quale trattamento fa per te.' },
-      { title: 'Analisi della pelle', text: 'La specialista controlla tipo e condizione della pelle ed eventuali controindicazioni, perché il trattamento sia sicuro.' },
-      { title: 'Trattamento', text: 'La specialista lavora con calma, al tuo ritmo, con pause quando ne hai bisogno.' },
-      { title: 'Dopo il trattamento', text: 'Ricevi le indicazioni per la cura a casa. Dopo il trucco permanente fissiamo il ritocco.' },
+      { title: 'Ti ascolto', text: 'Mi racconti cosa vorresti valorizzare e cosa preferisci lasciare com’è.' },
+      { title: 'Valutiamo le opzioni', text: 'Ti spiego cosa possiamo fare, i costi, le possibili sensazioni e il tempo di recupero.' },
+      { title: 'Decidi con calma', text: 'Puoi prenderti il tempo che vuoi. Se scegli di procedere, concordiamo un altro appuntamento.' },
     ],
-    cta: 'Prenota una consulenza',
+    cta: 'Richiedi una consulenza',
   },
   reviews: {
     title: 'Cosa dicono', titleEm: 'le clienti',
-    rating: 'Valutazione 5 su 5',
     // Messaggi reali delle clienti, tradotti dagli originali (vedi il dizionario uk)
     items: [
       { name: 'Katya', text: 'Buongiorno. Sto bene, non c’è stata affatto desquamazione. Spero che anche la tua visita in Polonia sia andata molto bene e che tu abbia scoperto tante cose nuove e imparato qualcosa di interessante.' },
@@ -471,49 +507,65 @@ const it: Dict = {
     ],
   },
   contact: {
-    title: 'Prenota una', titleEm: 'consulenza',
-    text: 'Scegli il trattamento, il giorno e un orario libero, poi lascia nome, telefono ed email. La specialista riceve la richiesta e ti ricontatterà per confermare la prenotazione.',
-    quick: 'Preferisci scrivere subito?',
+    title: 'Richiedi una',
+    titleEm: 'consulenza',
+    text: 'Scegli l’argomento che ti interessa. Chiedi un incontro con me, senza prenotare il trattamento.',
+    quick: 'Preferisci non compilare? Scrivimi o chiamami.',
     phone: 'Telefono',
     instagram: 'Instagram',
     telegram: 'Canale Telegram',
     whatsapp: 'WhatsApp',
     address: 'Indirizzo',
-    formTitle: 'Richiesta di prenotazione',
+    formTitle: 'Richiesta di consulenza',
+    formTopic: 'Di cosa vorresti parlare?',
+    formTopicGeneral: 'Vorrei un consiglio',
+    formTopicHint: 'La scelta indica solo l’argomento della conversazione.',
     formName: 'Nome',
     formPhone: 'Telefono',
     formEmail: 'Email',
-    formService: 'Trattamento',
-    formServicePlaceholder: 'Scegli un trattamento',
-    formMessage: 'Messaggio',
-    formDate: 'Data',
+    formEmailHint: 'Riceverai qui gli aggiornamenti sulla richiesta.',
+    formRequiredHint: 'Tutti i campi sono obbligatori, tranne il messaggio.',
+    formDate: 'Giorno della consulenza',
     formDatePlaceholder: 'Scegli il giorno',
-    formDateNeedService: 'Prima scegli il trattamento',
     formDateClear: 'Cancella la data',
-    formDateDialog: 'Calendario: scegli il giorno della visita',
+    formDateDialog: 'Calendario: scegli il giorno della consulenza',
     formTime: 'Orario',
     formTimePlaceholder: 'Scegli l’orario',
-    formSlotsLoading: 'Carico gli orari liberi…',
-    formSlotsError: 'Non è stato possibile caricare gli orari liberi. Riprova più tardi o chiama.',
-    formSlotsNone: 'Nessun giorno libero in questo mese. Prova il successivo.',
-    formSlotRequired: 'Scegli il giorno e l’orario della visita.',
-    formSlotTaken: 'Questo orario è appena stato prenotato. Scegline un altro.',
-    formConsent: 'Acconsento al trattamento dei miei dati per la prenotazione.',
+    formSlotsLoading: 'Cerco gli orari disponibili…',
+    formSlotsError: 'Non riesco a mostrarti gli orari. Riprova o scrivimi su WhatsApp.',
+    formSlotsNone: 'Non ci sono orari disponibili questo mese. Prova il mese successivo o scrivimi.',
+    formRetry: 'Riprova',
+    formSlotRequired: 'Scegli un giorno e un orario.',
+    formSlotTaken: 'Questo orario non è più disponibile. Scegline un altro.',
+    formNameError: 'Scrivi il tuo nome.',
+    formPhoneError: 'Inserisci un numero di telefono valido.',
+    formEmailError: 'Inserisci un indirizzo email valido.',
+    formConsentError: 'Dai il consenso per inviare la richiesta.',
+    formConsent: 'Acconsento al trattamento dei miei dati per gestire la richiesta.',
     formConsentLink: 'Informativa sulla privacy',
-    formMessagePlaceholder: 'Desideri o domande',
-    formSubmit: 'Invia richiesta',
+    formMessage: 'Messaggio (facoltativo)',
+    formMessagePlaceholder: 'Cosa vorresti chiedermi?',
+    formSummaryLabel: 'Consulenza',
+    formSummaryNote: 'L’appuntamento sarà confermato da Irina.',
+    formSubmit: 'Invia la richiesta',
     formSending: 'Invio in corso…',
-    formSuccess: 'Grazie! Abbiamo ricevuto la richiesta. La specialista ti contatterà per confermare la prenotazione.',
-    formError: 'La richiesta non è stata inviata. Riprova o chiama.',
+    formSuccess: 'Grazie, ho ricevuto la tua richiesta di consulenza. Ti contatterò per confermare giorno e orario. Non hai prenotato alcun trattamento.',
+    formError: 'La richiesta non è stata inviata. Riprova o contattami su WhatsApp.',
+    priceTitle: 'Quanto costa la prima consulenza?',
+    priceText: 'Chiedimi il costo e la durata prima di scegliere una data. Ti spiegherò anche cosa comprende l’incontro.',
+    priceCta: 'Chiedi il prezzo su WhatsApp',
+    waAdvice: 'Ciao Irina, vorrei chiederti un consiglio prima di scegliere un trattamento.',
+    waSlots: 'Ciao Irina, non riesco a vedere gli orari. Quando possiamo fissare una consulenza?',
+    waPrice: 'Ciao Irina, quanto costa la prima consulenza e quanto dura?',
     made: 'Fatto con amore per la bellezza.',
   },
-  footer: { services: 'Trattamenti', contacts: 'Contatti', ctaTitle: 'Prenditi un momento', ctaTitleEm: 'per te', cta: 'Prenota una consulenza', privacy: 'Informativa sulla privacy' },
+  footer: { services: 'Trattamenti', contacts: 'Contatti', ctaTitle: 'Prenditi un momento', ctaTitleEm: 'per te', cta: 'Richiedi una consulenza', privacy: 'Informativa sulla privacy' },
   privacy: {
     title: 'Informativa sulla', titleEm: 'privacy',
-    updated: 'Aggiornata il 13 dicembre 2026',
+    updated: 'Aggiornata il 24 dicembre 2026',
     paragraphs: [
       'Il sito non usa cookie, strumenti di analisi o tracker pubblicitari. Nel tuo browser ricorda solo la lingua scelta. I caratteri tipografici vengono caricati da questo stesso sito. I video della sezione «Trattamenti in video» sono mostrati tramite il player di Instagram, soggetto all’informativa sulla privacy di Meta.',
-      'Il nome, il numero di telefono, l’email, il trattamento, la data e l’orario della visita e il commento che inserisci nel modulo di prenotazione vengono conservati sul server di prenotazione del sito. La specialista riceve la richiesta come messaggio Telegram e la visita confermata viene aggiunta al suo Google Calendar. Le email sullo stato della prenotazione arrivano all’indirizzo indicato tramite il servizio di invio Resend. I dati servono solo a fissare l’appuntamento e a ricontattarti. Non vengono condivisi con nessun altro e puoi chiederne la cancellazione tramite uno qualsiasi dei contatti del sito. WhatsApp, Telegram o Instagram si aprono solo quando li tocchi tu; da quel momento valgono le regole del rispettivo servizio.',
+      'Il nome, il numero di telefono, l’email, l’argomento, il giorno e l’orario della consulenza e il messaggio che inserisci nel modulo di richiesta vengono conservati sul server di prenotazione del sito. La specialista riceve la richiesta come messaggio Telegram e la consulenza confermata viene aggiunta al suo Google Calendar. Le email sullo stato della prenotazione arrivano all’indirizzo indicato tramite il servizio di invio Resend. I dati servono solo a fissare l’appuntamento e a ricontattarti. Non vengono condivisi con nessun altro e puoi chiederne la cancellazione tramite uno qualsiasi dei contatti del sito. WhatsApp, Telegram o Instagram si aprono solo quando li tocchi tu; da quel momento valgono le regole del rispettivo servizio.',
     ],
     back: 'Torna alla home',
   },
@@ -524,7 +576,7 @@ export const translations: Record<Lang, Dict> = { uk, en, it }
 /* Контакти однакові для всіх мов */
 export const CONTACTS = {
   phoneDisplay: '+39 392 114 5460',
-  phoneHref: 'tel: +39 392 114 5460',
+  phoneHref: 'tel:+393921145460',
   instagram: 'https://www.instagram.com/irenvalery_estetica/',
   instagramHandle: '@irenvalery_estetica',
   telegram: 'https://t.me/MikroninlingIB',
@@ -533,3 +585,6 @@ export const CONTACTS = {
   address: 'Portogruaro',
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Portogruaro',
 }
+
+/* A WhatsApp chat with the message already typed; the client presses send herself */
+export const whatsappLink = (message: string) => `${CONTACTS.whatsapp}?text=${encodeURIComponent(message)}`

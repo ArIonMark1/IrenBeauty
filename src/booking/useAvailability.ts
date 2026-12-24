@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fetchMonthSlots, type MonthSlots, type ServiceKey } from './api'
+import { fetchMonthSlots, type MonthSlots } from './api'
 
 export type MonthState =
   | { status: 'loading' }
@@ -10,40 +10,38 @@ export type MonthState =
 const FRESH_MS = 60_000
 
 /*
-  Free slots of the chosen service, month by month, as the calendar is opened and paged.
+  Free consultation slots, month by month, as the calendar is opened and paged. The topic does not
+  matter: every consultation takes the same time.
   Loading starts only from event handlers (opening the calendar, changing the month, a refused booking),
   never on mount: visitors who do not book make no requests to the API.
 */
-export function useAvailability(service: ServiceKey | null) {
+export function useAvailability() {
   const [cache, setCache] = useState<Record<string, MonthState>>({})
-  const keyOf = (s: ServiceKey, month: string) => `${s}|${month}`
 
-  const fetchInto = (s: ServiceKey, month: string) => {
-    const key = keyOf(s, month)
-    setCache((c) => ({ ...c, [key]: { status: 'loading' } }))
-    fetchMonthSlots(s, month).then(
-      (days) => setCache((c) => ({ ...c, [key]: { status: 'ready', days, at: Date.now() } })),
-      () => setCache((c) => ({ ...c, [key]: { status: 'error' } })),
+  const fetchInto = (month: string) => {
+    setCache((c) => ({ ...c, [month]: { status: 'loading' } }))
+    fetchMonthSlots(month).then(
+      (days) => setCache((c) => ({ ...c, [month]: { status: 'ready', days, at: Date.now() } })),
+      () => setCache((c) => ({ ...c, [month]: { status: 'error' } })),
     )
   }
 
   return {
-    /* State of one month (YYYY-MM) for the current service; undefined until it is asked for */
-    month: (month: string): MonthState | undefined => (service ? cache[keyOf(service, month)] : undefined),
+    /* State of one month (YYYY-MM); undefined until it is asked for */
+    month: (month: string): MonthState | undefined => cache[month],
 
     /* Loads a month unless it is already loading or fresh; failed and stale months are asked again */
     load: (month: string) => {
-      if (!service) return
-      const cur = cache[keyOf(service, month)]
+      const cur = cache[month]
       if (cur?.status === 'loading') return
       if (cur?.status === 'ready' && Date.now() - cur.at < FRESH_MS) return
-      fetchInto(service, month)
+      fetchInto(month)
     },
 
     /* After a booking (sent or refused) every cached month may be wrong: drop them, reload `month` now */
     refresh: (month?: string) => {
       setCache({})
-      if (service && month) fetchInto(service, month)
+      if (month) fetchInto(month)
     },
   }
 }

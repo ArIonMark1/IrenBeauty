@@ -9,11 +9,14 @@ import type { Lang } from '../i18n/translations'
 const API_BASE = (import.meta.env.VITE_BOOKING_API ?? '').trim().replace(/\/+$/, '')
 
 /*
-  Stable service keys, in the same order as services.items in translations.ts and SERVICE_SEED in
-  server/src/booking/serviceSeed.ts. The API is asked for ids by these keys, never by titles.
+  What a consultation can be about, in the order the form lists them. Same keys as TOPICS in
+  server/src/models/Booking.ts.
 */
-export const SERVICE_KEYS = ['pmu', 'skincare', 'microneedling', 'body', 'acne', 'removal'] as const
-export type ServiceKey = (typeof SERVICE_KEYS)[number]
+export const TOPICS = ['general', 'skincare', 'pmu', 'microneedling', 'acne', 'body', 'removal'] as const
+export type Topic = (typeof TOPICS)[number]
+
+/* The only service the site books: a talk. Its length lives in the API catalogue (serviceSeed.ts). */
+const CONSULTATION_KEY = 'consultation'
 
 /* Free start times per day of one month: { '2026-12-15': ['08:00', '08:30'], ... }; days without slots are absent */
 export type MonthSlots = Record<string, string[]>
@@ -50,15 +53,15 @@ function serviceIds(): Promise<Map<string, string>> {
   return servicesPromise
 }
 
-async function serviceId(key: ServiceKey): Promise<string> {
-  const id = (await serviceIds()).get(key)
-  if (!id) throw new Error(`Unknown service ${key}`)
+async function consultationId(): Promise<string> {
+  const id = (await serviceIds()).get(CONSULTATION_KEY)
+  if (!id) throw new Error('No consultation service')
   return id
 }
 
 /* GET /api/availability for one month (YYYY-MM) */
-export async function fetchMonthSlots(key: ServiceKey, month: string): Promise<MonthSlots> {
-  const id = await serviceId(key)
+export async function fetchMonthSlots(month: string): Promise<MonthSlots> {
+  const id = await consultationId()
   const r = await request<{ days: { date: string; slots: string[] }[] }>(
     `/api/availability?serviceId=${encodeURIComponent(id)}&month=${encodeURIComponent(month)}`,
   )
@@ -66,7 +69,7 @@ export async function fetchMonthSlots(key: ServiceKey, month: string): Promise<M
 }
 
 export type BookingInput = {
-  service: ServiceKey
+  topic: Topic
   /* YYYY-MM-DD and HH:MM, one of the free slots from fetchMonthSlots */
   date: string
   time: string
@@ -85,11 +88,10 @@ export type BookingInput = {
 /* POST /api/bookings. Throws BookingError; the form then shows an error instead of "Thank you!" */
 export async function createBooking(input: BookingInput): Promise<void> {
   try {
-    const { service, ...rest } = input
     await request('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...rest, serviceId: await serviceId(service) }),
+      body: JSON.stringify({ ...input, serviceId: await consultationId() }),
     })
   } catch (err) {
     /* 409: slot_unavailable (outside hours / already passed) or slot_taken (someone was faster) */

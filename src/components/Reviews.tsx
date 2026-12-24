@@ -21,7 +21,6 @@ export default function Reviews() {
               <span className="review-quote" aria-hidden="true">“</span>
               <blockquote>{review.text}</blockquote>
               <figcaption>
-                <span className="review-stars" role="img" aria-label={r.rating}>★★★★★</span>
                 <strong>{review.name}</strong>
                 {review.procedure && <small>{review.procedure}</small>}
               </figcaption>

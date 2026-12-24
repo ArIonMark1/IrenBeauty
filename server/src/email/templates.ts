@@ -12,6 +12,8 @@ export type EmailData = {
   locale: Locale
   clientName: string
   service: string
+  /* Consultation topic in the client's language; empty for a treatment */
+  topic?: string
   startsAt: Date
   /* Length of the procedure itself, without the artist's buffer */
   durationMinutes: number
@@ -26,6 +28,7 @@ type Texts = {
   status: string
   statusPending: string
   service: string
+  topic: string
   date: string
   time: string
   duration: string
@@ -49,25 +52,26 @@ const TEXTS: Record<Locale, Texts> = {
     },
     hello: 'Вітаємо, {name}!',
     lead: {
-      received: 'Дякуємо за заявку. Майстер перевірить час і підтвердить запис. Коли це станеться, ми надішлемо ще один лист.',
-      confirmed: 'Ваш запис підтверджено. Чекаємо на вас!',
-      rejected: 'На жаль, майстер не може прийняти вас у вибраний час.',
-      rescheduled: 'Час вашого запису змінено. Новий час нижче, запис підтверджено.',
+      received: 'Дякую, я отримала ваш запит на консультацію. Я зв’яжуся з вами, щоб підтвердити день і час. Жодну процедуру ви не бронювали.',
+      confirmed: 'Вашу консультацію підтверджено: {day} о {time}.',
+      rejected: 'Цей час недоступний. Може, разом оберемо іншу дату?',
+      rescheduled: 'Я перенесла вашу консультацію. Новий час нижче, його підтверджено.',
     },
     status: 'Статус',
-    statusPending: 'очікує підтвердження майстра',
-    service: 'Послуга',
+    statusPending: 'очікує підтвердження Ірини',
+    service: 'Зустріч',
+    topic: 'Тема',
     date: 'Дата',
     time: 'Час',
     duration: 'Тривалість',
     minutes: '{n} хв',
-    calendarNote: 'У вкладенні файл для вашого календаря: відкрийте його, щоб додати візит.',
-    changeNote: 'Якщо плани зміняться, напишіть або зателефонуйте майстру.',
-    rejectedAction: 'Оберіть, будь ласка, інший час на сайті або зв’яжіться з майстром.',
-    contacts: 'Контакти майстра',
+    calendarNote: 'У вкладенні файл для вашого календаря: відкрийте його, щоб додати консультацію.',
+    changeNote: 'Якщо плани зміняться, напишіть або зателефонуйте мені.',
+    rejectedAction: 'Оберіть інший час на сайті або напишіть мені.',
+    contacts: 'Мої контакти',
     phone: 'Телефон',
     address: 'Адреса',
-    footer: 'Ви отримали цей лист, бо залишили заявку на запис на сайті IrenBeauty.',
+    footer: 'Ви отримали цей лист, бо надіслали запит на консультацію на сайті IrenBeauty.',
   },
   en: {
     subject: {
@@ -78,25 +82,26 @@ const TEXTS: Record<Locale, Texts> = {
     },
     hello: 'Hello {name},',
     lead: {
-      received: 'Thank you for your request. The artist will check the time and confirm your booking, and we will email you again once she has.',
-      confirmed: 'Your booking is confirmed. See you soon!',
-      rejected: 'Unfortunately the artist cannot see you at the time you chose.',
-      rescheduled: 'Your booking has moved to a new time, shown below. It is confirmed.',
+      received: 'Thank you, I have received your consultation request. I will get in touch to confirm the day and time. You have not booked any treatment.',
+      confirmed: 'Your consultation is confirmed for {day} at {time}.',
+      rejected: 'This time is not available. Shall we choose another date together?',
+      rescheduled: 'I have moved your consultation to the new time below. It is confirmed.',
     },
     status: 'Status',
-    statusPending: 'waiting for the artist to confirm',
-    service: 'Treatment',
+    statusPending: 'waiting for Irina to confirm',
+    service: 'Appointment',
+    topic: 'Topic',
     date: 'Date',
     time: 'Time',
     duration: 'Duration',
     minutes: '{n} min',
-    calendarNote: 'Open the attached file to add the visit to your calendar.',
-    changeNote: 'If your plans change, message or call the artist.',
-    rejectedAction: 'Please choose another time on the website or get in touch with the artist.',
-    contacts: 'The artist’s contacts',
+    calendarNote: 'Open the attached file to add the consultation to your calendar.',
+    changeNote: 'If your plans change, message or call me.',
+    rejectedAction: 'Choose another time on the website or write to me.',
+    contacts: 'My contacts',
     phone: 'Phone',
     address: 'Address',
-    footer: 'You are getting this email because you sent a booking request on the IrenBeauty website.',
+    footer: 'You are getting this email because you sent a consultation request on the IrenBeauty website.',
   },
   it: {
     subject: {
@@ -107,25 +112,26 @@ const TEXTS: Record<Locale, Texts> = {
     },
     hello: 'Ciao {name},',
     lead: {
-      received: 'Grazie per la richiesta. La specialista controllerà l’orario e confermerà la prenotazione: ti scriveremo di nuovo appena sarà confermata.',
-      confirmed: 'La tua prenotazione è confermata. Ti aspettiamo!',
-      rejected: 'Purtroppo la specialista non può riceverti all’orario che hai scelto.',
-      rescheduled: 'La tua prenotazione è stata spostata al nuovo orario indicato qui sotto ed è confermata.',
+      received: 'Grazie, ho ricevuto la tua richiesta di consulenza. Ti contatterò per confermare giorno e orario. Non hai prenotato alcun trattamento.',
+      confirmed: 'La tua consulenza è confermata per il {day} alle {time}.',
+      rejected: 'Questo orario non è disponibile. Possiamo scegliere insieme un’altra data?',
+      rescheduled: 'Ho spostato la tua consulenza al nuovo orario indicato qui sotto. È confermata.',
     },
     status: 'Stato',
-    statusPending: 'in attesa di conferma della specialista',
-    service: 'Trattamento',
+    statusPending: 'in attesa di conferma di Irina',
+    service: 'Appuntamento',
+    topic: 'Argomento',
     date: 'Data',
     time: 'Orario',
     duration: 'Durata',
     minutes: '{n} min',
-    calendarNote: 'Apri il file allegato per aggiungere la visita al tuo calendario.',
-    changeNote: 'Se cambi programma, scrivi o chiama la specialista.',
-    rejectedAction: 'Scegli un altro orario sul sito o contatta la specialista.',
-    contacts: 'Contatti della specialista',
+    calendarNote: 'Apri il file allegato per aggiungere la consulenza al tuo calendario.',
+    changeNote: 'Se cambi programma, scrivimi o chiamami.',
+    rejectedAction: 'Scegli un altro orario sul sito o scrivimi.',
+    contacts: 'I miei contatti',
     phone: 'Telefono',
     address: 'Indirizzo',
-    footer: 'Ricevi questa email perché hai inviato una richiesta di prenotazione sul sito IrenBeauty.',
+    footer: 'Ricevi questa email perché hai inviato una richiesta di consulenza sul sito IrenBeauty.',
   },
 }
 
@@ -152,9 +158,15 @@ export function renderEmail(d: EmailData): { subject: string; html: string; text
   const { date, time } = formatVisit(d.startsAt, d.locale)
   const subject = fill(t.subject[d.kind], { service: d.service, date })
 
+  const day = DateTime.fromJSDate(d.startsAt, { zone: TIMEZONE })
+    .setLocale(LUXON_LOCALE[d.locale])
+    .toLocaleString({ day: 'numeric', month: 'long' })
+  const lead = fill(t.lead[d.kind], { day, time })
+
   /* Rows of the details table; the rejected email names the time that did not work out */
   const rows: [string, string][] = [
     [t.service, d.service],
+    ...(d.topic ? [[t.topic, d.topic] as [string, string]] : []),
     [t.date, date],
     [t.time, time],
   ]
@@ -176,7 +188,7 @@ export function renderEmail(d: EmailData): { subject: string; html: string; text
   const text = [
     fill(t.hello, { name: d.clientName }),
     '',
-    t.lead[d.kind],
+    lead,
     '',
     ...rows.map(([k, v]) => `${k}: ${v}`),
     ...(notes.length ? ['', ...notes] : []),
@@ -200,7 +212,7 @@ export function renderEmail(d: EmailData): { subject: string; html: string; text
 <tr><td style="padding:28px 32px 8px;font-size:26px;letter-spacing:.02em;color:${COLORS.accent};">${STUDIO.name}</td></tr>
 <tr><td style="padding:8px 32px 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.55;">
 <p style="margin:0 0 12px;">${e(fill(t.hello, { name: d.clientName }))}</p>
-<p style="margin:0 0 20px;">${e(t.lead[d.kind])}</p>
+<p style="margin:0 0 20px;">${e(lead)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid ${COLORS.line};border-bottom:1px solid ${COLORS.line};margin:0 0 20px;">
 ${rows.map(([k, v]) => `<tr><td style="${cell}width:38%;color:${COLORS.muted};">${e(k)}</td><td style="${cell}font-weight:bold;">${e(v)}</td></tr>`).join('\n')}
 </table>

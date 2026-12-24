@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import request from 'supertest'
 import { DateTime } from 'luxon'
-import { Booking } from '../src/models/Booking.js'
+import { Booking, TOPICS } from '../src/models/Booking.js'
+import { eventFor } from '../src/calendar/event.js'
+import { cardText } from '../src/telegram/format.js'
 import { SlotLock } from '../src/models/SlotLock.js'
 import { BlockedPeriod } from '../src/models/BlockedPeriod.js'
 import { createPendingBooking } from '../src/booking/createPending.js'
@@ -22,9 +24,9 @@ beforeEach(async () => {
 })
 
 describe('GET /api/services', () => {
-  it('lists the six active services with durations', async () => {
+  it('lists the consultation and the six treatments with durations', async () => {
     const res = await request(app).get('/api/services').expect(200)
-    expect(res.body.services).toHaveLength(6)
+    expect(res.body.services).toHaveLength(7)
     const pmu = res.body.services.find((s: { key: string }) => s.key === 'pmu')
     expect(pmu).toMatchObject({ durationMinutes: 90, bufferMinutes: 30 })
   })
@@ -169,6 +171,33 @@ describe('POST /api/bookings', () => {
   it('unknown service gives 404', async () => {
     const res = await request(app).post('/api/bookings').send(bookingBody('0123456789abcdef01234567', upcomingWorkday(), '10:00')).expect(404)
     expect(res.body.error).toBe('service_not_found')
+  })
+})
+
+describe('consultation requests', () => {
+  it('stores the chosen topic and holds one hour (30 min talk + buffer)', async () => {
+    const consultation = await serviceId('consultation')
+    const date = upcomingWorkday()
+    let hour = 8
+    for (const topic of TOPICS) {
+      const time = `${String(hour++).padStart(2, '0')}:00`
+      const res = await request(app).post('/api/bookings').send(bookingBody(consultation, date, time, { topic })).expect(201)
+      const b = await Booking.findById(res.body.bookingId).lean()
+      expect(b).toMatchObject({ topic, serviceNameSnapshot: 'Консультація' })
+      expect(b!.occupiedEndsAt.getTime() - b!.startsAt.getTime()).toBe(60 * 60_000)
+    }
+  })
+
+  it('defaults to general, refuses unknown topics, and titles the calendar event neutrally', async () => {
+    const consultation = await serviceId('consultation')
+    const date = upcomingWorkday()
+    await request(app).post('/api/bookings').send(bookingBody(consultation, date, '10:00', { topic: 'lips' })).expect(400)
+    const res = await request(app).post('/api/bookings').send(bookingBody(consultation, date, '10:00')).expect(201)
+    const b = (await Booking.findById(res.body.bookingId).lean())!
+    expect(b.topic).toBe('general')
+    expect(eventFor(b).title).toBe('Consulenza IrenBeauty')
+    expect(cardText(b)).toContain('Запит на консультацію')
+    expect(cardText(b)).toContain('<b>Тема:</b> Хочу отримати пораду')
   })
 })
 

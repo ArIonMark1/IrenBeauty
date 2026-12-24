@@ -1,11 +1,12 @@
 import { createContext, useContext } from 'react'
+import type { Topic } from './api'
 
 /*
-  Вибрана послуга для форми запису (індекс у services.items або null).
-  Клік по послузі в блоці «Результати» чи у футері ставить її тут — і форма підставляє її автоматично.
+  What the client wants to talk about at the consultation. A click on a treatment (services list,
+  footer) sets it and the form shows it; without a choice it stays "general" (I would like advice).
 */
-export type Booking = { service: number | null; setService: (index: number | null) => void }
+export type Booking = { topic: Topic; setTopic: (topic: Topic) => void }
 
-export const BookingContext = createContext<Booking>({ service: null, setService: () => {} })
+export const BookingContext = createContext<Booking>({ topic: 'general', setTopic: () => {} })
 
 export const useBooking = () => useContext(BookingContext)

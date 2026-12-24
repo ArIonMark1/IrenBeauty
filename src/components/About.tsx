@@ -22,7 +22,7 @@ export default function About() {
         <h2 id="about-title"><Accent lead={a.title} em={a.titleEm} />{a.titleTail}</h2>
         {a.paragraphs.map((p, i) => <p className="about-text" key={i}>{p}</p>)}
         <div className="about-actions">
-          <a className="pill pill-primary" href="#contact">{a.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
+          <a className="pill pill-primary" href="#booking">{a.cta}<span className="pill-arrow" aria-hidden="true">→</span></a>
           <div className="signature">{a.signature}<span>{a.role}</span></div>
         </div>
       </div>

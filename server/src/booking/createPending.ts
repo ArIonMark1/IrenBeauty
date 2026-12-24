@@ -1,5 +1,5 @@
 import mongoose from 'mongoose'
-import { Booking, type BookingDoc, type Locale } from '../models/Booking.js'
+import { Booking, type BookingDoc, type Locale, type Topic } from '../models/Booking.js'
 import { Service } from '../models/Service.js'
 import { SlotLock } from '../models/SlotLock.js'
 import { BlockedPeriod } from '../models/BlockedPeriod.js'
@@ -7,6 +7,7 @@ import { chunkStarts, overlaps, resolveSlot } from '../availability/slots.js'
 import { loadExternalBusy } from '../availability/busy.js'
 import { MASTER_CALENDAR_ID, TIMEZONE } from '../config/schedule.js'
 import { AppError, SlotTakenError } from '../http/errors.js'
+import { CONSULTATION_KEY } from './serviceSeed.js'
 import { isDuplicateKey, releaseStaleLocks } from './locks.js'
 
 export type PendingInput = {
@@ -18,6 +19,7 @@ export type PendingInput = {
   email: string
   comment: string
   locale: Locale
+  topic?: Topic
 }
 
 /*
@@ -60,6 +62,7 @@ export async function createPendingBooking(
           {
             serviceId: service._id,
             serviceNameSnapshot: service.name,
+            topic: service.key === CONSULTATION_KEY ? (input.topic ?? 'general') : null,
             clientName: input.clientName,
             phone: input.phone,
             email: input.email,

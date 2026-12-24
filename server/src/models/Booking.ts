@@ -7,6 +7,10 @@ export type BookingStatus = (typeof BOOKING_STATUSES)[number]
 export const LOCALES = ['uk', 'en', 'it'] as const
 export type Locale = (typeof LOCALES)[number]
 
+/* What the client wants to talk about at a consultation; general = "I would like advice" */
+export const TOPICS = ['general', 'skincare', 'pmu', 'microneedling', 'acne', 'body', 'removal'] as const
+export type Topic = (typeof TOPICS)[number]
+
 const auditEntrySchema = new Schema(
   {
     at: { type: Date, required: true },
@@ -43,6 +47,8 @@ const bookingSchema = new Schema(
   {
     serviceId: { type: Schema.Types.ObjectId, ref: 'Service', required: true },
     serviceNameSnapshot: { type: String, required: true },
+    /* Only for consultations */
+    topic: { type: String, enum: [...TOPICS, null], default: null },
     clientName: { type: String, required: true },
     phone: { type: String, required: true },
     email: { type: String, required: true },

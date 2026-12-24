@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { test, expect, openSite, mockBookingApi, BOOKING_API, SLOTS } from './fixtures'
+import { test, expect, openSite, mockBookingApi, BOOKING_API, CONSULTATION_ID, SLOTS } from './fixtures'
 
 /* Поведінка: мова, форма запису, сторінка Privacy, автозміна в «Результатах» */
 
@@ -26,101 +26,109 @@ test('перемикач мови змінює тексти й запам’ят
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
-test.describe('форма запису', () => {
-  test('невірний телефон не проходить валідацію браузера', async ({ page }) => {
-    await openSite(page, 'uk')
-    const phone = page.locator('#booking-phone')
-    const valid = () => phone.evaluate((el: HTMLInputElement) => el.checkValidity())
-    await phone.fill('abc')
-    expect(await valid()).toBe(false)
-    await phone.fill('+39 392 114 5460')
-    expect(await valid()).toBe(true)
+const TOPIC_VALUES = ['general', 'skincare', 'pmu', 'microneedling', 'acne', 'body', 'removal']
+
+test.describe('форма запиту на консультацію', () => {
+  test('сім тем, за замовчуванням «хочу пораду»', async ({ page }) => {
+    await openSite(page, 'it')
+    const select = page.locator('#booking-topic')
+    await expect(select).toHaveValue('general')
+    expect(await select.locator('option').evaluateAll((els) => els.map((el) => (el as HTMLOptionElement).value))).toEqual(TOPIC_VALUES)
+    await expect(page.locator('#booking-topic-hint')).toContainText('Vorrei un consiglio')
   })
 
-  test('email обов’язковий і перевіряється браузером', async ({ page }) => {
-    await openSite(page, 'uk')
-    const email = page.locator('#booking-email')
-    await expect(email).toHaveAttribute('type', 'email')
-    await expect(email).toHaveAttribute('required', '')
-    const valid = () => email.evaluate((el: HTMLInputElement) => el.checkValidity())
-    for (const bad of ['', 'abc', 'anna@', '@example.com']) {
-      await email.fill(bad)
-      expect(await valid(), `«${bad}» не має проходити`).toBe(false)
-    }
-    await email.fill('anna@example.com')
-    expect(await valid()).toBe(true)
-  })
-
-  test('послуга і згода обов’язкові', async ({ page }) => {
-    await openSite(page, 'uk')
-    await expect(page.locator('#booking-service')).toHaveAttribute('required', '')
-    await expect(page.locator('#booking-consent')).toHaveAttribute('required', '')
-    await expect(page.locator('.form-consent a')).toHaveAttribute('href', '#privacy')
-  })
-
-  test('без дня й часу форма просить їх обрати і нічого не надсилає', async ({ page }) => {
+  test('порожня форма показує помилки текстом, фокус на першій, нічого не надсилає', async ({ page }) => {
     const api = await mockBookingApi(page)
-    await openSite(page, 'uk')
-    await fillContact(page)
-    await page.locator('#booking-service').selectOption('0')
+    await openSite(page, 'it')
     await page.locator('button[type="submit"]').click()
-    await expect(page.locator('.form-status')).toHaveClass(/is-error/)
     await expect(page.locator('#booking-date')).toBeFocused()
+    await expect(page.locator('#booking-slot-error')).toHaveText('Scegli un giorno e un orario.')
+    await expect(page.locator('#booking-email-error')).toHaveText('Inserisci un indirizzo email valido.')
+    await expect(page.locator('#booking-email')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#booking-consent-error')).toBeVisible()
     expect(api.posted).toEqual([])
   })
 
-  test('заявка з вільним часом іде в API, форма дякує й очищається', async ({ page }) => {
+  test('невірний телефон і email не проходять', async ({ page }) => {
+    const api = await mockBookingApi(page)
+    await openSite(page, 'en')
+    await fillContact(page)
+    await pickSlot(page, '10:00')
+    await page.locator('#booking-phone').fill('abc')
+    await page.locator('button[type="submit"]').click()
+    await expect(page.locator('#booking-phone')).toBeFocused()
+    await page.locator('#booking-phone').fill('+39 392 114 5460')
+    await page.locator('#booking-email').fill('anna@')
+    await page.locator('button[type="submit"]').click()
+    await expect(page.locator('#booking-email')).toBeFocused()
+    expect(api.posted).toEqual([])
+  })
+
+  test('запит з темою йде в API, форма дякує, показує резюме й очищається', async ({ page }) => {
     const api = await mockBookingApi(page)
     await openSite(page, 'it')
     await fillContact(page)
-    await page.locator('#booking-service').selectOption('2')
-    const day = await pickFirstDay(page)
-    await page.locator('#booking-time').selectOption('10:30')
+    await page.locator('#booking-topic').selectOption('microneedling')
+    const day = await pickSlot(page, '10:30')
+    await expect(page.locator('.form-summary')).toContainText('Consulenza · Microneedling ·')
     await page.locator('button[type="submit"]').click()
-    await expect(page.locator('.form-status')).not.toHaveClass(/is-error/)
-    await expect(page.locator('.form-status')).not.toBeEmpty()
+    await expect(page.locator('.form-status')).toContainText('Non hai prenotato alcun trattamento.')
+    await expect(page.locator('.form-status')).toContainText('· 10:30')
     expect(api.posted).toEqual([{
-      serviceId: `${'a'.repeat(23)}2`, date: day, time: '10:30',
+      serviceId: CONSULTATION_ID, topic: 'microneedling', date: day, time: '10:30',
       clientName: 'Тест', phone: '+39 392 114 5460', email: 'anna@example.com', comment: '',
       locale: 'it', consent: true, website: '',
     }])
     await expect(page.locator('#booking-name')).toHaveValue('')
-    await expect(page.locator('#booking-service')).toHaveValue('')
+    await expect(page.locator('#booking-topic')).toHaveValue('general')
     await expect(page.locator('#booking-consent')).not.toBeChecked()
   })
 
-  test('якщо час щойно зайняли (409), форма каже про це й скидає час', async ({ page }) => {
+  test('409: тема, день і контакти лишаються, скидається тільки час', async ({ page }) => {
     await mockBookingApi(page, { bookingStatus: 409 })
     await openSite(page, 'en')
     await fillContact(page)
-    await page.locator('#booking-service').selectOption('1')
-    await pickFirstDay(page)
-    await page.locator('#booking-time').selectOption('10:00')
+    await page.locator('#booking-topic').selectOption('pmu')
+    await pickSlot(page, '10:00')
     await page.locator('button[type="submit"]').click()
-    await expect(page.locator('.form-status')).toHaveClass(/is-error/)
-    await expect(page.locator('.form-status')).toContainText('just booked')
+    await expect(page.locator('.form-status')).toContainText('no longer available')
     await expect(page.locator('#booking-time')).toHaveValue('')
+    await expect(page.locator('#booking-topic')).toHaveValue('pmu')
+    await expect(page.locator('.date-clear')).toHaveCount(1)
+    await expect(page.locator('#booking-name')).toHaveValue('Тест')
   })
 
-  test('якщо заявка не дійшла, форма показує помилку, а не «Дякуємо!»', async ({ page }) => {
+  test('збій надсилання: дані не стираються, є WhatsApp', async ({ page }) => {
     await mockBookingApi(page, { bookingStatus: 500 })
     await openSite(page, 'uk')
     await fillContact(page)
-    await page.locator('#booking-service').selectOption('0')
-    await pickFirstDay(page)
-    await page.locator('#booking-time').selectOption('11:00')
+    await pickSlot(page, '11:00')
     await page.locator('button[type="submit"]').click()
     await expect(page.locator('.form-status')).toHaveClass(/is-error/)
-    await expect(page.locator('.form-status')).not.toBeEmpty()
+    await expect(page.locator('.form-status a')).toHaveAttribute('href', /wa\.me\/393921145460\?text=/)
+    await expect(page.locator('#booking-name')).toHaveValue('Тест')
   })
 
-  test('якщо API недоступний, календар каже, що не вдалося завантажити час', async ({ page }) => {
+  test('API недоступний: пояснення, «Riprova» і WhatsApp', async ({ page }) => {
     /* No mock: the fixture aborts every request to the API */
-    await openSite(page, 'uk')
-    await page.locator('#booking-service').selectOption('0')
+    await openSite(page, 'it')
     await page.locator('#booking-date').click()
-    await expect(page.locator('.date-note')).toHaveClass(/is-error/)
+    await expect(page.locator('.date-note')).toHaveText('Non riesco a mostrarti gli orari. Riprova o scrivimi su WhatsApp.')
+    await expect(page.locator('.date-fallback button')).toHaveText('Riprova')
+    await expect(page.locator('.date-fallback a')).toHaveAttribute('href', /text=Ciao%20Irina%2C%20non%20riesco/)
     await expect(page.locator('.rdp-day:not(.rdp-disabled)')).toHaveCount(0)
+  })
+
+  test('зміна мови не губить введене', async ({ page }) => {
+    await mockBookingApi(page)
+    await openSite(page, 'it')
+    await fillContact(page)
+    await page.locator('#booking-topic').selectOption('body')
+    await pickSlot(page, '10:30')
+    await page.locator('.lang-switch button[lang="en"]').click()
+    await expect(page.locator('#booking-name')).toHaveValue('Тест')
+    await expect(page.locator('#booking-time')).toHaveValue('10:30')
+    await expect(page.locator('#booking-topic')).toHaveValue('body')
   })
 
   test('до відкриття календаря сайт не звертається до API', async ({ page }) => {
@@ -128,18 +136,29 @@ test.describe('форма запису', () => {
     page.on('request', (r) => { if (r.url().startsWith(BOOKING_API)) calls.push(r.url()) })
     await mockBookingApi(page)
     await openSite(page, 'uk')
-    await page.locator('#booking-service').selectOption('0')
+    await page.locator('#booking-topic').selectOption('pmu')
     await page.waitForTimeout(300)
     expect(calls).toEqual([])
   })
 
-  test('вибір послуги у футері підставляє її у форму', async ({ page }) => {
+  test('кожна послуга у футері підставляє свою тему', async ({ page }) => {
     await openSite(page, 'uk')
-    const link = page.locator('.footer-services a').nth(1)
-    const title = (await link.textContent())!.trim()
-    await link.click()
-    await expect(page.locator('#booking-service')).toHaveValue('1')
-    await expect(page.locator('#booking-service option:checked')).toHaveText(title)
+    const links = page.locator('.footer-services a')
+    await expect(links).toHaveCount(6)
+    for (const link of await links.all()) {
+      const title = (await link.textContent())!.trim()
+      await link.click()
+      await expect(page.locator('#booking-topic option:checked')).toHaveText(title)
+    }
+  })
+
+  test('кнопка в «Послугах» веде до форми з темою', async ({ page }) => {
+    await openSite(page, 'it')
+    /* focus + Enter: moving the mouse over the list would switch the open item (see CLAUDE.md) */
+    const row = page.locator('.results-list li').filter({ hasText: 'Cura del viso' })
+    await row.locator('.results-item').focus()
+    await row.locator('.results-book').press('Enter')
+    await expect(page.locator('#booking-topic')).toHaveValue('skincare')
   })
 
   test('поле-пастка для ботів сховане від людей', async ({ page }) => {
@@ -152,12 +171,32 @@ test.describe('форма запису', () => {
   })
 })
 
-test.describe('форма запису: дата й час', () => {
-  test('дата вимкнена, доки не обрано послугу', async ({ page }) => {
+test.describe('перший екран', () => {
+  for (const [width, height] of [[360, 740], [390, 844]] as const) {
+    test(`${width}×${height}: місто й основна кнопка видимі без прокрутки`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      for (const lang of ['it', 'uk', 'en'] as const) {
+        await openSite(page, lang)
+        for (const selector of ['.hero-overline', '.hero-actions .pill-primary']) {
+          const box = (await page.locator(selector).boundingBox())!
+          expect(box.y + box.height, `${lang} ${selector}`).toBeLessThanOrEqual(height)
+        }
+      }
+    })
+  }
+
+  test('немає зірок оцінки й обіцянки повернення коштів', async ({ page }) => {
+    await openSite(page, 'it')
+    await expect(page.locator('main')).not.toContainText('★')
+    await expect(page.locator('main')).not.toContainText('rimborso')
+  })
+})
+
+test.describe('форма: день і час', () => {
+  test('час вимкнений, доки не обрано день', async ({ page }) => {
     await openSite(page, 'uk')
-    await expect(page.locator('#booking-date')).toBeDisabled()
-    await page.locator('#booking-service').selectOption('0')
     await expect(page.locator('#booking-date')).toBeEnabled()
+    await expect(page.locator('#booking-time')).toBeDisabled()
   })
 
   test('календар: доступні лише дні з вільним часом, тиждень з понеділка', async ({ page }) => {
@@ -166,8 +205,6 @@ test.describe('форма запису: дата й час', () => {
     const closed = `${in3.getFullYear()}-${String(in3.getMonth() + 1).padStart(2, '0')}-${String(in3.getDate()).padStart(2, '0')}`
     await mockBookingApi(page, { closedDates: [closed] })
     await openSite(page, 'uk')
-    await page.locator('#booking-service').selectOption('0')
-    await expect(page.locator('#booking-time'), 'time is disabled until a date is picked').toBeDisabled()
     await page.locator('#booking-date').click()
     await expect(page.locator('.date-popover .rdp-root')).toBeVisible()
     await expect(page.locator('.rdp-day:not(.rdp-disabled)').first()).toBeVisible()
@@ -190,7 +227,6 @@ test.describe('форма запису: дата й час', () => {
   test('вибір дня й часу, Escape і кнопка «прибрати дату»', async ({ page }) => {
     await mockBookingApi(page)
     await openSite(page, 'en')
-    await page.locator('#booking-service').selectOption('0')
     const trigger = page.locator('#booking-date')
     const placeholder = (await trigger.textContent())!.trim()
 
@@ -212,21 +248,17 @@ test.describe('форма запису: дата й час', () => {
     await expect(page.locator('#booking-time')).toBeDisabled()
   })
 
-  test('інша послуга скидає вибрані день і час', async ({ page }) => {
+  test('інша тема не скидає день і час', async ({ page }) => {
     await mockBookingApi(page)
     await openSite(page, 'uk')
-    await page.locator('#booking-service').selectOption('0')
-    await pickFirstDay(page)
-    await page.locator('#booking-time').selectOption('10:00')
-    await page.locator('#booking-service').selectOption('3')
-    await expect(page.locator('.date-clear')).toHaveCount(0)
-    await expect(page.locator('#booking-time')).toBeDisabled()
+    await pickSlot(page, '10:00')
+    await page.locator('#booking-topic').selectOption('removal')
+    await expect(page.locator('#booking-time')).toHaveValue('10:00')
   })
 
   test('відкритий календар не виходить за межі екрана', async ({ page }) => {
     await mockBookingApi(page)
     await openSite(page, 'it')
-    await page.locator('#booking-service').selectOption('0')
     await page.locator('#booking-date').click()
     await expect(page.locator('.date-popover .rdp-root')).toBeVisible()
     const box = (await page.locator('.date-popover').boundingBox())!
@@ -236,7 +268,7 @@ test.describe('форма запису: дата й час', () => {
   })
 })
 
-/* Name, phone, email and the consent box: everything a valid request needs apart from service and slot */
+/* Name, phone, email and the consent box: everything a valid request needs apart from the slot */
 async function fillContact(page: Page) {
   await page.locator('#booking-name').fill('Тест')
   await page.locator('#booking-phone').fill('+39 392 114 5460')
@@ -250,6 +282,12 @@ async function pickFirstDay(page: Page) {
   const cell = page.locator('.rdp-day:not(.rdp-disabled)').first()
   const day = (await cell.getAttribute('data-day'))!
   await cell.locator('.rdp-day_button').click()
+  return day
+}
+
+async function pickSlot(page: Page, time: string) {
+  const day = await pickFirstDay(page)
+  await page.locator('#booking-time').selectOption(time)
   return day
 }
 

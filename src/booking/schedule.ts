@@ -16,3 +16,9 @@ export const toDateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1
 export const toMonthKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
 
 export const addDays = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days)
+
+const DATE_LOCALES = { uk: 'uk-UA', en: 'en-GB', it: 'it-IT' } as const
+
+/* "mercoledì 16 dicembre" in the site language */
+export const formatDay = (d: Date, lang: keyof typeof DATE_LOCALES) =>
+  new Intl.DateTimeFormat(DATE_LOCALES[lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(d)

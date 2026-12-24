@@ -78,7 +78,7 @@ export default function Header() {
       </nav>
       <div className="header-tools">
         <LanguageSwitcher />
-        <a className="pill pill-primary header-cta" href="#contact">
+        <a className="pill pill-primary header-cta" href="#booking">
           {t.nav.book}<span className="pill-arrow" aria-hidden="true">→</span>
         </a>
         <button
