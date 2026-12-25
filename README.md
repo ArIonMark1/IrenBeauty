@@ -95,7 +95,7 @@ Compress new photos to about 1200px wide before adding them.
 
 ### The form on the site
 
-The form talks to the booking API (`src/booking/api.ts`). Its address comes from `VITE_BOOKING_API` at build time: `.env.development` points `npm run dev` at `http://localhost:3000` (`npm run dev:memory` in `server/`). The GitHub Pages build has no address yet, so there the calendar says free times could not be loaded and a submit shows an error, until the API is deployed and the variable is set in the deploy workflow.
+The form talks to the booking API (`src/booking/api.ts`). Its address comes from `VITE_BOOKING_API` at build time: `.env.development` points `npm run dev` at `http://localhost:3000` (`npm run dev:memory` in `server/`). The published site gets the address from the repository variable `VITE_BOOKING_API` (Settings > Secrets and variables > Actions), which the deploy workflow passes to the build. The API runs on Render (`https://irenbeauty-api.onrender.com`, free instance: it sleeps when idle and the first request can fail while it wakes up).
 
 - `src/booking/BookingProvider.tsx` keeps the selected service (an index into `services.items`). `SERVICE_KEYS` in `api.ts` maps that index to the API's service `key`, in the same order as `server/src/booking/serviceSeed.ts`.
 - Service, date, time and the consent checkbox are required. The date button stays disabled until a service is chosen, because free times depend on its length. A date picked for one service is dropped when the service changes.
@@ -143,7 +143,7 @@ Before go-live the Telegram bot, the Google consent and the Resend account must 
 
 ## TODO
 
-1. **Booking:** finish the remaining phases of the booking API (`server/`: 24-hour reminder, deployment) and deploy it, then set `VITE_BOOKING_API` for the GitHub Pages build. Until then the form on the published site cannot load free times.
+1. **Booking:** the API is deployed; still to do are the 24-hour reminder, a paid always-on instance before real clients, and a Reply-To address for client emails.
    - **Handover:** move the Telegram bot, the Google Cloud project and consent and the Resend account to the artist (see `server/README.md`).
    - **Domain:** the artist has none yet, so clients cannot receive emails (Resend's test sender reaches only the account owner). Buy a domain and verify it in Resend (SPF and DKIM).
    - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking or when a request expires after 30 minutes; decide whether to add them.

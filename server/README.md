@@ -14,7 +14,7 @@ Stack: Node.js ≥ 22.12, TypeScript, Express 5, Mongoose 9 (MongoDB Atlas), Zod
 | 4 | Client emails (received, confirmed + `.ics`, rejected, rescheduled) in the client's language | done |
 | 5 | Telegram reminder 24 h before a confirmed visit (`reminderSentAt`) | todo |
 | 6 | Site form: service-aware calendar from the API, required date and time, consent checkbox, Privacy texts | done |
-| 7 | Deployment (Atlas, Render or Railway, Telegram webhook) and a full test booking | todo |
+| 7 | Deployment (Atlas, Render or Railway, Telegram webhook) and a full test booking | deployed 2026-12-25, test booking pending |
 
 ## Commands
 
