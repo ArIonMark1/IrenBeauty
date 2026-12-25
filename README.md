@@ -144,9 +144,8 @@ Before go-live the Telegram bot, the Google consent and the Resend account must 
 ## TODO
 
 1. **Booking:** the API is deployed; still to do are the 24-hour reminder, a paid always-on instance before real clients, and a Reply-To address for client emails.
-   - **Handover:** move the Telegram bot, the Google Cloud project and consent and the Resend account to the artist (see `server/README.md`).
-   - **Domain:** the artist has none yet, so clients cannot receive emails (Resend's test sender reaches only the account owner). Buy a domain and verify it in Resend (SPF and DKIM).
-   - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking or when a request expires after 30 minutes; decide whether to add them.
+   - **Live check:** assign a procedure to a request in Telegram, then cancel it and see that the calendar event disappears.
+   - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking; decide whether to add one.
 2. **Before publishing:** the artist has to confirm the consultation price and length, treatment durations, consent for the case photos, review excerpts and names, and the portraits on the Beauty Study Space certificate, reel titles and the Italian texts.
 3. **Case photos:** the removal photo shows the skin right after a session, and the microneedling collage has different light in its two halves. Replace them if better ones exist.
 4. **Safari** has not been tested.
