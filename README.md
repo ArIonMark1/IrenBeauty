@@ -2,7 +2,7 @@
 
 One-page landing site for Iryna, a beauty specialist in Portogruaro, Italy. It presents permanent makeup, skin care, microneedling and makeup services, and lets visitors book a consultation. The site is available in three languages: Ukrainian (`uk`), English (`en`) and Italian (`it`).
 
-Live site: https://arionmark1.github.io/IrenBeauty/
+Live site: https://irenbeauty.it/
 
 ## Stack
 
@@ -20,7 +20,7 @@ npm install        # install dependencies
 npm run dev        # dev server at http://localhost:5173
 npm run build      # type check (tsc -b) + production build into dist/
 npm run lint       # ESLint
-npm run preview    # serve the built dist/ (under /IrenBeauty/, like GitHub Pages)
+npm run preview    # serve the built dist/
 npm test           # Playwright tests: layout, behaviour, performance
 npm run test:perf  # performance tests only
 ```
@@ -31,7 +31,7 @@ Automated tests live in `tests/` (Playwright, Chromium). They run against the pr
 
 Every push to `main` builds the site and publishes it to GitHub Pages through `.github/workflows/deploy.yml`.
 
-- The production build uses `base: '/IrenBeauty/'` (see `vite.config.ts`), so import assets through Vite instead of using absolute `/...` paths.
+- The custom domain `irenbeauty.it` is set in the repository under Settings > Pages; with an Actions deployment no `CNAME` file is needed. The site is served from the domain root, so `vite.config.ts` keeps the default `base`. Import assets through Vite.
 - If a run fails with "No artifacts named github-pages were found" right after a successful upload, it is a transient GitHub issue. Use **Re-run jobs** on the run page.
 - Pushing to `main` does **not** deploy the booking API (`server/`); it runs on its own host. See [Booking](#booking).
 

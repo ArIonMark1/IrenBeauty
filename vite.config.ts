@@ -4,10 +4,8 @@ import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
-export default defineConfig(({ command, isPreview }) => ({
-  // GitHub Pages віддає сайт з https://arionmark1.github.io/IrenBeauty/, тому збірка йде з цим префіксом.
-  // Dev-сервер лишається на корені (http://localhost:5173/), а preview віддає збірку з тим самим префіксом.
-  base: command === 'build' || isPreview ? '/IrenBeauty/' : '/',
+// The site is served from the root of https://irenbeauty.it, so `base` stays at its default "/".
+export default defineConfig({
   devtools: {
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
@@ -17,4 +15,4 @@ export default defineConfig(({ command, isPreview }) => ({
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
   ],
-}))
+})

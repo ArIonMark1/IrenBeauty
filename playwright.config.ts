@@ -3,10 +3,9 @@ import { defineConfig, devices } from '@playwright/test'
 /*
   Тести ганяються проти production-збірки (npm run build + vite preview), а не dev-сервера:
   саме її бачать відвідувачі, і лише на ній мають сенс розміри бандла та метрики швидкодії.
-  Збірка йде з base '/IrenBeauty/', тому baseURL закінчується цим префіксом.
 */
 const PORT = 4173
-const BASE = `http://localhost:${PORT}/IrenBeauty/`
+const BASE = `http://localhost:${PORT}/`
 
 export default defineConfig({
   testDir: './tests',
