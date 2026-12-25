@@ -24,7 +24,9 @@ export default function Needs() {
           <details key={i} name="needs" open={i === 0}>
             <summary>{item.question}</summary>
             <div className="qa-body">
-              <p>{item.answer}</p>
+              {item.answer.includes('\n')
+                ? <ol>{item.answer.split('\n').map((step, j) => <li key={j}>{step}</li>)}</ol>
+                : <p>{item.answer}</p>}
               <a className="qa-link" href="#services" onClick={(e) => { e.preventDefault(); goToService(TARGETS[i]) }}>
                 {n.discover} · {title(TARGETS[i])}<span className="pill-arrow" aria-hidden="true">→</span>
               </a>

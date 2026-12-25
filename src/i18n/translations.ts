@@ -32,6 +32,7 @@ export interface Dict {
     overline: string; titleLead: string; title: string; text: string; cta: string; ctaSecondary: string; note: string; how: string
     photoAlt: string; badge: string; badgeNote: string
   }
+  /* An answer with \n is shown as numbered steps, one per line */
   needs: { title: string; titleEm: string; lead: string; discover: string; items: Question[] }
   /* Послуги: список у блоці «Послуги», у формі запису та у футері; motto — вислів у футері (\n = новий рядок) */
   services: {
@@ -102,9 +103,9 @@ const uk: Dict = {
   slider: { prev: 'Попередній слайд', next: 'Наступний слайд', goTo: 'Перейти до слайду {n}', slideOf: '{n} з {total}', carousel: 'слайдшоу' },
   hero: {
     overline: 'Догляд за обличчям і перманентний макіяж',
-    titleLead: 'Свіжіший вигляд.',
-    title: 'Це все ще Ви.',
-    text: 'Я Ірина. Хочете більше сяяння шкіри чи виразніші брови? Разом оберемо, як підкреслити ваше обличчя.',
+    titleLead: 'Доглянута зовнішність –',
+    title: 'це просто.',
+    text: 'Я Ірина. Якщо ви хочете доглянуту шкіру і підкреслити красу вашого обличчя, давайте разом розберемо, як цього досягнути.',
     cta: 'Запит на консультацію',
     ctaSecondary: 'Написати у WhatsApp',
     note: 'Чи робити процедуру, ви вирішите після консультації.',
@@ -114,12 +115,12 @@ const uk: Dict = {
     badgeNote: 'IrenBeauty · Portogruaro',
   },
   needs: {
-    title: 'З чого хочете',
-    titleEm: 'почати?',
-    lead: 'Почніть із того, що помічаєте в дзеркалі.',
+    title: 'З чого розпочати',
+    titleEm: 'догляд?',
+    lead: 'Почніть із того, що помічаєте в дзеркалі. Задайте собі питання: «А що я хочу змінити?»',
     discover: 'Докладніше',
     items: [
-      { question: 'Як додати обличчю сяяння?', answer: 'Якщо обличчя здається тьмяним, переглянемо ваш щоденний догляд і подумаємо про зволожувальну процедуру, щоб повернути шкірі сяяння.' },
+      { question: 'Який мій підхід?', answer: 'Визначаємо тип шкіри, стан на даному етапі та її актуальні проблеми.\nПідбираємо домашній догляд згідно з типом шкіри (бонусна послуга першої консультації).\nВизначаємо комплекс процедур відповідно до вашого запиту.' },
       { question: 'Як змінюється догляд за шкірою з віком?', answer: 'Якщо шкіра стягнута або макіяж підкреслює тонкі лінії, разом переглянемо очищення та зволоження.' },
       { question: 'Як повернути бровам форму?', answer: 'Подивимося на дугу та менш густі ділянки. Порівняємо форму й колір, перш ніж вирішувати, чи підходить вам перманентний макіяж.' },
       { question: 'Що можна зробити з плямами?', answer: 'Можемо переглянути ваш косметичний догляд. Якщо пляма нова або змінюється, спершу порадьтеся з дерматологом.' },
@@ -340,9 +341,9 @@ const en: Dict = {
   slider: { prev: 'Previous slide', next: 'Next slide', goTo: 'Go to slide {n}', slideOf: '{n} of {total}', carousel: 'carousel' },
   hero: {
     overline: 'Facial treatments and permanent makeup',
-    titleLead: 'A fresher face.',
-    title: 'Still you.',
-    text: 'I’m Irina. Would you like brighter skin or more defined brows? Together we choose how to bring out the best in your face.',
+    titleLead: 'Looking your best',
+    title: 'is simple.',
+    text: 'I’m Irina. If you want well-cared-for skin and to bring out the beauty of your face, let’s work out together how to get there.',
     cta: 'Request a consultation',
     ctaSecondary: 'Message on WhatsApp',
     note: 'You decide about a treatment after the consultation.',
@@ -352,12 +353,12 @@ const en: Dict = {
     badgeNote: 'IrenBeauty · Portogruaro',
   },
   needs: {
-    title: 'Where would you like',
-    titleEm: 'to start?',
-    lead: 'Start from what you notice in the mirror.',
+    title: 'Where to start',
+    titleEm: 'with your care?',
+    lead: 'Start from what you notice in the mirror. Ask yourself: “What would I like to change?”',
     discover: 'Discover',
     items: [
-      { question: 'How can I bring more light to my face?', answer: 'If your face looks dull, we go through your routine and consider a hydrating treatment to give your skin its glow.' },
+      { question: 'What is my approach?', answer: 'We identify your skin type, its current condition and the problems it has now.\nWe choose a home care routine for your skin type (a bonus service of the first consultation).\nWe put together a set of treatments to match your request.' },
       { question: 'How does skin care change with age?', answer: 'If your skin feels tight or makeup brings out fine lines, we review your cleansing and hydration together.' },
       { question: 'How can I give my brows their shape back?', answer: 'We look at the arch and the thinner spots. We compare shape and colour before deciding whether permanent makeup is for you.' },
       { question: 'What can I do about dark spots?', answer: 'We can review your cosmetic routine. If a spot is new or changing, ask a dermatologist first.' },
@@ -578,9 +579,9 @@ const it: Dict = {
   slider: { prev: 'Slide precedente', next: 'Slide successiva', goTo: 'Vai alla slide {n}', slideOf: '{n} di {total}', carousel: 'carosello' },
   hero: {
     overline: 'Trattamenti viso e trucco permanente',
-    titleLead: 'Un viso più fresco.',
-    title: 'Sempre tu.',
-    text: 'Sono Irina. Desideri una pelle più luminosa o sopracciglia più definite? Scegliamo insieme come valorizzare il tuo viso.',
+    titleLead: 'Un aspetto curato',
+    title: 'è semplice.',
+    text: 'Sono Irina. Se desideri una pelle curata e vuoi valorizzare la bellezza del tuo viso, vediamo insieme come arrivarci.',
     cta: 'Richiedi una consulenza',
     ctaSecondary: 'Scrivi su WhatsApp',
     note: 'Deciderai dopo la consulenza se fare un trattamento.',
@@ -590,12 +591,12 @@ const it: Dict = {
     badgeNote: 'IrenBeauty · Portogruaro',
   },
   needs: {
-    title: 'Da dove vuoi',
-    titleEm: 'iniziare?',
-    lead: 'Parti da ciò che noti allo specchio.',
+    title: 'Da dove iniziare',
+    titleEm: 'a prenderti cura di te?',
+    lead: 'Parti da ciò che noti allo specchio. Chiediti: «Che cosa vorrei cambiare?»',
     discover: 'Scopri',
     items: [
-      { question: 'Come posso dare più luce al viso?', answer: 'Se il viso ti sembra spento, rivediamo la tua routine e valutiamo un trattamento idratante per dare luminosità alla pelle.' },
+      { question: 'Qual è il mio approccio?', answer: 'Individuiamo il tipo di pelle, le sue condizioni attuali e i problemi del momento.\nScegliamo la cura da fare a casa in base al tipo di pelle (un servizio bonus della prima consulenza).\nDefiniamo un ciclo di trattamenti in base alla tua richiesta.' },
       { question: 'Come cambia la cura della pelle con l’età?', answer: 'Se senti la pelle tirare o il trucco evidenzia le linee sottili, rivediamo insieme detersione e idratazione.' },
       { question: 'Come ridare forma alle sopracciglia?', answer: 'Osserviamo l’arcata e i punti meno folti. Confrontiamo forma e colore prima di decidere se il trucco permanente fa per te.' },
       { question: 'Cosa posso fare per le macchie?', answer: 'Possiamo rivedere la tua routine cosmetica. Per una macchia nuova o che cambia, chiedi prima un parere al dermatologo.' },
