@@ -115,13 +115,10 @@ describe('confirm', () => {
     expect(cal.events.size).toBe(1)
   })
 
-  it('removes the event again if the hold had run out underneath', async () => {
+  it('removes the event again if part of the time is no longer held', async () => {
     const id = await pending()
-    /* Another booking took over the expired chunks between the check and the commit */
-    await SlotLock.updateMany({ bookingId: id }, { $set: { expiresAt: new Date(Date.now() - 1000) } })
-    await Booking.updateOne({ _id: id }, { $set: { holdExpiresAt: new Date(Date.now() + 60_000) } })
     await SlotLock.deleteOne({ bookingId: id })
-    expect(await reason(confirmBooking(id))).toBe('expired')
+    expect(await reason(confirmBooking(id))).toBe('slot_taken')
     expect(cal.events.size).toBe(0)
   })
 })

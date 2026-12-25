@@ -32,7 +32,7 @@ const server = app.listen(env.PORT, () => {
   const port = new URL(replSet.getUri()).port
   console.log(`\nMongoDB for Compass (database irenbeauty-dev, gone when this process stops):\n  mongodb://127.0.0.1:${port}/irenbeauty-dev?directConnection=true\n`)
 })
-const jobs = startJobs(telegram?.notifier ?? null)
+const jobs = startJobs()
 if (telegram) void telegram.bot.start({ drop_pending_updates: true, allowed_updates: ['message', 'callback_query'] })
 
 async function shutdown() {

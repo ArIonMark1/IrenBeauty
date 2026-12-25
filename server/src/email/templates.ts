@@ -5,7 +5,7 @@ import { TIMEZONE } from '../config/schedule.js'
 
 /*
   Client emails in the client's language (spec §9): received, confirmed (+ .ics), rejected,
-  rescheduled (+ .ics). Plain inline-styled HTML plus a text version for clients that block HTML.
+  rescheduled (+ .ics), procedure (+ .ics, a treatment was assigned). Plain inline-styled HTML plus a text version for clients that block HTML.
 */
 export type EmailData = {
   kind: EmailKind
@@ -34,6 +34,8 @@ type Texts = {
   duration: string
   minutes: string
   calendarNote: string
+  /* Used instead of the consultation wording when the visit is a treatment */
+  treatment: { confirmed: string; rescheduled: string; calendarNote: string }
   changeNote: string
   rejectedAction: string
   contacts: string
@@ -49,6 +51,7 @@ const TEXTS: Record<Locale, Texts> = {
       confirmed: 'Зустріч підтверджено: {service}, {date}',
       rejected: 'Вибраний час недоступний',
       rescheduled: 'Час зустрічі змінено: {service}, {date}',
+      procedure: 'Запис на процедуру: {service}, {date}',
     },
     hello: 'Вітаємо, {name}!',
     lead: {
@@ -56,6 +59,7 @@ const TEXTS: Record<Locale, Texts> = {
       confirmed: 'Вашу консультацію підтверджено: {day} о {time}.',
       rejected: 'Не можу підтвердити цей час. Напишіть мені, щоб знайти іншу дату.',
       rescheduled: 'Я перенесла вашу консультацію. Новий час нижче, його підтверджено.',
+      procedure: 'Я записала вас на процедуру «{service}»: {day} о {time}.',
     },
     status: 'Статус',
     statusPending: 'очікує підтвердження Ірини',
@@ -66,6 +70,11 @@ const TEXTS: Record<Locale, Texts> = {
     duration: 'Тривалість',
     minutes: '{n} хв',
     calendarNote: 'У вкладенні файл для вашого календаря: відкрийте його, щоб додати консультацію.',
+    treatment: {
+      confirmed: 'Вашу процедуру підтверджено: {day} о {time}.',
+      rescheduled: 'Я перенесла вашу процедуру. Новий час нижче, його підтверджено.',
+      calendarNote: 'У вкладенні файл для вашого календаря: відкрийте його, щоб додати процедуру.',
+    },
     changeNote: 'Якщо плани зміняться, напишіть або зателефонуйте мені.',
     rejectedAction: 'Оберіть інший час на сайті або напишіть мені.',
     contacts: 'Мої контакти',
@@ -79,6 +88,7 @@ const TEXTS: Record<Locale, Texts> = {
       confirmed: 'Appointment confirmed: {service}, {date}',
       rejected: 'The time you chose is not available',
       rescheduled: 'Your appointment has moved: {service}, {date}',
+      procedure: 'Treatment booked: {service}, {date}',
     },
     hello: 'Hello {name},',
     lead: {
@@ -86,6 +96,7 @@ const TEXTS: Record<Locale, Texts> = {
       confirmed: 'Your consultation is confirmed for {day} at {time}.',
       rejected: 'I can’t confirm this time. Write to me to find another date.',
       rescheduled: 'I have moved your consultation to the new time below. It is confirmed.',
+      procedure: 'I have booked your treatment, {service}, for {day} at {time}.',
     },
     status: 'Status',
     statusPending: 'waiting for Irina to confirm',
@@ -96,6 +107,11 @@ const TEXTS: Record<Locale, Texts> = {
     duration: 'Duration',
     minutes: '{n} min',
     calendarNote: 'Open the attached file to add the consultation to your calendar.',
+    treatment: {
+      confirmed: 'Your treatment is confirmed for {day} at {time}.',
+      rescheduled: 'I have moved your treatment to the new time below. It is confirmed.',
+      calendarNote: 'Open the attached file to add the treatment to your calendar.',
+    },
     changeNote: 'If your plans change, message or call me.',
     rejectedAction: 'Choose another time on the website or write to me.',
     contacts: 'My contacts',
@@ -109,6 +125,7 @@ const TEXTS: Record<Locale, Texts> = {
       confirmed: 'Appuntamento confermato: {service}, {date}',
       rejected: 'L’orario scelto non è disponibile',
       rescheduled: 'Appuntamento spostato: {service}, {date}',
+      procedure: 'Trattamento prenotato: {service}, {date}',
     },
     hello: 'Ciao {name},',
     lead: {
@@ -116,6 +133,7 @@ const TEXTS: Record<Locale, Texts> = {
       confirmed: 'La tua consulenza è confermata per il {day} alle {time}.',
       rejected: 'Non posso confermare questo orario. Scrivimi per trovare un’altra data.',
       rescheduled: 'Ho spostato la tua consulenza al nuovo orario indicato qui sotto. È confermata.',
+      procedure: 'Ho prenotato il tuo trattamento, {service}, per il {day} alle {time}.',
     },
     status: 'Stato',
     statusPending: 'in attesa di conferma di Irina',
@@ -126,6 +144,11 @@ const TEXTS: Record<Locale, Texts> = {
     duration: 'Durata',
     minutes: '{n} min',
     calendarNote: 'Apri il file allegato per aggiungere la consulenza al tuo calendario.',
+    treatment: {
+      confirmed: 'Il tuo trattamento è confermato per il {day} alle {time}.',
+      rescheduled: 'Ho spostato il tuo trattamento al nuovo orario indicato qui sotto. È confermato.',
+      calendarNote: 'Apri il file allegato per aggiungere il trattamento al tuo calendario.',
+    },
     changeNote: 'Se cambi programma, scrivimi o chiamami.',
     rejectedAction: 'Scegli un altro orario sul sito o scrivimi.',
     contacts: 'I miei contatti',
@@ -161,7 +184,11 @@ export function renderEmail(d: EmailData): { subject: string; html: string; text
   const day = DateTime.fromJSDate(d.startsAt, { zone: TIMEZONE })
     .setLocale(LUXON_LOCALE[d.locale])
     .toLocaleString({ day: 'numeric', month: 'long' })
-  const lead = fill(t.lead[d.kind], { day, time })
+  /* Only consultations have a topic */
+  const isTreatment = !d.topic
+  const leadText = isTreatment && (d.kind === 'confirmed' || d.kind === 'rescheduled') ? t.treatment[d.kind] : t.lead[d.kind]
+  const lead = fill(leadText, { day, time, service: d.service })
+  const withVisit = d.kind === 'confirmed' || d.kind === 'rescheduled' || d.kind === 'procedure'
 
   /* Rows of the details table; the rejected email names the time that did not work out */
   const rows: [string, string][] = [
@@ -171,10 +198,10 @@ export function renderEmail(d: EmailData): { subject: string; html: string; text
     [t.time, time],
   ]
   if (d.kind === 'received') rows.push([t.status, t.statusPending])
-  if (d.kind === 'confirmed' || d.kind === 'rescheduled') rows.push([t.duration, fill(t.minutes, { n: String(d.durationMinutes) })])
+  if (withVisit) rows.push([t.duration, fill(t.minutes, { n: String(d.durationMinutes) })])
 
   const notes: string[] = []
-  if (d.kind === 'confirmed' || d.kind === 'rescheduled') notes.push(t.calendarNote, t.changeNote)
+  if (withVisit) notes.push(isTreatment ? t.treatment.calendarNote : t.calendarNote, t.changeNote)
   if (d.kind === 'rejected') notes.push(t.rejectedAction)
 
   const contacts: [string, string, string][] = [

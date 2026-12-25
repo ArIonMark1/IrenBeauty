@@ -102,6 +102,16 @@ describe('client emails', () => {
     expect(icsOf(2)).toContain('SEQUENCE:1')
   })
 
+  it('moving back to an earlier time still tells the client', async () => {
+    const date = upcomingWorkday()
+    const id = await book('10:00', date)
+    for (const time of ['14:00', '10:00', '14:00']) {
+      await rescheduleBooking(id, date, time)
+      await emailsSettled()
+    }
+    expect(mail.subjects.filter((s) => s.startsWith('Appuntamento spostato'))).toHaveLength(3)
+  })
+
   it('a failed email is retried by the job and still sent only once', async () => {
     mail.failing = true
     const id = await book()

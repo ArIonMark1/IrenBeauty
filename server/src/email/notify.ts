@@ -3,13 +3,14 @@ import { Booking, type BookingAttrs, type EmailKind } from '../models/Booking.js
 import { Service } from '../models/Service.js'
 import { SERVICE_TITLES, TOPIC_TITLES } from '../config/studio.js'
 import { logger } from '../logger.js'
+import { PROCEDURE_ASSIGNED } from '../booking/audit.js'
 import { getMailer } from './gateway.js'
 import { renderEmail } from './templates.js'
 import { icsFor } from './ics.js'
 
 /*
   Sending client emails without duplicates (spec §9, §17 "email without duplicates").
-  Each email has a key (kind + the visit start it is about). Before sending, the sender claims the key in
+  Each email has a key (kind + the visit it is about). Before sending, the sender claims the key in
   booking.emails with a conditional update, so a double tap or two servers cannot send it twice; the
   provider's idempotency key covers a retry after a send that timed out but went through.
   A failed email is retried by the background job while it still matches the booking.
@@ -35,8 +36,22 @@ const errMessage = (err: unknown) => (err instanceof Error ? err.message : Strin
 
 /* The key this kind of email would have for the booking as it is now */
 function keyFor(kind: EmailKind, b: BookingLean): string {
-  return kind === 'rejected' ? 'rejected' : `${kind}:${b.startsAt.toISOString()}`
+  const start = b.startsAt.toISOString()
+  switch (kind) {
+    case 'rejected':
+      return 'rejected'
+    /* With the number of the change, so moving back to an earlier time is still announced */
+    case 'rescheduled':
+    case 'procedure':
+      return `${kind}:${revision(b)}:${start}`
+    default:
+      return `${kind}:${start}`
+  }
 }
+
+/* How many times the artist moved the visit or assigned a procedure; also the .ics SEQUENCE */
+const revision = (b: BookingLean) =>
+  b.auditHistory.filter((a) => a.action === 'rescheduled' || a.action === PROCEDURE_ASSIGNED).length
 
 /* An email is worth sending only while the booking is still in the state it describes */
 function stillRelevant(kind: EmailKind, b: BookingLean): boolean {
@@ -44,7 +59,10 @@ function stillRelevant(kind: EmailKind, b: BookingLean): boolean {
     case 'received':
       return b.status === 'pending'
     case 'confirmed':
+      /* After a move or a new procedure the client gets that email instead */
+      return b.status === 'confirmed' && revision(b) === 0
     case 'rescheduled':
+    case 'procedure':
       return b.status === 'confirmed'
     case 'rejected':
       return b.status === 'rejected'
@@ -106,8 +124,7 @@ export async function sendClientEmail(kind: EmailKind, bookingId: Types.ObjectId
       durationMinutes,
       siteUrl: site,
     })
-    const withIcs = kind === 'confirmed' || kind === 'rescheduled'
-    const sequence = b.auditHistory.filter((a) => a.action === 'rescheduled').length
+    const withIcs = kind === 'confirmed' || kind === 'rescheduled' || kind === 'procedure'
 
     try {
       await mailer.send({
@@ -118,7 +135,7 @@ export async function sendClientEmail(kind: EmailKind, bookingId: Types.ObjectId
         attachments: withIcs
           ? [{
               filename: 'irenbeauty.ics',
-              content: icsFor({ bookingId: String(b._id), service: title, startsAt: b.startsAt, endsAt: b.appointmentEndsAt, sequence }),
+              content: icsFor({ bookingId: String(b._id), service: title, startsAt: b.startsAt, endsAt: b.appointmentEndsAt, sequence: revision(b) }),
               contentType: 'text/calendar; charset=utf-8; method=PUBLISH',
             }]
           : undefined,

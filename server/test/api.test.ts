@@ -7,7 +7,6 @@ import { cardText } from '../src/telegram/format.js'
 import { SlotLock } from '../src/models/SlotLock.js'
 import { BlockedPeriod } from '../src/models/BlockedPeriod.js'
 import { createPendingBooking } from '../src/booking/createPending.js'
-import { expirePending } from '../src/booking/expire.js'
 import { SITE_ORIGIN, bookingBody, resetDb, serviceId, startDb, testApp, upcomingSunday, upcomingWorkday } from './helpers.js'
 
 let stop: () => Promise<void>
@@ -87,7 +86,7 @@ describe('POST /api/bookings', () => {
     const booking = await Booking.findById(res.body.bookingId).lean()
     expect(booking).toMatchObject({ status: 'pending', serviceNameSnapshot: 'Перманентний макіяж', locale: 'it', timezone: 'Europe/Rome' })
     expect(booking!.occupiedEndsAt.getTime() - booking!.startsAt.getTime()).toBe(120 * 60_000)
-    expect(booking!.holdExpiresAt!.getTime() - Date.now()).toBeGreaterThan(29 * 60_000)
+    expect(res.body).not.toHaveProperty('holdExpiresAt')
     expect(await SlotLock.countDocuments({ bookingId: booking!._id, status: 'pending' })).toBe(4)
   })
 
@@ -115,30 +114,18 @@ describe('POST /api/bookings', () => {
     }
   })
 
-  it('releases an expired hold so the slot can be booked again', async () => {
+  it('an unanswered request keeps its time however old it is', async () => {
     const pmu = await serviceId('pmu')
     const date = upcomingWorkday()
-    /* A hold created 31 minutes ago has already run out */
     const old = await createPendingBooking(
       { serviceId: pmu, date, time: '10:00', clientName: 'Old', phone: '+39 000 0000', email: 'old@example.com', comment: '', locale: 'uk' },
-      { holdMinutes: 30, now: new Date(Date.now() - 31 * 60_000) },
+      { now: new Date(Date.now() - 20 * 3_600_000) },
     )
-    await request(app).post('/api/bookings').send(bookingBody(pmu, date, '10:00')).expect(201)
-    expect((await Booking.findById(old._id).lean())!.status).toBe('expired')
-    expect(await SlotLock.countDocuments({ bookingId: old._id })).toBe(0)
-  })
-
-  it('expirePending() frees overdue holds', async () => {
-    const pmu = await serviceId('pmu')
-    const old = await createPendingBooking(
-      { serviceId: pmu, date: upcomingWorkday(), time: '12:00', clientName: 'Old', phone: '+39 000 0000', email: 'old@example.com', comment: '', locale: 'en' },
-      { holdMinutes: 30, now: new Date(Date.now() - 45 * 60_000) },
-    )
-    expect(await expirePending()).toHaveLength(1)
-    const b = await Booking.findById(old._id).lean()
-    expect(b!.status).toBe('expired')
-    expect(b!.auditHistory.at(-1)).toMatchObject({ action: 'expired', by: 'system' })
-    expect(await SlotLock.countDocuments({ bookingId: old._id })).toBe(0)
+    const res = await request(app).post('/api/bookings').send(bookingBody(pmu, date, '10:00')).expect(409)
+    expect(res.body.error).toBe('slot_taken')
+    expect((await Booking.findById(old._id).lean())!.status).toBe('pending')
+    const free = await request(app).get('/api/availability').query({ serviceId: pmu, month: date.slice(0, 7) }).expect(200)
+    expect(free.body.days.find((d: { date: string }) => d.date === date).slots).not.toContain('10:00')
   })
 
   it('honeypot: answers 200 and stores nothing', async () => {

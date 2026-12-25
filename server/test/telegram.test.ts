@@ -6,10 +6,9 @@ import { SlotLock } from '../src/models/SlotLock.js'
 import { createApp } from '../src/app.js'
 import { createPendingBooking } from '../src/booking/createPending.js'
 import { ActionError, confirmBooking, rescheduleBooking } from '../src/booking/actions.js'
-import { runExpiry } from '../src/jobs.js'
 import { createTelegram, type TelegramBundle } from '../src/telegram/bot.js'
 import { ACTIONS, decodeCallback, encodeCallback, signingKey } from '../src/telegram/callbackData.js'
-import { SITE_ORIGIN, bookingBody, resetDb, serviceId, startDb, upcomingWorkday } from './helpers.js'
+import { SITE_ORIGIN, bookingBody, pastWorkday, resetDb, serviceId, startDb, upcomingWorkday } from './helpers.js'
 
 const MASTER = 1001
 const STRANGER = 2002
@@ -60,7 +59,7 @@ beforeEach(async () => {
   })
 })
 
-const app = () => createApp({ env: { CLIENT_PUBLIC_URL: SITE_ORIGIN, BOOKING_HOLD_MINUTES: 30 }, bookingRateLimit: { limit: 1000, windowMs: 60_000 }, telegram: tg })
+const app = () => createApp({ env: { CLIENT_PUBLIC_URL: SITE_ORIGIN }, bookingRateLimit: { limit: 1000, windowMs: 60_000 }, telegram: tg })
 
 function callbackUpdate(data: string, chatId = MASTER) {
   return {
@@ -105,7 +104,7 @@ describe('signed callback data', () => {
 })
 
 describe('new booking card', () => {
-  it('sends the card to the master chat with three buttons and stores the message id', async () => {
+  it('sends the card to the master chat with its buttons and stores the message id', async () => {
     const res = await request(app())
       .post('/api/bookings')
       .send(bookingBody(await serviceId('pmu'), upcomingWorkday(), '10:00', { comment: '<b>hi</b> & bye' }))
@@ -119,7 +118,8 @@ describe('new booking card', () => {
     expect(text).toContain('anna@example.com')
     expect(text).toContain('&lt;b&gt;hi&lt;/b&gt; &amp; bye')
     expect(text).toContain('90 хв (+30 хв перерва)')
-    expect(buttons(send).map((b) => b.text)).toEqual(['✅ Підтвердити', '❌ Відхилити', '🕓 Перенести'])
+    expect(text).not.toContain('Слот тримається')
+    expect(buttons(send).map((b) => b.text)).toEqual(['✅ Підтвердити', '❌ Відхилити', '🕓 Перенести', '💆 Змінити процедуру'])
     expect((await Booking.findById(res.body.bookingId).lean())!.telegramMessageId).toBe(77)
   })
 
@@ -145,11 +145,10 @@ describe('artist actions from Telegram', () => {
     await press(encodeCallback(KEY, ACTIONS.confirm, id))
     const b = await Booking.findById(id).lean()
     expect(b!.status).toBe('confirmed')
-    expect(b!.holdExpiresAt).toBeNull()
-    expect(await SlotLock.countDocuments({ bookingId: b!._id, status: 'confirmed', expiresAt: null })).toBe(4)
+    expect(await SlotLock.countDocuments({ bookingId: b!._id, status: 'confirmed' })).toBe(4)
     expect(answerText()).toBe('Підтверджено.')
     expect(String(last('editMessageText')!.payload.text)).toContain('✅ Підтверджено')
-    expect(buttons(last('editMessageText')).map((x) => x.text)).toEqual(['🕓 Перенести', '🚫 Скасувати'])
+    expect(buttons(last('editMessageText')).map((x) => x.text)).toEqual(['🕓 Перенести', '🚫 Скасувати', '💆 Змінити процедуру'])
 
     await press(encodeCallback(KEY, ACTIONS.confirm, id))
     expect(answerText()).toBe('Уже підтверджено.')
@@ -164,16 +163,33 @@ describe('artist actions from Telegram', () => {
     expect(await SlotLock.countDocuments({ status: 'confirmed' })).toBe(4)
   })
 
-  it('confirm after the hold ran out: expired, slot released', async () => {
-    const pmu = await serviceId('pmu')
-    const old = await createPendingBooking(
-      { serviceId: pmu, date: upcomingWorkday(), time: '12:00', clientName: 'Old', phone: '+39 000 0000', email: 'o@example.com', comment: '', locale: 'uk' },
-      { holdMinutes: 30, now: new Date(Date.now() - 31 * 60_000) },
+  const oldRequest = async (date: string, now: Date) =>
+    String(
+      (
+        await createPendingBooking(
+          { serviceId: await serviceId('pmu'), date, time: '12:00', clientName: 'Old', phone: '+39 000 0000', email: 'o@example.com', comment: '', locale: 'uk' },
+          { now },
+        )
+      )._id,
     )
-    await press(encodeCallback(KEY, ACTIONS.confirm, String(old._id)))
-    expect(answerText()).toBe('Час на рішення минув, слот звільнено.')
-    expect((await Booking.findById(old._id).lean())!.status).toBe('expired')
-    expect(await SlotLock.countDocuments()).toBe(0)
+
+  it('a request answered many hours later can still be confirmed', async () => {
+    const id = await oldRequest(upcomingWorkday(), new Date(Date.now() - 20 * 3_600_000))
+    await press(encodeCallback(KEY, ACTIONS.confirm, id))
+    expect(answerText()).toBe('Підтверджено.')
+    expect((await Booking.findById(id).lean())!.status).toBe('confirmed')
+  })
+
+  it('a request whose time has passed is not confirmed but can be moved', async () => {
+    const { date, bookedAt } = pastWorkday()
+    const id = await oldRequest(date, bookedAt)
+    await press(encodeCallback(KEY, ACTIONS.confirm, id))
+    expect(answerText()).toBe('Час заявки вже минув: перенесіть запис або призначте процедуру.')
+    expect((await Booking.findById(id).lean())!).toMatchObject({ status: 'pending', processingUntil: null })
+    expect(buttons(last('editMessageText'))).toHaveLength(4)
+
+    await rescheduleBooking(id, upcomingWorkday(), '10:00')
+    expect((await Booking.findById(id).lean())!.status).toBe('confirmed')
   })
 
   it('reject asks first, then rejects and frees the time', async () => {
@@ -192,7 +208,7 @@ describe('artist actions from Telegram', () => {
     const id = await newBooking()
     await press(encodeCallback(KEY, ACTIONS.askReject, id))
     await press(encodeCallback(KEY, ACTIONS.back, id))
-    expect(buttons(last('editMessageText')).map((b) => b.text)).toEqual(['✅ Підтвердити', '❌ Відхилити', '🕓 Перенести'])
+    expect(buttons(last('editMessageText')).map((b) => b.text)).toEqual(['✅ Підтвердити', '❌ Відхилити', '🕓 Перенести', '💆 Змінити процедуру'])
     expect((await Booking.findById(id).lean())!.status).toBe('pending')
   })
 
@@ -248,7 +264,7 @@ describe('reschedule', () => {
     expect(after!.auditHistory.at(-1)).toMatchObject({ action: 'rescheduled', by: 'master', from: before!.startsAt, to: after!.startsAt })
     const locks = await SlotLock.find({ bookingId: after!._id }).lean()
     expect(locks).toHaveLength(4)
-    expect(locks.every((l) => l.status === 'confirmed' && l.expiresAt === null)).toBe(true)
+    expect(locks.every((l) => l.status === 'confirmed')).toBe(true)
     expect(locks.map((l) => l.slotStartsAt.getTime()).sort()[0]).toBe(after!.startsAt.getTime())
   })
 
@@ -283,17 +299,7 @@ describe('reschedule', () => {
   })
 })
 
-describe('expiry and webhook', () => {
-  it('the expiry job updates the card of an expired booking', async () => {
-    const id = await newBooking()
-    calls = []
-    expect(await runExpiry(tg.notifier, new Date(Date.now() + 31 * 60_000))).toBe(1)
-    const edit = last('editMessageText')!
-    expect(edit.payload.message_id).toBe(77)
-    expect(String(edit.payload.text)).toContain('Час на рішення минув')
-    expect((await Booking.findById(id).lean())!.status).toBe('expired')
-  })
-
+describe('webhook', () => {
   it('webhook accepts only requests with the secret header', async () => {
     const id = await newBooking()
     const update = callbackUpdate(encodeCallback(KEY, ACTIONS.confirm, id))

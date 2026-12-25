@@ -14,7 +14,7 @@ import type { TelegramBundle } from './telegram/bot.js'
 export const TELEGRAM_WEBHOOK_PATH = '/api/telegram/webhook'
 
 export type AppOptions = {
-  env: Pick<Env, 'CLIENT_PUBLIC_URL' | 'BOOKING_HOLD_MINUTES'>
+  env: Pick<Env, 'CLIENT_PUBLIC_URL'>
   /* Booking form rate limit; tests raise it */
   bookingRateLimit?: { limit: number; windowMs: number }
   /* The artist's bot; without it bookings are stored but nobody is told (local runs) */
@@ -61,10 +61,7 @@ export function createApp({
   app.use('/api/health', healthRouter)
   app.use('/api/services', servicesRouter)
   app.use('/api/availability', availabilityRouter)
-  app.use(
-    '/api/bookings',
-    bookingsRouter({ holdMinutes: env.BOOKING_HOLD_MINUTES, limiter, notifier: telegram?.notifier ?? null }),
-  )
+  app.use('/api/bookings', bookingsRouter({ limiter, notifier: telegram?.notifier ?? null }))
 
   /* Telegram checks the X-Telegram-Bot-Api-Secret-Token header against the secret set with setWebhook */
   if (telegram && telegramWebhook) {

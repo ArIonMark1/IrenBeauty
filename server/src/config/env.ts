@@ -26,7 +26,6 @@ const EnvSchema = z.object({
   GOOGLE_CALENDAR_ID: optional,
   EMAIL_PROVIDER_API_KEY: optional,
   EMAIL_FROM: optional,
-  BOOKING_HOLD_MINUTES: z.coerce.number().int().min(1).max(240).default(30),
   TIMEZONE: z.literal('Europe/Rome').default('Europe/Rome'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 }).superRefine((env, ctx) => {

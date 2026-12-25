@@ -33,7 +33,7 @@ availabilityRouter.get('/', async (req, res) => {
   const firstDay = dates.length > 0 ? parseDate(dates[0]!) : null
   const lastDay = dates.length > 0 ? parseDate(dates[dates.length - 1]!) : null
   if (firstDay && lastDay) {
-    const busy = await loadBusy({ start: firstDay.toJSDate(), end: lastDay.plus({ days: 1 }).toJSDate() }, now)
+    const busy = await loadBusy({ start: firstDay.toJSDate(), end: lastDay.plus({ days: 1 }).toJSDate() })
     days = dates
       .map((date) => ({ date, slots: slotsForDay(service, date, busy, now) }))
       .filter((d) => d.slots.length > 0)

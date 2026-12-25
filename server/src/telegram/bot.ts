@@ -4,6 +4,7 @@ import { DateTime } from 'luxon'
 import { Booking } from '../models/Booking.js'
 import {
   ActionError,
+  assignProcedure,
   cancelBooking,
   confirmBooking,
   rejectBooking,
@@ -11,27 +12,33 @@ import {
   type BookingLean,
 } from '../booking/actions.js'
 import { loadBusy } from '../availability/busy.js'
-import { freeDays, slotsForDay, timingOf } from '../availability/slots.js'
+import { findProcedure } from '../booking/procedures.js'
+import { freeDays, slotsForDay, timingOf, type ServiceTiming } from '../availability/slots.js'
 import { TIMEZONE } from '../config/schedule.js'
 import { logger } from '../logger.js'
-import { ACTIONS, decodeCallback, signingKey, unpackDate, unpackTime } from './callbackData.js'
+import { ACTIONS, decodeCallback, signingKey, unpackDate, unpackDuration, unpackProcedure, unpackTime } from './callbackData.js'
 import {
   FAILURE_TEXT,
+  RESCHEDULE_FLOW,
   askKeyboard,
   cardKeyboard,
   cardText,
   daysKeyboard,
+  durationsKeyboard,
   pickDayText,
+  pickDurationText,
+  pickProcedureText,
   pickTimeText,
+  procedureFlow,
+  proceduresKeyboard,
   timesKeyboard,
+  type SlotFlow,
 } from './format.js'
 
 /* What the rest of the server needs from Telegram: tell the artist about bookings */
 export interface MasterNotifier {
   /* Sends the card for a new booking and stores its message id; throws if Telegram refused it */
   bookingCreated(bookingId: Types.ObjectId): Promise<void>
-  /* Re-renders the card after a change made outside the bot (e.g. expiry) */
-  bookingChanged(bookingId: Types.ObjectId): Promise<void>
 }
 
 export type TelegramConfig = {
@@ -44,13 +51,33 @@ export type TelegramConfig = {
 
 export type TelegramBundle = { bot: Bot; notifier: MasterNotifier; webhookSecret: string }
 
-/* Days offered per page when rescheduling */
+/* Days offered per page */
 const DAYS_PER_PAGE = 9
 
 const HTML = { parse_mode: 'HTML' } as const
 
 /* Telegram answers 400 "message is not modified" when the new text equals the old one: not an error */
 const notModified = (err: unknown) => err instanceof GrammyError && err.description.includes('message is not modified')
+
+/* Only a pending or confirmed booking can be moved or turned into a procedure */
+function requireOpen(b: BookingLean): void {
+  if (b.status !== 'pending' && b.status !== 'confirmed') throw new ActionError('wrong_status')
+}
+
+/* "152703151030": treatment 1, duration 5, then the day and time */
+function unpackChoice(extra: string): { serviceKey: string; minutes: number; rest: string } {
+  const serviceKey = unpackProcedure(extra.slice(0, 1))
+  const minutes = unpackDuration(extra.slice(1, 2))
+  if (!serviceKey || !minutes) throw new ActionError('no_procedure')
+  return { serviceKey, minutes, rest: extra.slice(2) }
+}
+
+function unpackSlot(s: string): { date: string; time: string } {
+  const date = unpackDate(s.slice(0, 6))
+  const time = unpackTime(s.slice(6))
+  if (!date || !time) throw new ActionError('slot_unavailable')
+  return { date, time }
+}
 
 async function loadLean(id: Types.ObjectId | string): Promise<BookingLean | null> {
   return Booking.findById(id).lean<BookingLean>()
@@ -73,6 +100,34 @@ export function createTelegram(config: TelegramConfig): TelegramBundle {
   }
 
   const showCard = (ctx: Context, b: BookingLean) => show(ctx, cardText(b), cardKeyboard(key, b))
+
+  /* Days with room for a visit of this length; `extra` is the first day of the page (YYMMDD) or empty */
+  async function showDays(ctx: Context, booking: BookingLean, flow: SlotFlow, timing: ServiceTiming, extra: string) {
+    requireOpen(booking)
+    const now = new Date()
+    const today = DateTime.now().setZone(TIMEZONE)
+    const busy = await loadBusy({ start: now, end: today.plus({ days: 92 }).toJSDate() }, { excludeBookingId: booking._id })
+    const { days, next } = freeDays(timing, unpackDate(extra) ?? today.toISODate()!, busy, now, DAYS_PER_PAGE)
+    if (days.length === 0) {
+      await ctx.answerCallbackQuery({ text: 'Немає вільних днів.', show_alert: true })
+      return
+    }
+    await show(ctx, pickDayText(booking, flow), daysKeyboard(key, booking, flow, days.map((d) => d.date), next))
+    await ctx.answerCallbackQuery()
+  }
+
+  /* Free start times of one day (`extra` = YYMMDD) */
+  async function showTimes(ctx: Context, booking: BookingLean, flow: SlotFlow, timing: ServiceTiming, extra: string) {
+    requireOpen(booking)
+    const date = unpackDate(extra)
+    if (!date) throw new ActionError('slot_unavailable')
+    const day = DateTime.fromISO(date, { zone: TIMEZONE })
+    const busy = await loadBusy({ start: day.toJSDate(), end: day.plus({ days: 1 }).toJSDate() }, { excludeBookingId: booking._id })
+    const times = slotsForDay(timing, date, busy, new Date())
+    if (times.length === 0) throw new ActionError('slot_taken')
+    await show(ctx, pickTimeText(booking, flow, date), timesKeyboard(key, booking, flow, date, times))
+    await ctx.answerCallbackQuery()
+  }
 
   /* /start and /id tell anyone their chat id; this is how MASTER_TELEGRAM_CHAT_ID is found during setup */
   bot.command(['start', 'id'], async (ctx) => {
@@ -132,42 +187,47 @@ export function createTelegram(config: TelegramConfig): TelegramBundle {
           return
         }
         case ACTIONS.pickDay: {
-          if (booking.status !== 'pending' && booking.status !== 'confirmed') throw new ActionError('wrong_status')
-          const now = new Date()
-          const from = unpackDate(cb.extra) ?? DateTime.now().setZone(TIMEZONE).toISODate()!
-          const busy = await loadBusy(
-            { start: now, end: DateTime.now().setZone(TIMEZONE).plus({ days: 92 }).toJSDate() },
-            now,
-            { excludeBookingId: booking._id },
-          )
-          const { days, next } = freeDays(timingOf(booking), from, busy, now, DAYS_PER_PAGE)
-          if (days.length === 0) {
-            await ctx.answerCallbackQuery({ text: 'Немає вільних днів.', show_alert: true })
-            return
-          }
-          await show(ctx, pickDayText(booking), daysKeyboard(key, booking, days.map((d) => d.date), next))
-          await ctx.answerCallbackQuery()
+          await showDays(ctx, booking, RESCHEDULE_FLOW, timingOf(booking), cb.extra)
           return
         }
         case ACTIONS.pickTime: {
-          if (booking.status !== 'pending' && booking.status !== 'confirmed') throw new ActionError('wrong_status')
-          const date = unpackDate(cb.extra)
-          if (!date) throw new ActionError('slot_unavailable')
-          const now = new Date()
-          const day = DateTime.fromISO(date, { zone: TIMEZONE })
-          const busy = await loadBusy({ start: day.toJSDate(), end: day.plus({ days: 1 }).toJSDate() }, now, {
-            excludeBookingId: booking._id,
-          })
-          const times = slotsForDay(timingOf(booking), date, busy, now)
-          if (times.length === 0) throw new ActionError('slot_taken')
-          await show(ctx, pickTimeText(booking, date), timesKeyboard(key, booking, date, times))
+          await showTimes(ctx, booking, RESCHEDULE_FLOW, timingOf(booking), cb.extra)
+          return
+        }
+        case ACTIONS.pickProcedure: {
+          requireOpen(booking)
+          await show(ctx, pickProcedureText(booking), proceduresKeyboard(key, booking))
           await ctx.answerCallbackQuery()
           return
         }
+        case ACTIONS.pickDuration: {
+          requireOpen(booking)
+          const serviceKey = unpackProcedure(cb.extra)
+          if (!serviceKey) throw new ActionError('no_procedure')
+          await show(ctx, pickDurationText(booking, serviceKey), durationsKeyboard(key, booking, serviceKey))
+          await ctx.answerCallbackQuery()
+          return
+        }
+        case ACTIONS.procedureDay:
+        case ACTIONS.procedureTime: {
+          const { serviceKey, minutes, rest } = unpackChoice(cb.extra)
+          const procedure = await findProcedure(serviceKey, minutes)
+          if (!procedure) throw new ActionError('no_procedure')
+          const step = cb.action === ACTIONS.procedureDay ? showDays : showTimes
+          await step(ctx, booking, procedureFlow(serviceKey, minutes), procedure.timing, rest)
+          return
+        }
+        case ACTIONS.assign: {
+          const { serviceKey, minutes, rest } = unpackChoice(cb.extra)
+          const { date, time } = unpackSlot(rest)
+          const b = await assignProcedure(cb.bookingId, serviceKey, minutes, date, time)
+          await showCard(ctx, b)
+          await ctx.answerCallbackQuery('Процедуру призначено.')
+          logger.info({ bookingId: cb.bookingId, service: serviceKey }, 'Procedure assigned')
+          return
+        }
         case ACTIONS.move: {
-          const date = unpackDate(cb.extra.slice(0, 6))
-          const time = unpackTime(cb.extra.slice(6))
-          if (!date || !time) throw new ActionError('slot_unavailable')
+          const { date, time } = unpackSlot(cb.extra)
           const b = await rescheduleBooking(cb.bookingId, date, time)
           await showCard(ctx, b)
           await ctx.answerCallbackQuery('Перенесено.')
@@ -203,18 +263,6 @@ export function createTelegram(config: TelegramConfig): TelegramBundle {
       if (!b) throw new Error('Booking not found')
       const msg = await bot.api.sendMessage(master, cardText(b), { ...HTML, reply_markup: cardKeyboard(key, b) })
       await Booking.updateOne({ _id: bookingId }, { $set: { telegramMessageId: msg.message_id } })
-    },
-    async bookingChanged(bookingId) {
-      const b = await loadLean(bookingId)
-      if (!b?.telegramMessageId) return
-      try {
-        await bot.api.editMessageText(master, b.telegramMessageId, cardText(b), {
-          ...HTML,
-          reply_markup: cardKeyboard(key, b) ?? { inline_keyboard: [] },
-        })
-      } catch (err) {
-        if (!notModified(err)) throw err
-      }
     },
   }
 

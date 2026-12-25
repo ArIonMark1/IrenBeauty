@@ -7,27 +7,20 @@ import { logger } from '../logger.js'
 import type { Interval } from './slots.js'
 
 /*
-  Busy time comes from three places: our own slot locks (confirmed bookings and live pending holds),
+  Busy time comes from three places: our own slot locks (confirmed bookings and requests waiting for the artist),
   manual BlockedPeriods, and the artist's Google Calendar (events she created by hand).
 */
-
-/* Locks that still hold time: confirmed ones, and pending ones whose hold has not run out */
-export const liveLockFilter = (now: Date) => ({
-  calendarId: MASTER_CALENDAR_ID,
-  $or: [{ status: 'confirmed' as const }, { status: 'pending' as const, expiresAt: { $gt: now } }],
-})
 
 /* `excludeBookingId`: when moving a booking, its own current time does not count as busy */
 export async function loadInternalBusy(
   range: Interval,
-  now: Date,
   opts: { session?: ClientSession; excludeBookingId?: Types.ObjectId } = {},
 ): Promise<Interval[]> {
   const { session, excludeBookingId } = opts
   const step = SLOT_STEP_MINUTES * 60_000
   const [locks, blocks] = await Promise.all([
     SlotLock.find({
-      ...liveLockFilter(now),
+      calendarId: MASTER_CALENDAR_ID,
       slotStartsAt: { $gte: new Date(range.start.getTime() - step), $lt: range.end },
       ...(excludeBookingId ? { bookingId: { $ne: excludeBookingId } } : {}),
     })
@@ -67,9 +60,8 @@ export async function loadExternalBusy(
 
 export async function loadBusy(
   range: Interval,
-  now: Date,
   opts: { excludeBookingId?: Types.ObjectId } = {},
 ): Promise<Interval[]> {
-  const [internal, external] = await Promise.all([loadInternalBusy(range, now, opts), loadExternalBusy(range, opts)])
+  const [internal, external] = await Promise.all([loadInternalBusy(range, opts), loadExternalBusy(range, opts)])
   return [...internal, ...external]
 }

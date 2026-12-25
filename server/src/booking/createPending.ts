@@ -8,7 +8,7 @@ import { loadExternalBusy } from '../availability/busy.js'
 import { MASTER_CALENDAR_ID, TIMEZONE } from '../config/schedule.js'
 import { AppError, SlotTakenError } from '../http/errors.js'
 import { CONSULTATION_KEY } from './serviceSeed.js'
-import { isDuplicateKey, releaseStaleLocks } from './locks.js'
+import { isDuplicateKey } from './locks.js'
 
 export type PendingInput = {
   serviceId: string
@@ -23,14 +23,14 @@ export type PendingInput = {
 }
 
 /*
-  Creates a pending booking and holds its time (spec §6.6–6.7).
-  Inside one transaction: release stale holds on the same chunks, check manual blocks, insert the booking,
+  Creates a pending booking and holds its time until the artist answers (spec §6.6–6.7).
+  Inside one transaction: check manual blocks, insert the booking,
   insert one SlotLock per 30-minute chunk. The unique (calendarId, slotStartsAt) index turns any race
   into a duplicate key error, which becomes 409 slot_taken.
 */
 export async function createPendingBooking(
   input: PendingInput,
-  opts: { holdMinutes: number; now?: Date },
+  opts: { now?: Date } = {},
 ): Promise<BookingDoc> {
   const now = opts.now ?? new Date()
   const service = await Service.findOne({ _id: input.serviceId, active: true })
@@ -39,7 +39,6 @@ export async function createPendingBooking(
   const slot = resolveSlot(service, input.date, input.time, now)
   if (!slot) throw new AppError('slot_unavailable', 409)
   const chunks = chunkStarts(slot)
-  const holdExpiresAt = new Date(now.getTime() + opts.holdMinutes * 60_000)
 
   /* The artist's Google Calendar is checked before the transaction: it is not part of it.
      If Google is down this falls back to the database; the artist's confirm re-checks. */
@@ -49,8 +48,6 @@ export async function createPendingBooking(
   let created: BookingDoc | undefined
   try {
     await mongoose.connection.transaction(async (session) => {
-      await releaseStaleLocks(chunks, now, session)
-
       const blocked = await BlockedPeriod.exists({
         startsAt: { $lt: slot.occupiedEndsAt },
         endsAt: { $gt: slot.startsAt },
@@ -72,7 +69,6 @@ export async function createPendingBooking(
             occupiedEndsAt: slot.occupiedEndsAt,
             timezone: TIMEZONE,
             status: 'pending',
-            holdExpiresAt,
             locale: input.locale,
             auditHistory: [{ at: now, action: 'created', by: 'client', to: slot.startsAt }],
           },
@@ -87,7 +83,6 @@ export async function createPendingBooking(
           bookingId: booking._id,
           slotStartsAt,
           status: 'pending',
-          expiresAt: holdExpiresAt,
         })),
         { session },
       )

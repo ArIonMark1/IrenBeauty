@@ -34,7 +34,7 @@ export async function serviceId(key: string): Promise<string> {
 
 export function testApp(limit = 1000) {
   return createApp({
-    env: { CLIENT_PUBLIC_URL: `${SITE_ORIGIN}/IrenBeauty/`, BOOKING_HOLD_MINUTES: 30 },
+    env: { CLIENT_PUBLIC_URL: `${SITE_ORIGIN}/IrenBeauty/` },
     bookingRateLimit: { limit, windowMs: 60_000 },
   })
 }
@@ -44,6 +44,13 @@ export function upcomingWorkday(minDaysAhead = 3): string {
   let day = DateTime.now().setZone('Europe/Rome').startOf('day').plus({ days: minDaysAhead })
   while (day.weekday === 7) day = day.plus({ days: 1 })
   return day.toISODate()!
+}
+
+/* A Rome workday that is already over, and a moment two days before it (when it could still be booked) */
+export function pastWorkday(): { date: string; bookedAt: Date } {
+  let day = DateTime.now().setZone('Europe/Rome').startOf('day').minus({ days: 3 })
+  while (day.weekday === 7) day = day.minus({ days: 1 })
+  return { date: day.toISODate()!, bookedAt: day.minus({ days: 2 }).toJSDate() }
 }
 
 /* The next Sunday at least 2 days ahead */

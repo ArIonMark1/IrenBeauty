@@ -21,7 +21,7 @@ else logger.warn('Telegram is not configured: bookings are stored but the artist
 
 const app = createApp({ env, telegram })
 const server = app.listen(env.PORT, () => logger.info({ port: env.PORT }, 'Booking API listening'))
-const jobs = startJobs(telegram?.notifier ?? null)
+const jobs = startJobs()
 
 async function shutdown(signal: string) {
   logger.info({ signal }, 'Shutting down')

@@ -1,6 +1,9 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose'
 
-/* Booking lifecycle (spec §5). Rescheduling keeps `confirmed` and adds an auditHistory entry. */
+/*
+  Booking lifecycle (spec §5). A pending booking waits for the artist without a time limit; `expired` is left
+  for old records and for requests whose Telegram card was not delivered. Rescheduling keeps `confirmed` and adds an auditHistory entry.
+*/
 export const BOOKING_STATUSES = ['pending', 'confirmed', 'rejected', 'expired', 'cancelled'] as const
 export type BookingStatus = (typeof BOOKING_STATUSES)[number]
 
@@ -25,12 +28,12 @@ const auditEntrySchema = new Schema(
 )
 
 /* Client emails (spec §9). One entry per email, keyed so a repeat (double tap, retry) never sends twice */
-export const EMAIL_KINDS = ['received', 'confirmed', 'rejected', 'rescheduled'] as const
+export const EMAIL_KINDS = ['received', 'confirmed', 'rejected', 'rescheduled', 'procedure'] as const
 export type EmailKind = (typeof EMAIL_KINDS)[number]
 
 const emailLogSchema = new Schema(
   {
-    /* kind plus the visit start it was about, e.g. "rescheduled:2026-12-16T12:00:00.000Z" */
+    /* kind plus what it was about, e.g. "confirmed:2026-12-16T12:00:00.000Z"; see keyFor in email/notify.ts */
     key: { type: String, required: true },
     kind: { type: String, enum: EMAIL_KINDS, required: true },
     /* sending: claimed by a sender; failed: the retry job picks it up; sent: done; dropped: outdated, never sent */
@@ -60,8 +63,6 @@ const bookingSchema = new Schema(
     occupiedEndsAt: { type: Date, required: true },
     timezone: { type: String, required: true, default: 'Europe/Rome' },
     status: { type: String, enum: BOOKING_STATUSES, required: true, default: 'pending' },
-    /* Set while pending; the slot is released after this moment */
-    holdExpiresAt: { type: Date, default: null },
     /* Short claim while the artist's "confirm" is being processed, so a double tap runs once */
     processingUntil: { type: Date, default: null },
     googleCalendarEventId: { type: String, default: null },
@@ -74,7 +75,6 @@ const bookingSchema = new Schema(
   { timestamps: true },
 )
 
-bookingSchema.index({ status: 1, holdExpiresAt: 1 })
 bookingSchema.index({ status: 1, startsAt: 1 })
 /* The retry job looks for failed or stuck emails */
 bookingSchema.index({ 'emails.status': 1 })

@@ -26,7 +26,7 @@ const BookingSchema = z.object({
 })
 
 /* POST /api/bookings: creates a pending booking (spec §6, §12) */
-export function bookingsRouter(opts: { holdMinutes: number; limiter: RequestHandler; notifier: MasterNotifier | null }) {
+export function bookingsRouter(opts: { limiter: RequestHandler; notifier: MasterNotifier | null }) {
   const router = Router()
 
   router.post('/', opts.limiter, async (req, res) => {
@@ -48,7 +48,7 @@ export function bookingsRouter(opts: { holdMinutes: number; limiter: RequestHand
     }
     const { website: _website, consent: _consent, ...input } = parsed.data
 
-    const booking = await createPendingBooking(input, { holdMinutes: opts.holdMinutes })
+    const booking = await createPendingBooking(input)
     logger.info({ bookingId: String(booking._id), service: booking.serviceNameSnapshot }, 'Pending booking created')
 
     /*
@@ -73,7 +73,6 @@ export function bookingsRouter(opts: { holdMinutes: number; limiter: RequestHand
       bookingId: String(booking._id),
       status: booking.status,
       startsAt: booking.startsAt.toISOString(),
-      holdExpiresAt: booking.holdExpiresAt?.toISOString() ?? null,
     })
   })
 

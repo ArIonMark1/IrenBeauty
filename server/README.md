@@ -8,10 +8,10 @@ Stack: Node.js ≥ 22.12, TypeScript, Express 5, Mongoose 9 (MongoDB Atlas), Zod
 
 | Phase | What | State |
 |---|---|---|
-| 1 | Models, availability, pending holds, `services` / `availability` / `bookings` API, tests | done |
-| 2 | Telegram bot: new-booking card, confirm / reject / reschedule / cancel (only `MASTER_TELEGRAM_CHAT_ID`, signed callback data) | done |
+| 1 | Models, availability, pending requests, `services` / `availability` / `bookings` API, tests | done |
+| 2 | Telegram bot: new-booking card, confirm / reject / reschedule / assign a procedure / cancel (only `MASTER_TELEGRAM_CHAT_ID`, signed callback data) | done |
 | 3 | Google Calendar: busy time from the artist's calendar, one event per confirmed booking | done |
-| 4 | Client emails (received, confirmed + `.ics`, rejected, rescheduled) in the client's language | done |
+| 4 | Client emails (received, confirmed + `.ics`, rejected, rescheduled, procedure) in the client's language | done |
 | 5 | Telegram reminder 24 h before a confirmed visit (`reminderSentAt`) | todo |
 | 6 | Site form: service-aware calendar from the API, required date and time, consent checkbox, Privacy texts | done |
 | 7 | Deployment (Atlas, Render or Railway, Telegram webhook) and a full test booking | deployed 2026-12-25, test booking pending |
@@ -41,7 +41,7 @@ MongoDB must support transactions (any Atlas cluster does; a standalone local `m
 - Monday to Saturday; Sunday is closed. Europe/Rome, including the DST changes.
 - Start times from 08:00 every 30 minutes. The service plus its 30-minute buffer must end by 18:00, so the last start is 16:00 for permanent makeup (90 + 30) and 16:30 for 60-minute services.
 - Bookable from tomorrow up to 90 days ahead (same as the site's date picker).
-- Busy time: confirmed bookings, live pending holds, `BlockedPeriod` documents, and the artist's Google Calendar.
+- Busy time: confirmed bookings, requests waiting for the artist, `BlockedPeriod` documents, and the artist's Google Calendar.
 
 ## API
 
@@ -62,7 +62,7 @@ All errors are `{ "ok": false, "error": "<code>" }`, without messages or stack t
 
 | Answer | When |
 |---|---|
-| `201 { ok, bookingId, status: "pending", startsAt, holdExpiresAt }` | the time is held for `BOOKING_HOLD_MINUTES` (30) |
+| `201 { ok, bookingId, status: "pending", startsAt }` | the time is held until the artist answers |
 | `200 { ok: true }` | honeypot `website` filled in; nothing is stored |
 | `400 invalid` / `invalid_json` | validation failed |
 | `404 service_not_found` | unknown or inactive service |
@@ -79,14 +79,15 @@ Every new booking arrives in the artist's chat as a card: number, service, date 
 
 | Status | Buttons |
 |---|---|
-| pending | Підтвердити · Відхилити · Перенести |
-| confirmed | Перенести · Скасувати |
+| pending | Підтвердити · Відхилити · Перенести · Призначити процедуру |
+| confirmed | Перенести · Скасувати · Призначити процедуру |
 | rejected, expired, cancelled | none |
 
-- **Confirm** claims the booking for 60 s (`processingUntil`, so a double tap runs once), checks the hold is alive, then in one transaction sets `confirmed` and turns the locks permanent. A repeated tap answers "Уже підтверджено".
+- **Confirm** claims the booking for 60 s (`processingUntil`, so a double tap runs once), checks the requested time is still ahead, then in one transaction sets `confirmed` and turns the locks permanent. A repeated tap answers "Уже підтверджено".
 - **Reject** and **Cancel** ask "Відхилити заявку?" / "Скасувати запис?" first; then the status changes and the time is freed.
 - **Reschedule** shows days with free time (9 per page, "Далі →"), then free start times for that day; the booking's own current time counts as free. The move happens in one transaction (old locks out, new locks in), so a taken time changes nothing. A pending booking that is moved becomes confirmed: the artist agreed the time with the client.
-- When a hold expires, the expiry job edits the card to "Час на рішення минув".
+- **Assign a procedure** ("Призначити процедуру"; "Змінити процедуру" once it is one): treatment, duration (60 to 180 min, the usual one ticked), free day, free time. The same booking becomes that treatment, confirmed: the consultation time is freed, the calendar event moves and is renamed, the client gets an email. Nothing changes until the time is tapped.
+- Requests never expire: a card stays active until the artist answers, and its time stays closed on the site. If the requested time has already passed, Confirm refuses and the artist can move the request, assign a procedure or reject it.
 - Only `MASTER_TELEGRAM_CHAT_ID` may press buttons. Button data is `action:bookingId:extra:signature`, signed with HMAC-SHA256 using a key derived from `TELEGRAM_WEBHOOK_SECRET`; forged or edited data is refused.
 
 ### Setup
@@ -127,11 +128,12 @@ Clients get an email in the language they used on the site (spec §9), sent thro
 | Booking confirmed (with duration and the artist's contacts) | the artist confirms | `.ics` |
 | The time you chose is not available (link back to the site) | the artist rejects | none |
 | Your booking has moved | the artist reschedules | updated `.ics` |
+| Treatment booked | the artist assigns or changes a procedure | updated `.ics` |
 
-- The `.ics` holds the procedure only, without the 30-minute buffer. Its UID is the booking id and SEQUENCE grows with each reschedule, so calendar apps update the visit instead of adding a second one.
-- No duplicates: each email is claimed in `booking.emails` under a key (kind + visit start) before it is sent, and Resend gets the same key as its idempotency key. A repeated tap finds the email already claimed.
+- The `.ics` holds the procedure only, without the 30-minute buffer. Its UID is the booking id and SEQUENCE grows with each reschedule or assigned procedure, so calendar apps update the visit instead of adding a second one.
+- No duplicates: each email is claimed in `booking.emails` under a key (kind + visit start, plus the number of the change for moves and procedures) before it is sent, and Resend gets the same key as its idempotency key. A repeated tap finds the email already claimed.
 - Emails go out in the background, so Telegram buttons and the form do not wait for Resend. A failed email is retried every 5 minutes (node-cron), up to 5 attempts within 24 hours, and only while it still matches the booking: a "confirmed" email that failed before a reschedule is dropped, not sent late.
-- Cancel and expiry send no email (not in the spec).
+- Cancel sends no email (not in the spec).
 - Service names come from `SERVICE_TITLES` and the contacts from `STUDIO` in `src/config/studio.ts`; keep both in step with the site's translations.
 
 ### Setup
@@ -157,7 +159,7 @@ Until she has a domain, `EMAIL_FROM=IrenBeauty <onboarding@resend.dev>` delivers
 
 A booking occupies its service time plus the buffer. That time is cut into 30-minute chunks, and each chunk gets a `SlotLock` document. `SlotLock` has a unique index on `(calendarId, slotStartsAt)`. The booking and its locks are written in one transaction, so of two requests that touch the same chunk only one can commit; the other gets `409 slot_taken`.
 
-Pending locks carry `expiresAt`. An expired hold counts as free right away: availability ignores it, and a new booking for the same time expires the old one inside its transaction. A node-cron job (every minute) and MongoDB's TTL index only tidy up, so a sleeping host does not keep slots blocked.
+A request holds its locks until the artist answers. Earlier versions expired them after 30 minutes; `removeLegacyHolds` clears those fields and the TTL index at every start.
 
 ## Logging and privacy
 

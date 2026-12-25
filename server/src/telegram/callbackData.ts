@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 /*
   Inline button payloads are signed with a server secret (spec §7), so nobody can craft a callback
   for another booking. Telegram limits callback_data to 64 bytes:
-  "<action>:<bookingId 24 hex>:<extra ≤10>:<signature 12>" is at most 51.
+  "<action>:<bookingId 24 hex>:<extra ≤12>:<signature 12>" is at most 52.
 */
 export const ACTIONS = {
   confirm: 'c',
@@ -17,6 +17,16 @@ export const ACTIONS = {
   pickTime: 'd',
   /* Reschedule: apply (extra = YYMMDDHHMM) */
   move: 't',
+  /* Assign a procedure: list of treatments */
+  pickProcedure: 'p',
+  /* Assign: durations (extra = treatment digit) */
+  pickDuration: 'u',
+  /* Assign: days (extra = treatment digit + duration digit, then optionally the first day YYMMDD) */
+  procedureDay: 'q',
+  /* Assign: times for a day (extra = treatment + duration + YYMMDD) */
+  procedureTime: 'w',
+  /* Assign: apply (extra = treatment + duration + YYMMDDHHMM) */
+  assign: 'a',
   /* Back to the booking card */
   back: 'b',
 } as const
@@ -28,7 +38,7 @@ export type Callback = { action: ActionCode; bookingId: string; extra: string }
 
 const SIG_LENGTH = 12
 const ID_RE = /^[a-f0-9]{24}$/
-const EXTRA_RE = /^[0-9]{0,10}$/
+const EXTRA_RE = /^[0-9]{0,12}$/
 
 /* The signing key is derived from TELEGRAM_WEBHOOK_SECRET, so no extra secret is needed */
 export function signingKey(webhookSecret: string): Buffer {
@@ -53,6 +63,23 @@ export function decodeCallback(key: Buffer, data: string): Callback | null {
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
   return { action: action as ActionCode, bookingId, extra }
 }
+
+/*
+  One-digit codes for the assign steps. Buttons already sent to the artist keep these digits, so never
+  renumber them: add new ones at the end.
+*/
+const PROCEDURE_CODES = ['pmu', 'skincare', 'microneedling', 'body', 'acne', 'removal']
+const DURATION_CODES = [60, 90, 120, 150, 180]
+
+const packCode = <T>(list: T[], value: T): string => {
+  const i = list.indexOf(value)
+  if (i < 0) throw new Error('No callback code for this choice')
+  return String(i + 1)
+}
+export const packProcedure = (key: string) => packCode(PROCEDURE_CODES, key)
+export const unpackProcedure = (s: string) => PROCEDURE_CODES[Number(s) - 1] ?? null
+export const packDuration = (minutes: number) => packCode(DURATION_CODES, minutes)
+export const unpackDuration = (s: string) => DURATION_CODES[Number(s) - 1] ?? null
 
 /* "2027-03-15" <-> "270315", "10:00" <-> "1000" */
 export const packDate = (date: string) => date.slice(2).replaceAll('-', '')
