@@ -1,7 +1,6 @@
-import master from '../assets/master2.jpg'
-import detail from '../../img_beauty/master_at_work.jpg'
 import { useI18n } from '../i18n/context'
 import Accent from './Accent'
+import Photo from './Photo'
 import { whatsappLink } from '../i18n/translations'
 
 /* "Hi, I'm Irina": арка з портретом і маленьке фото процедури, що заходить на її край */
@@ -12,10 +11,10 @@ export default function About() {
     <section className="about section-pad" id="about" aria-labelledby="about-title">
       <div className="about-media" data-reveal>
         <figure className="arch about-arch">
-          <img src={master} alt={a.photoAlt} loading="lazy" />
+          <Photo name="about" alt={a.photoAlt} sizes="(max-width: 767px) 371px, 506px" />
         </figure>
         <figure className="about-detail">
-          <img src={detail} alt={a.detailAlt} loading="lazy" />
+          <Photo name="about-detail" alt={a.detailAlt} sizes="220px" />
           <figcaption>{a.detailCaption}</figcaption>
         </figure>
       </div>

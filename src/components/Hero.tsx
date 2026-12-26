@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react'
-import portrait from '../assets/hero_portrait.jpg'
 import heroVideo from '../assets/hero_video.mp4'
 import { useI18n } from '../i18n/context'
 import { whatsappLink } from '../i18n/translations'
 import LoopVideo from './LoopVideo'
+import Photo from './Photo'
 
 /* Phones get no background video: the page's own onyx background is enough and costs nothing */
 const PHONE = '(max-width: 767px)'
@@ -57,7 +57,7 @@ export default function Hero() {
       <div className="hero-visual">
         <span className="hero-frame" aria-hidden="true" />
         <figure className="arch hero-arch">
-          <img src={portrait} alt={h.photoAlt} fetchPriority="high" />
+          <Photo name="hero" alt={h.photoAlt} sizes="(max-width: 767px) 80vw, 450px" loading="eager" fetchPriority="high" />
         </figure>
         <div className="hero-badge">
           <p className="script">{h.badge}</p>

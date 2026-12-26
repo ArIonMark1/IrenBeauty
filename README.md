@@ -23,6 +23,7 @@ npm run lint       # ESLint
 npm run preview    # serve the built dist/
 npm test           # Playwright tests: layout, behaviour, performance
 npm run test:perf  # performance tests only
+npm run photos     # rebuild the WebP photos from the JPEG sources
 ```
 
 Automated tests live in `tests/` (Playwright, Chromium). They run against the production build at three viewport widths and in all three languages, and cover layout (overflow, footer columns, images, accessibility), behaviour (language, booking form and its date picker, privacy page, questions, treatments list and case photos) and performance (bundle budgets: 120 KB gzip for the entry chunk, 40 KB for each lazy chunk; FCP/LCP/CLS, initial load size, third-party requests, video pausing). Run `npx playwright install chromium` once if the browser is missing. Changes are also checked in the browser (dev server), with `npx tsc -b` and with ESLint.
@@ -82,14 +83,14 @@ All text lives in `src/i18n/translations.ts`: the `Dict` type plus three diction
 | Phone and social links | `CONTACTS` in `translations.ts` |
 | Reviews | `reviews.items` in `translations.ts` |
 | Treatments (name, description, details) | `services.items` in `translations.ts`; used by Results, the form and the footer |
-| Treatment photos | `photos` in `Results.tsx`, by service key |
+| Treatment photos | `shots` in `Results.tsx`, by service key |
 | Before / after cases | `CASES` in `Cases.tsx` and `cases.items` in `translations.ts` |
 | Consultation price | `src/config/prices.ts`, plus what it includes in `contact.priceApproved` |
 | Certificates | `CERTIFICATES` in `Certificates.tsx` and `certificates.items` in `translations.ts` |
 | Instagram Reels | `reelIds` in `Portfolio.tsx` plus captions in `portfolio.reels`, in the same order |
-| Portraits | `src/assets/master.jpg` (hero), `src/assets/master2.jpg` (About) |
+| Photo files | `SOURCES` in `scripts/photos.mjs` (photo name and its JPEG) |
 
-Compress new photos to about 1200px wide before adding them.
+To add or replace a photo, put the JPEG (about 1200px wide) in `img_beauty/` or `src/assets/`, list it in `scripts/photos.mjs`, run `npm run photos` and commit `src/assets/photos/`. Components show it with `<Photo name="..." sizes="..." />`, and the browser downloads the width that fits the screen.
 
 ## Booking
 
@@ -136,7 +137,7 @@ Before go-live the Telegram bot, the Google consent and the Resend account must 
 - **React Compiler and `eslint-plugin-react-hooks` v7:** do not call impure functions during render and do not call `setState` in an effect on mount (read `matchMedia` state with `useSyncExternalStore`).
 - **`react-refresh`** requires component files to export only components, which is why the contexts sit in separate `.ts` files (`i18n/context.ts`, `booking/context.ts`).
 - **List keys are indexes**, so switching the language does not remount elements.
-- **Images are imported through Vite**, even from outside `src` (`../../img_beauty/*.jpg`).
+- **Do not import the JPEG sources in components.** The site uses only the WebP files from `src/assets/photos/`, through `src/photos.ts`.
 - **Instagram player:** `--crop-top` in `.reel-frame` hides the player header and `--zoom` removes its black bars. If Instagram changes the player, adjust these values. `scrolling="no"` on the iframe removes white bars.
 - **SVG comments must not contain `--`**: XML treats it as an error and the image will not load. Every leaf must stay inside its `viewBox` or the tip gets clipped.
 - **Do not bring Google Fonts back.** The Privacy Policy promises fonts are served from the site itself. Update the `privacy` texts in the translations if the site starts collecting new data (analytics, cookies, embedded services) or the booking route changes.
@@ -146,6 +147,6 @@ Before go-live the Telegram bot, the Google consent and the Resend account must 
 1. **Booking:** the API is deployed; still to do are the 24-hour reminder, a paid always-on instance before real clients, and a Reply-To address for client emails.
    - **Live check:** assign a procedure to a request in Telegram, then cancel it and see that the calendar event disappears.
    - **Open owner decisions:** the spec sends no email when the artist cancels a confirmed booking; decide whether to add one.
-2. **Before publishing:** the artist has to confirm the consultation price and length, treatment durations, consent for the case photos, review excerpts and names, and the portraits on the Beauty Study Space certificate, reel titles and the Italian texts.
-3. **Case photos:** the removal photo shows the skin right after a session, and the microneedling collage has different light in its two halves. Replace them if better ones exist.
+2. **Before publishing:** the artist has to confirm the consultation price and length, treatment durations, consent for the case photos and for the permanent makeup photo in Treatments (the client's face is visible), review excerpts and names, and the portraits on the Beauty Study Space certificate, reel titles and the Italian texts.
+3. **Case photos:** the removal photo shows the skin right after a session, and the microneedling collage has different light in its two halves. Replace them if better ones exist. The microneedling collage was only sharpened (both halves equally); a phone original would look better.
 4. **Safari** has not been tested.

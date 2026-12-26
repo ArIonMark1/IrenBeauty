@@ -1,6 +1,6 @@
-import master from '../assets/master.jpg'
 import { useI18n } from '../i18n/context'
 import Accent from './Accent'
+import Photo from './Photo'
 import Slider from './Slider'
 
 /* Client messages as a deck of cards next to the artist's photo. No rating */
@@ -14,7 +14,7 @@ export default function Reviews() {
         <p className="section-lead">{r.lead}</p>
       </div>
       <div className="reviews-visual" data-reveal aria-hidden="true">
-        <img src={master} alt="" loading="lazy" />
+        <Photo name="reviews" alt="" sizes="(max-width: 980px) 400px, 550px" />
       </div>
       <div className="reviews-deck" data-reveal>
         <Slider

@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "playwright test",
-    "test:perf": "playwright test performance"
+    "test:perf": "playwright test performance",
+    "photos": "node scripts/photos.mjs"
   },
   "dependencies": {
     "@daypicker/react": "^10.0.2",

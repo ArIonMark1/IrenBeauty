@@ -87,6 +87,27 @@ for (const lang of LANGS) {
       expect(broken).toEqual([])
     })
 
+    test('фото: завантажено файл, що відповідає розміру на екрані', async ({ page }) => {
+      await scrollThrough(page)
+      /* drawn: photo width before object-fit crops it; the file may be at most one step (x1.7) larger than needed */
+      const wrong = await page.evaluate(() =>
+        [...document.images]
+          .filter((img) => img.srcset && img.getClientRects().length > 0 && img.complete)
+          .map((img) => {
+            const ratio = Number(img.getAttribute('width')) / Number(img.getAttribute('height'))
+            const fit = getComputedStyle(img).objectFit
+            const [w, h] = [img.offsetWidth, img.offsetHeight * ratio]
+            const drawn = (fit === 'cover' ? Math.max(w, h) : fit === 'contain' ? Math.min(w, h) : w) * devicePixelRatio
+            const widths = img.srcset.split(', ').map((s) => parseInt(s.split(' ')[1]))
+            const file = widths.find((width) => img.srcset.includes(`${img.currentSrc.replace(location.origin, '')} ${width}w`)) ?? 0
+            const needed = widths.find((width) => width >= drawn) ?? widths.at(-1)!
+            return { photo: img.currentSrc.split('/').pop(), drawn: Math.round(drawn), file, needed }
+          })
+          .filter(({ drawn, file, needed }) => file < Math.min(drawn, needed) * 0.85 || file > needed * 1.7),
+      )
+      expect(wrong).toEqual([])
+    })
+
     test('сертифікати: однакові картки, назви й дати на одних лініях', async ({ page }, info) => {
       await scrollThrough(page)
       const deck = info.project.name !== 'desktop'

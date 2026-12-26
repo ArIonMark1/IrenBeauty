@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/context'
 /* opener: the button that was pressed; it gets focus back when the dialog closes */
 export type ZoomedPhoto = { src: string; alt: string; title: string; opener: HTMLElement }
 
-/* Full-size photo in a native dialog (Esc closes it), shared by "Before and after" and the certificates */
+/* Full-size photo in a native dialog (Esc closes it), shared by "My work" and the certificates */
 export default function PhotoZoom({ photo, onClose }: { photo: ZoomedPhoto | null; onClose: () => void }) {
   const { t } = useI18n()
   const dialog = useRef<HTMLDialogElement>(null)

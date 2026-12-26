@@ -354,7 +354,7 @@ h2{font-size:clamp(36px,3.6vw,52px);line-height:1.12}
 .faq{display:grid;grid-template-columns:minmax(0,820px);justify-content:center;gap:32px}
 .faq-head{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
 
-/* ---------- Before and after ---------- */
+/* ---------- My work: before and after ---------- */
 .cases-show{max-width:940px;width:100%;margin:0 auto}
 .cases-show .slider-controls{max-width:660px;margin:0 auto}
 /* The photo leads; the label only touches its lower right edge, so the comparison stays readable (below it up to 1040px) */
@@ -378,7 +378,7 @@ h2{font-size:clamp(36px,3.6vw,52px);line-height:1.12}
 .reviews-head .section-lead{padding-top:16px}
 .reviews-deck{grid-area:deck}
 .reviews-visual{grid-area:photo;position:relative;align-self:center;justify-self:center;width:100%;max-width:440px;aspect-ratio:4/5;overflow:hidden;border-radius:999px 999px 40px 40px;box-shadow:var(--shadow-lg)}
-.reviews-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 24%}
+.reviews-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 /* data-pos: 0 is the top card, 1 and 2 peek out behind it, the rest wait under the last one */
 .deck .slider-track{padding:0 36px 36px 0}
 .deck .slider-slide{z-index:1;opacity:0;visibility:hidden;transform:translate(32px,32px) rotate(4deg);

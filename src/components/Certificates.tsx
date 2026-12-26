@@ -1,23 +1,20 @@
 import { useState, useSyncExternalStore } from 'react'
-import pmu from '../assets/certificates/pmu.jpg'
-import browArtist from '../assets/certificates/brow-artist.jpg'
-import microneedling from '../assets/certificates/microneedling.jpg'
-import diamond from '../assets/certificates/diamond.jpg'
-import studySpace from '../assets/certificates/study-space.jpg'
 import { useI18n } from '../i18n/context'
 import type { CertificateKey } from '../i18n/translations'
 import Accent from './Accent'
+import Photo from './Photo'
 import PhotoZoom, { type ZoomedPhoto } from './PhotoZoom'
 import Slider from './Slider'
+import { photos, type PhotoName } from '../photos'
 
-/* Courses first, then the conference; the one without the artist's name comes last. Real sizes, so the browser knows the shape before the photo loads */
-type Certificate = { key: CertificateKey; src: string; width: number; height: number }
+/* Courses first, then the conference; the one without the artist's name comes last */
+type Certificate = { key: CertificateKey; photo: PhotoName }
 const CERTIFICATES: Certificate[] = [
-  { key: 'pmu', src: pmu, width: 1280, height: 877 },
-  { key: 'browArtist', src: browArtist, width: 1280, height: 877 },
-  { key: 'microneedling', src: microneedling, width: 888, height: 1250 },
-  { key: 'diamond', src: diamond, width: 888, height: 1250 },
-  { key: 'studySpace', src: studySpace, width: 888, height: 1250 },
+  { key: 'pmu', photo: 'cert-pmu' },
+  { key: 'browArtist', photo: 'cert-brow-artist' },
+  { key: 'microneedling', photo: 'cert-microneedling' },
+  { key: 'diamond', photo: 'cert-diamond' },
+  { key: 'studySpace', photo: 'cert-study-space' },
 ]
 
 /* Five cards in a row are too narrow below this width, so they become a deck. Keep in step with App.css */
@@ -40,7 +37,7 @@ export default function Certificates() {
   const [zoomed, setZoomed] = useState<ZoomedPhoto | null>(null)
   const compact = useSyncExternalStore(subscribe, isCompact)
 
-  const card = ({ key, src, width, height }: Certificate) => {
+  const card = ({ key, photo }: Certificate) => {
     const { title, by, date, alt } = c.items[key]
     return (
       <>
@@ -48,9 +45,9 @@ export default function Certificates() {
           type="button"
           className="cert-photo"
           aria-label={`${t.cases.zoom}: ${title}`}
-          onClick={(e) => setZoomed({ src, alt, title, opener: e.currentTarget })}
+          onClick={(e) => setZoomed({ src: photos[photo].src, alt, title, opener: e.currentTarget })}
         >
-          <img src={src} alt={alt} width={width} height={height} loading="lazy" draggable={false} />
+          <Photo name={photo} alt={alt} sizes="(max-width: 980px) min(70vw, 362px), 220px" draggable={false} />
         </button>
         <h3>{title}</h3>
         <p>{by}</p>

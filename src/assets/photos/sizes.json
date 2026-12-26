@@ -1,0 +1,70 @@
+{
+  "hero": {
+    "width": 1066,
+    "height": 1599
+  },
+  "about": {
+    "width": 1200,
+    "height": 1423
+  },
+  "about-detail": {
+    "width": 900,
+    "height": 1200
+  },
+  "reviews": {
+    "width": 1200,
+    "height": 1200
+  },
+  "skincare": {
+    "width": 720,
+    "height": 1280
+  },
+  "pmu": {
+    "width": 863,
+    "height": 1152
+  },
+  "microneedling-device": {
+    "width": 1200,
+    "height": 1178
+  },
+  "microneedling-result": {
+    "width": 1200,
+    "height": 1500
+  },
+  "acne": {
+    "width": 1200,
+    "height": 1200
+  },
+  "body": {
+    "width": 960,
+    "height": 1200
+  },
+  "remover": {
+    "width": 1024,
+    "height": 1024
+  },
+  "removal-result": {
+    "width": 1200,
+    "height": 1200
+  },
+  "cert-pmu": {
+    "width": 1200,
+    "height": 822
+  },
+  "cert-brow-artist": {
+    "width": 1200,
+    "height": 822
+  },
+  "cert-microneedling": {
+    "width": 888,
+    "height": 1250
+  },
+  "cert-diamond": {
+    "width": 888,
+    "height": 1250
+  },
+  "cert-study-space": {
+    "width": 888,
+    "height": 1250
+  }
+}
