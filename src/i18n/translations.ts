@@ -121,7 +121,7 @@ const uk: Dict = {
     discover: 'Докладніше',
     items: [
       { question: 'Який мій підхід?', answer: 'Визначаємо тип шкіри, стан на даному етапі та її актуальні проблеми.\nПідбираємо домашній догляд згідно з типом шкіри (бонусна послуга першої консультації).\nВизначаємо комплекс процедур відповідно до вашого запиту.' },
-      { question: 'Як змінюється догляд за шкірою з віком?', answer: 'Якщо шкіра стягнута або макіяж підкреслює тонкі лінії, разом переглянемо очищення та зволоження.' },
+      { question: 'Як змінюється догляд за шкірою з віком?', answer: 'У молодості головне — м’яке очищення, базове зволоження та щоденний SPF для захисту від фотостаріння. З роками акцент зміщується на відновлення бар’єру і ліфтингові процедури для шкіри, а у формулах частіше з’являються ретиноїди, пептиди та щільніші текстури. У зрілому віці ключовими стають інтенсивне живлення, підтримка еластичності і делікатна робота з пігментацією та сухістю.' },
       { question: 'Як повернути бровам форму?', answer: 'Подивимося на дугу та менш густі ділянки. Порівняємо форму й колір, перш ніж вирішувати, чи підходить вам перманентний макіяж.' },
       { question: 'Що можна зробити з плямами?', answer: 'Можемо переглянути ваш косметичний догляд. Якщо пляма нова або змінюється, спершу порадьтеся з дерматологом.' },
       { question: 'Як обрати процедуру для тіла?', answer: 'Скажіть, яка зона вас цікавить і що хотілося б змінити у вигляді шкіри. Я поясню варіанти та скільки часу вони потребують.' },
@@ -156,9 +156,9 @@ const uk: Dict = {
     taken: 'Фото зроблене',
     items: {
       removal: {
-        title: 'Колір брів',
+        title: 'Виведення старого перманенту',
         alt: 'Два зображення тієї самої брови з різною інтенсивністю пігменту',
-        note: 'На нижньому фото пігмент світліший, особливо вздовж верхнього краю брови. Якщо хочете виправити старий перманентний макіяж, можемо оцінити його разом.',
+        note: 'Результат одразу ж після першої процедури: зелений колір змінився на попелястий. Результати процедури завжди індивідуальні в залежності від типу шкіри, введених пігментів, глибини внесення перманенту.',
       },
       acne: {
         title: 'Недосконалості на щоці',
@@ -359,7 +359,7 @@ const en: Dict = {
     discover: 'Discover',
     items: [
       { question: 'What is my approach?', answer: 'We identify your skin type, its current condition and the problems it has now.\nWe choose a home care routine for your skin type (a bonus service of the first consultation).\nWe put together a set of treatments to match your request.' },
-      { question: 'How does skin care change with age?', answer: 'If your skin feels tight or makeup brings out fine lines, we review your cleansing and hydration together.' },
+      { question: 'How does skin care change with age?', answer: 'When you are young, what matters most is gentle cleansing, basic hydration and daily SPF against photoageing. Over the years the focus moves to restoring the skin barrier and to lifting treatments, and formulas more often include retinoids, peptides and richer textures. In mature age the key things are intensive nourishment, support for elasticity and careful work on pigmentation and dryness.' },
       { question: 'How can I give my brows their shape back?', answer: 'We look at the arch and the thinner spots. We compare shape and colour before deciding whether permanent makeup is for you.' },
       { question: 'What can I do about dark spots?', answer: 'We can review your cosmetic routine. If a spot is new or changing, ask a dermatologist first.' },
       { question: 'How do I choose a body treatment?', answer: 'Tell me which area you have in mind and what you would like to change in the look of your skin. I explain the options and how much time they take.' },
@@ -394,9 +394,9 @@ const en: Dict = {
     taken: 'Photo taken',
     items: {
       removal: {
-        title: 'Brow colour',
+        title: 'Removal of old permanent makeup',
         alt: 'Two images of the same brow with different pigment intensity',
-        note: 'In the lower photo the pigment looks lighter, especially along the upper edge of the brow. If you want to correct old permanent makeup, we can assess it together.',
+        note: 'The result right after the first session: the green colour turned ash. Results always depend on your skin type, the pigments used and how deep the permanent makeup was applied.',
       },
       acne: {
         title: 'Blemishes on the cheek',
@@ -597,7 +597,7 @@ const it: Dict = {
     discover: 'Scopri',
     items: [
       { question: 'Qual è il mio approccio?', answer: 'Individuiamo il tipo di pelle, le sue condizioni attuali e i problemi del momento.\nScegliamo la cura da fare a casa in base al tipo di pelle (un servizio bonus della prima consulenza).\nDefiniamo un ciclo di trattamenti in base alla tua richiesta.' },
-      { question: 'Come cambia la cura della pelle con l’età?', answer: 'Se senti la pelle tirare o il trucco evidenzia le linee sottili, rivediamo insieme detersione e idratazione.' },
+      { question: 'Come cambia la cura della pelle con l’età?', answer: 'Da giovani contano soprattutto una detersione delicata, un’idratazione di base e l’SPF ogni giorno contro il fotoinvecchiamento. Con gli anni l’attenzione si sposta sul ripristino della barriera cutanea e sui trattamenti liftanti, e nelle formule compaiono più spesso retinoidi, peptidi e texture più ricche. Nell’età matura diventano fondamentali un nutrimento intenso, il sostegno dell’elasticità e un lavoro delicato su pigmentazione e secchezza.' },
       { question: 'Come ridare forma alle sopracciglia?', answer: 'Osserviamo l’arcata e i punti meno folti. Confrontiamo forma e colore prima di decidere se il trucco permanente fa per te.' },
       { question: 'Cosa posso fare per le macchie?', answer: 'Possiamo rivedere la tua routine cosmetica. Per una macchia nuova o che cambia, chiedi prima un parere al dermatologo.' },
       { question: 'Come scelgo un trattamento per il corpo?', answer: 'Dimmi quale zona ti interessa e cosa vorresti cambiare nell’aspetto della pelle. Ti spiego le opzioni e quanto tempo richiedono.' },
@@ -632,9 +632,9 @@ const it: Dict = {
     taken: 'Foto scattata',
     items: {
       removal: {
-        title: 'Il colore delle sopracciglia',
+        title: 'Rimozione del vecchio trucco permanente',
         alt: 'Due immagini dello stesso sopracciglio con pigmento di diversa intensità.',
-        note: 'Nella foto in basso il pigmento appare più tenue, soprattutto lungo il bordo superiore del sopracciglio. Se vuoi correggere un vecchio trucco permanente, possiamo valutarlo insieme.',
+        note: 'Il risultato subito dopo la prima seduta: il colore verde è diventato cenere. I risultati sono sempre individuali e dipendono dal tipo di pelle, dai pigmenti usati e dalla profondità a cui è stato applicato il trucco permanente.',
       },
       acne: {
         title: 'Imperfezioni sulla guancia',
