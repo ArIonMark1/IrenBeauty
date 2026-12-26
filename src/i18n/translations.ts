@@ -165,7 +165,7 @@ const uk: Dict = {
         alt: 'Щока з помітними недосконалостями у два різні моменти',
         note: 'На нижньому фото недосконалості на щоці менш помітні. Якщо у вас схожа потреба, почнемо із засобів, якими ви користуєтеся, і з того, як реагує ваша шкіра.',
       },
-      microneedling: { title: 'Мікронідлінг', alt: 'Шкіра обличчя у два різні моменти', note: '' },
+      microneedling: { title: 'Мікронідлінг', alt: 'Шкіра обличчя у два різні моменти', note: 'До процедури мікронідлінгу шкіра мала нерівний рельєф, виражені рубці постакне та неоднорідний тон. Після процедури шкіра виглядає помітно гладкішою та свіжішою, рубці стали менш вираженими, а тон обличчя — рівномірнішим.' },
     },
   },
   about: {
@@ -403,7 +403,7 @@ const en: Dict = {
         alt: 'Cheek with visible blemishes at two different moments',
         note: 'In the lower photo the blemishes on the cheek look less visible. If you have a similar concern, we start from the products you use and how your skin reacts.',
       },
-      microneedling: { title: 'Microneedling', alt: 'Facial skin at two different moments', note: '' },
+      microneedling: { title: 'Microneedling', alt: 'Facial skin at two different moments', note: 'Before microneedling the skin had an uneven texture, pronounced post-acne scars and a patchy tone. After the treatment it looks noticeably smoother and fresher, the scars are less pronounced and the complexion is more even.' },
     },
   },
   about: {
@@ -641,7 +641,7 @@ const it: Dict = {
         alt: 'Guancia con imperfezioni visibili in due momenti diversi.',
         note: 'Nella foto in basso le imperfezioni sulla guancia appaiono meno evidenti. Se hai un’esigenza simile, iniziamo dai prodotti che usi e da come reagisce la tua pelle.',
       },
-      microneedling: { title: 'Microneedling', alt: 'Pelle del viso in due momenti diversi.', note: '' },
+      microneedling: { title: 'Microneedling', alt: 'Pelle del viso in due momenti diversi.', note: 'Prima del microneedling la pelle aveva una grana irregolare, cicatrici post-acne evidenti e un colorito non uniforme. Dopo il trattamento appare visibilmente più liscia e fresca, le cicatrici sono meno evidenti e il colorito del viso è più uniforme.' },
     },
   },
   about: {
